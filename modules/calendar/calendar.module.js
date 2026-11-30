@@ -562,7 +562,24 @@ export default async function initCalendar(container) {
 
       const response = await fetch(proxyUrl);
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        // Surface a meaningful message for malformed / invalid links (the proxy
+        // returns 400 for a bad URL, 422 for a non-calendar link, otherwise the
+        // upstream status) instead of a bare "HTTP 500".
+        let detail = "";
+        try {
+          const bodyText = await response.text();
+          if (
+            bodyText &&
+            !bodyText.startsWith("<") &&
+            bodyText.length < 120
+          ) {
+            detail = bodyText.trim();
+          }
+        } catch (e) {}
+        if (!detail) detail = `HTTP ${response.status}`;
+        throw new Error(detail);
+      }
 
       const icsText = await response.text();
 
@@ -591,11 +608,28 @@ export default async function initCalendar(container) {
       renderCalendar(todayEvents, tomorrowEvents, allEvents.length);
     } catch (err) {
       console.error("Calendar fetch error:", err);
+      // Translate the raw proxy/HTTP message into something a user can act on.
+      var errMsg = err && err.message ? String(err.message) : "";
+      if (
+        /malformed/i.test(errMsg) ||
+        /unsupported/i.test(errMsg) ||
+        /did not return calendar/i.test(errMsg)
+      ) {
+        errMsg = t(
+          "d_calendarInvalidLink",
+          "That link doesn't look like a calendar. Check the URL and try again.",
+        );
+      } else if (/HTTP 500|Failed to fetch calendar/i.test(errMsg)) {
+        errMsg = t(
+          "d_calendarCouldNotLoad",
+          "We couldn't load that calendar. It may be down or private.",
+        );
+      }
       content.innerHTML = `
                 <div class="calendar-error">
                     <i class="fa-solid fa-exclamation-triangle"></i>
                     <p>${t("d_calendarFailed", "Failed to load calendar.")}</p>
-                    <small>${escapeHtml(err.message)}</small>
+                    <small>${escapeHtml(errMsg)}</small>
                     <button id="calendarRetryBtn" class="calendar-retry-btn">${t("d_retry", "Retry")}</button>
                 </div>
             `;

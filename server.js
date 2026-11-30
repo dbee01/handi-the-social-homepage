@@ -1687,12 +1687,24 @@ app.get("/api/calendar-proxy", async (req, res) => {
     return res.status(400).send("Missing calendar URL");
   }
 
-  // Decode the URL if it was encoded
+  // Decode the URL if it was encoded.
   try {
     icsUrl = decodeURIComponent(icsUrl);
   } catch (e) {
     // If decoding fails, use as is
     console.log("URL decoding not needed");
+  }
+
+  // Validate the resolved URL before fetching so a malformed link is caught
+  // early and reported clearly instead of surfacing as a generic upstream 500.
+  let parsed;
+  try {
+    parsed = new URL(icsUrl);
+  } catch (e) {
+    return res.status(400).send("Malformed calendar URL");
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return res.status(400).send("Unsupported calendar URL scheme");
   }
 
   console.log("Fetching calendar from:", icsUrl.substring(0, 100) + "...");
@@ -1708,6 +1720,13 @@ app.get("/api/calendar-proxy", async (req, res) => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const icsText = await response.text();
+
+    // The upstream responded but did not hand back calendar data — treat it as
+    // an invalid link rather than forwarding junk to the browser.
+    if (!icsText.includes("BEGIN:VCALENDAR")) {
+      return res.status(422).send("Link did not return calendar data");
+    }
+
     res.setHeader("Content-Type", "text/calendar");
     res.send(icsText);
   } catch (err) {

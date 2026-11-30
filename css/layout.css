@@ -1925,6 +1925,24 @@ button:hover,
     cursor: pointer;
 }
 
+/* Retry button (calendar error state) — themed in the secondary colour. */
+.calendar-retry-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    background: var(--secondary, #f59e0b);
+    border: 2px solid var(--secondary, #f59e0b);
+    color: #fff;
+}
+
+.calendar-retry-btn:hover {
+    background: var(--tertiary, #64748b);
+    border-color: var(--tertiary, #64748b);
+}
+
 .calendar-event-desc {
     text-align: center;
     overflow-wrap: anywhere !important;
