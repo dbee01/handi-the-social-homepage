@@ -544,32 +544,56 @@
         flipboard: "flip",
       };
 
+      // Compute the canonical module set this pack intends to turn on, so we
+      // can tell whether we've already applied it. We apply a pack's elements
+      // to the MMR only ONCE — after that the MMR is user-owned, so the user's
+      // Settings toggles survive across reloads instead of being reset back to
+      // the pack's list on every load.
+      var packOn = {};
+      if (elementsRaw) {
+        elementsRaw.split(",").forEach(function (el) {
+          el = el.trim();
+          if (!el) return;
+          var key = idMap[el] || el;
+          packOn[key] = 1;
+        });
+      }
+      autoModules.forEach(function (id) {
+        packOn[id] = 1;
+      });
+      var signature = Object.keys(packOn).sort().join(",");
+
+      var appliedKey = "handiPackAppliedElements";
+      var alreadyApplied = window.handiNs.get(appliedKey) === signature;
+
       var mmr = readJson("handiMasterModules");
       // Include any module IDs we already know about so they get reset too.
       Object.keys(mmr).forEach(function (id) {
         if (knownIds.indexOf(id) === -1) knownIds.push(id);
       });
 
-      // Build the MMR from scratch: everything off, then the pack's modules on.
-      var next = {};
-      knownIds.forEach(function (id) {
-        next[id] = 0;
-      });
-      if (elementsRaw) {
-        elementsRaw.split(",").forEach(function (el) {
-          el = el.trim();
-          if (!el) return;
-          var key = idMap[el] || el;
-          next[key] = 1;
+      if (!alreadyApplied) {
+        // Build the MMR from scratch: everything off, then the pack's modules on.
+        var next = {};
+        knownIds.forEach(function (id) {
+          next[id] = 0;
+        });
+        Object.keys(packOn).forEach(function (id) {
+          next[id] = 1;
+        });
+        writeJson("handiMasterModules", next);
+        window.handiNs.set(appliedKey, signature);
+        grantedModules = Object.keys(next).filter(function (id) {
+          return next[id] === 1;
+        });
+      } else {
+        // Already applied — the MMR is user-owned now. Derive the admin grant
+        // list from the live MMR so admin packs keep working, without clobbering
+        // the user's toggles.
+        grantedModules = Object.keys(mmr).filter(function (id) {
+          return mmr[id] === 1;
         });
       }
-      autoModules.forEach(function (id) {
-        next[id] = 1;
-      });
-      writeJson("handiMasterModules", next);
-      grantedModules = Object.keys(next).filter(function (id) {
-        return next[id] === 1;
-      });
     }
 
     // ---------------------------------------------------------------------
