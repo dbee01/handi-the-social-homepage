@@ -225,7 +225,7 @@
             <div class="handi-tabs__inner" id="handiTabsInner"></div>
         </nav>
         <div class="handi-tabs-panel" id="handiTabsPanel" hidden>
-            <label class="handi-tabs-panel__label" for="handiTabsInput">Add a homepage by its handi-pack URL</label>
+            <label class="handi-tabs-panel__label" for="handiTabsInput">Add a handi-homepage URL</label>
             <input type="text" class="handi-tabs-panel__input" id="handiTabsInput" placeholder="https://senior.handihomepage.com/?handi-pack=..." />
             <div class="handi-tabs-panel__actions">
                 <button type="button" class="handi-tabs-panel__btn handi-tabs-panel__btn--ok" id="handiTabsOk">OK</button>
@@ -339,7 +339,7 @@
                 font-weight: 600;
             }
             .handi-tabs-panel__input {
-                flex: 1 1 260px;
+                flex: 1 1 100%;
                 min-width: 200px;
                 padding: 8px 12px;
                 border: 1px solid color-mix(in srgb, var(--topbar-accent, #0047cc) 30%, transparent);
@@ -350,10 +350,11 @@
                 font-family: inherit;
             }
             .handi-tabs-panel__actions {
-                display: inline-flex;
+                display: flex;
                 align-items: center;
+                justify-content: center;
                 gap: 8px;
-                flex: 0 0 auto;
+                flex: 1 1 100%;
             }
             .handi-tabs-panel__btn {
                 display: inline-flex !important;
@@ -377,10 +378,6 @@
                 white-space: nowrap;
             }
             .handi-tabs-panel__btn:hover { background: color-mix(in srgb, var(--topbar-accent, #0047cc) 10%, transparent); text-decoration: none !important; }
-            .handi-tabs-panel__btn--ok { background: var(--topbar-accent, #0047cc); color: #fff !important; border-color: var(--topbar-accent, #0047cc); }
-            .handi-tabs-panel__btn--ok:hover { background: color-mix(in srgb, var(--topbar-accent, #0047cc) 85%, black); }
-            .handi-tabs-panel__btn--build { background: var(--primary, #0047cc) !important; color: var(--text, #1e1e1e) !important; border-color: var(--primary, #0047cc); }
-            .handi-tabs-panel__btn--build:hover { background: var(--primary-dark, #0037a3) !important; color: var(--text, #1e1e1e) !important; }
         </style>
         <script>
             (function () {
