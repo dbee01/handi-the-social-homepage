@@ -547,7 +547,7 @@ export default async function initGallery(container) {
     var btn = bar.querySelector("#galleryChangeSource");
     if (btn)
       btn.onclick = function () {
-        window.location.href = "settings.html?args=gallery";
+        goSettings("gallery");
       };
     return bar;
   }

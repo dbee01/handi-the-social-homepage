@@ -198,9 +198,9 @@
                     var el = document.querySelector('meta[' + attr + '="' + name + '"]');
                     if (el) el.setAttribute("content", value);
                 }
-                var packName = localStorage.getItem("handiPackName");
-                var packLogo = localStorage.getItem("handiPackLogo");
-                var packDesc = localStorage.getItem("handiPackDescription");
+                var packName = window.handiNs.get("handiPackName");
+                var packLogo = window.handiNs.get("handiPackLogo");
+                var packDesc = window.handiNs.get("handiPackDescription");
                 if (packName)
                     __ogSet("property", "og:title", packName + " – Handi Homepage");
                 if (packDesc)
@@ -217,6 +217,233 @@
 
     </head>
     <body>
+        <!-- Multi-homepage tab bar — lets several handi-homepages live in one
+             browser tab. Each tab stores the full handi-pack URL of a homepage
+             and navigates to it; "+" adds a new one. Persisted in localStorage. -->
+        <nav class="handi-tabs" id="handiTabs" aria-label="Homepages">
+            <div class="handi-tabs__inner" id="handiTabsInner"></div>
+            <button type="button" class="handi-tabs__add" id="handiTabsAdd" title="Add a homepage" aria-label="Add a homepage">+</button>
+        </nav>
+        <style>
+            .handi-tabs {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                height: 36px;
+                padding: 0 8px;
+                overflow-x: auto;
+                scrollbar-width: thin;
+                background: color-mix(in srgb, var(--topbar-accent, #0047cc) 8%, transparent);
+                border-bottom: 1px solid color-mix(in srgb, var(--topbar-accent, #0047cc) 22%, transparent);
+                font-size: 0.8rem;
+                line-height: 1;
+                -webkit-overflow-scrolling: touch;
+            }
+            .handi-tabs__inner {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                flex: 1 1 auto;
+                overflow: hidden;
+            }
+            .handi-tabs__tab {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+                padding: 6px 10px;
+                border-radius: 8px 8px 0 0;
+                color: var(--topbar-accent, #0047cc);
+                text-decoration: none;
+                background: transparent;
+                border: 1px solid transparent;
+                cursor: pointer;
+                opacity: 0.78;
+                transition: opacity 0.15s, background 0.15s;
+                max-width: 220px;
+            }
+            .handi-tabs__tab:hover { opacity: 1; background: color-mix(in srgb, var(--topbar-accent, #0047cc) 10%, transparent); }
+            .handi-tabs__tab.is-active {
+                opacity: 1;
+                background: color-mix(in srgb, var(--topbar-accent, #0047cc) 16%, transparent);
+                border-color: color-mix(in srgb, var(--topbar-accent, #0047cc) 30%, transparent);
+                font-weight: 600;
+            }
+            .handi-tabs__label {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .handi-tabs__close {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 16px;
+                height: 16px;
+                padding: 0;
+                border: none;
+                border-radius: 50%;
+                font-size: 12px;
+                line-height: 1;
+                color: inherit;
+                background: transparent;
+                cursor: pointer;
+                opacity: 0.5;
+            }
+            .handi-tabs__close:hover { opacity: 1; background: color-mix(in srgb, var(--topbar-accent, #0047cc) 22%, transparent); }
+            .handi-tabs__add {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 26px;
+                height: 26px;
+                padding: 0;
+                border: none;
+                border-radius: 6px;
+                font-size: 18px;
+                line-height: 1;
+                color: var(--topbar-accent, #0047cc);
+                background: transparent;
+                cursor: pointer;
+                opacity: 0.8;
+                transition: opacity 0.15s, background 0.15s;
+            }
+            .handi-tabs__add:hover { opacity: 1; background: color-mix(in srgb, var(--topbar-accent, #0047cc) 14%, transparent); }
+        </style>
+        <script>
+            (function () {
+                var STORE_KEY = "handiTabs";
+
+                function readTabs() {
+                    try {
+                        var raw = localStorage.getItem(STORE_KEY);
+                        var arr = raw ? JSON.parse(raw) : [];
+                        return Array.isArray(arr) ? arr : [];
+                    } catch (e) {
+                        return [];
+                    }
+                }
+                function writeTabs(tabs) {
+                    try { localStorage.setItem(STORE_KEY, JSON.stringify(tabs)); } catch (e) {}
+                }
+
+                // The pack label is the ?handi-pack= value if present, else the
+                // URL's host/path, else the raw URL. Never blank.
+                function labelFor(u) {
+                    try {
+                        var p = new URL(u).searchParams.get("handi-pack");
+                        if (p) return p;
+                    } catch (e) {}
+                    try {
+                        var uu = new URL(u);
+                        return (uu.hostname + uu.pathname).replace(/^\/+/g, "").replace(/\/$/, "") || u;
+                    } catch (e) {}
+                    return u;
+                }
+
+                function currentUrl() {
+                    return window.location.href;
+                }
+
+                // Does a URL identify a handi-pack? Require a valid URL whose
+                // query carries a handi-pack param.
+                function isValidPackUrl(raw) {
+                    var u = String(raw || "").trim();
+                    if (!u) return false;
+                    try {
+                        var parsed = new URL(u);
+                        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+                        return !!parsed.searchParams.get("handi-pack");
+                    } catch (e) {
+                        return false;
+                    }
+                }
+
+                // Normalise so the same pack entered with different copy/spacing
+                // collapses to a single tab. We compare on the full query string
+                // (minus ordering) rather than raw string equality.
+                function keyFor(u) {
+                    try {
+                        var p = new URL(u);
+                        p.searchParams.sort();
+                        return p.origin + p.pathname + "?" + p.searchParams.toString();
+                    } catch (e) {
+                        return u;
+                    }
+                }
+
+                function render() {
+                    var wrap = document.getElementById("handiTabs");
+                    var inner = document.getElementById("handiTabsInner");
+                    if (!wrap || !inner) return;
+
+                    var tabs = readTabs();
+                    var cur = currentUrl();
+                    var curKey = keyFor(cur);
+
+                    // Auto-add the current pack as a tab if not already present.
+                    if (tabs.length === 0 && curKey !== keyFor(window.location.origin + window.location.pathname)) {
+                        tabs.push(cur);
+                        writeTabs(tabs);
+                    }
+
+                    inner.innerHTML = "";
+                    tabs.forEach(function (u) {
+                        var isActive = keyFor(u) === curKey;
+                        var a = document.createElement("a");
+                        a.className = "handi-tabs__tab" + (isActive ? " is-active" : "");
+                        a.href = u;
+                        a.title = u;
+
+                        var label = document.createElement("span");
+                        label.className = "handi-tabs__label";
+                        label.textContent = labelFor(u);
+                        a.appendChild(label);
+
+                        var close = document.createElement("button");
+                        close.type = "button";
+                        close.className = "handi-tabs__close";
+                        close.textContent = "\u00d7";
+                        close.title = "Close this homepage";
+                        close.setAttribute("aria-label", "Close " + labelFor(u));
+                        close.addEventListener("click", function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            var remaining = readTabs().filter(function (x) { return keyFor(x) !== keyFor(u); });
+                            writeTabs(remaining);
+                            render();
+                        });
+                        a.appendChild(close);
+
+                        inner.appendChild(a);
+                    });
+                }
+
+                // Prompt for a handi-pack URL, add it as a tab (de-duped) and
+                // navigate there. Exposed so both the "+" tab and the "Build
+                // your own Handi-homepage" button trigger the same flow.
+                window.handiAddTab = function () {
+                    var input = window.prompt("Enter a handi-pack URL:", "https://senior.handihomepage.com/?handi-pack=");
+                    if (input == null) return; // cancelled
+                    var raw = String(input).trim();
+                    if (!isValidPackUrl(raw)) {
+                        window.alert("That does not look like a valid handi-pack URL.\nIt must include a ?handi-pack= parameter.");
+                        return;
+                    }
+                    var tabs = readTabs();
+                    if (!tabs.some(function (x) { return keyFor(x) === keyFor(raw); })) {
+                        tabs.push(raw);
+                        writeTabs(tabs);
+                    }
+                    window.location.href = raw;
+                };
+
+                document.getElementById("handiTabsAdd").addEventListener("click", window.handiAddTab);
+
+                render();
+            })();
+        </script>
+
         <!-- Top share bar — unobtrusive, themed with the primary/text colors -->
         <nav class="top-sharebar" aria-label="Share this page">
             <span class="top-sharebar__label">Share</span>
@@ -375,9 +602,9 @@
                 try {
                     var logoLink = document.querySelector(".handi-logo .logo-link");
                     if (!logoLink) return;
-                    var name = localStorage.getItem("handiPackName");
-                    var logo = localStorage.getItem("handiPackLogo");
-                    var home = localStorage.getItem("handiPackHomepage");
+                    var name = window.handiNs.get("handiPackName");
+                    var logo = window.handiNs.get("handiPackLogo");
+                    var home = window.handiNs.get("handiPackHomepage");
                     if (home) logoLink.href = home;
                     if (logo) {
                         logoLink.innerHTML =
@@ -515,8 +742,8 @@
             // Surface Handi Pack metadata (name + description) when present.
             (function () {
                 try {
-                    var name = localStorage.getItem("handiPackName");
-                    var desc = localStorage.getItem("handiPackDescription");
+                    var name = window.handiNs.get("handiPackName");
+                    var desc = window.handiNs.get("handiPackDescription");
                     if (!name && !desc) return;
                     var el = document.getElementById("handi-pack-meta");
                     if (!el) return;
@@ -535,8 +762,34 @@
         </script>
 
         <div class="customize-link">
-            <a href="https://handihomepage.com/handi-builder/">Build Your Own Handi-homepage</a>
+            <a
+                href="https://handihomepage.com/handi-builder/"
+                id="customizeLink"
+                target="_blank"
+                rel="noopener"
+                >Build Your Own Handi-homepage</a
+            >
         </div>
+        <script>
+            // Point the "Build your own homepage" link at the handi-builder with
+            // this page's full query string (the handi-pack parameters), so the
+            // builder form opens pre-populated with the current pack's settings.
+            // Opens in a NEW browser tab. When the URL has no query string (e.g.
+            // a bare-root revisit), fall back to the raw query string persisted
+            // by js/core/handi-pack.js (handiPackQuery).
+            (function () {
+                var el = document.getElementById("customizeLink");
+                if (!el) return;
+                var qs = "";
+                try {
+                    qs = window.location.search || "";
+                    if (!qs && window.handiNs) {
+                        qs = window.handiNs.get("handiPackQuery") || "";
+                    }
+                } catch (e) {}
+                el.href = "https://handihomepage.com/handi-builder/" + qs;
+            })();
+        </script>
 
         <div class="brand">
             <span
@@ -760,9 +1013,9 @@
 
                 function isGaeilge() {
                     try {
-                        var pid = localStorage.getItem("handiPackId");
-                        var name = localStorage.getItem("handiPackName") || "";
-                        var logo = localStorage.getItem("handiPackLogo") || "";
+                        var pid = window.handiNs.get("handiPackId");
+                        var name = window.handiNs.get("handiPackName") || "";
+                        var logo = window.handiNs.get("handiPackLogo") || "";
                         return (
                             pid === GAEILGE_PACK_ID ||
                             /^handi-homepage as gaeilge/i.test(name) ||
@@ -774,9 +1027,9 @@
                 }
                 function isCork() {
                     try {
-                        var pid = localStorage.getItem("handiPackId");
-                        var name = localStorage.getItem("handiPackName") || "";
-                        var logo = localStorage.getItem("handiPackLogo") || "";
+                        var pid = window.handiNs.get("handiPackId");
+                        var name = window.handiNs.get("handiPackName") || "";
+                        var logo = window.handiNs.get("handiPackLogo") || "";
                         return (
                             pid === CORK_PACK_ID ||
                             /^cork homepage/i.test(name) ||
@@ -789,9 +1042,9 @@
                 function hasPack() {
                     try {
                         return !!(
-                            localStorage.getItem("handiPackId") ||
-                            localStorage.getItem("handiPackName") ||
-                            localStorage.getItem("handiPackLogo")
+                            window.handiNs.get("handiPackId") ||
+                            window.handiNs.get("handiPackName") ||
+                            window.handiNs.get("handiPackLogo")
                         );
                     } catch (e) {
                         return false;
@@ -866,7 +1119,9 @@
                 setTimeout(adjust, 2000);
                 // Also react when the pack is imported while this tab is open.
                 window.addEventListener("storage", function (e) {
-                    if (e.key === "handiPackId") adjust();
+                    // handiPackId is namespaced (handi_<pack>_<salt>_handiPackId),
+                    // so match the suffix rather than an exact key.
+                    if (e.key && e.key.indexOf("_handiPackId") !== -1) adjust();
                 });
             })();
         </script>

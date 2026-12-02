@@ -1155,7 +1155,7 @@ export default function initClickToCall(container) {
   const settingsBtn = content.querySelector(".ctc-settings-btn");
   if (settingsBtn) {
     settingsBtn.addEventListener("click", () => {
-      location.href = "settings.html?args=sim-phone";
+      goSettings("sim-phone");
     });
   }
 

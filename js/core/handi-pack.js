@@ -623,13 +623,28 @@
     // Pack metadata (used for header branding / title)
     // ---------------------------------------------------------------------
     try {
+      // Persist the raw query string so the "Build your own homepage" link can
+      // re-open the handi-builder pre-populated even after the pack URL has
+      // been left / replaced. This is the only lossless copy of the pack's
+      // params — the normalized settings above are not reversible. Stored via
+      // handiNs (namespaced per pack) so each homepage keeps its own copy.
+      window.handiNs.set("handiPackQuery", window.location.search || "");
       // Prevent the first-visit redirect to /selector.html from hijacking a pack link.
       localStorage.setItem("handiPopupShown", "true");
-      if (qs.get("handi-pack")) localStorage.setItem("handiPackName", qs.get("handi-pack"));
-      if (qs.get("description")) localStorage.setItem("handiPackDescription", qs.get("description"));
-      if (qs.get("id")) localStorage.setItem("handiPackId", qs.get("id"));
-      if (qs.get("logo")) localStorage.setItem("handiPackLogo", qs.get("logo"));
-      if (qs.get("homepage")) localStorage.setItem("handiPackHomepage", qs.get("homepage"));
+      // Display metadata (logo / description / id / homepage) is stored per
+      // pack via handiNs, so each open homepage keeps its own branding. The
+      // pack NAME is also kept as a NON-namespaced global because
+      // js/core/ns.js uses it as the fallback namespace token when the URL
+      // carries no ?handi-pack= / ?pack= (chicken-and-egg: the name defines
+      // the namespace, so it can't itself be namespaced).
+      if (qs.get("handi-pack")) {
+        localStorage.setItem("handiPackName", qs.get("handi-pack"));
+        window.handiNs.set("handiPackName", qs.get("handi-pack"));
+      }
+      if (qs.get("description")) window.handiNs.set("handiPackDescription", qs.get("description"));
+      if (qs.get("id")) window.handiNs.set("handiPackId", qs.get("id"));
+      if (qs.get("logo")) window.handiNs.set("handiPackLogo", qs.get("logo"));
+      if (qs.get("homepage")) window.handiNs.set("handiPackHomepage", qs.get("homepage"));
       // Persist senior mode so the client-side manifest-adjust logic (and the
       // elderly UI) can recognise the pack even after a clean-URL redirect.
       if (qs.get("seniors") === "1") {

@@ -299,7 +299,7 @@ export function makeChannelModule(channelId, fallbackName, icon) {
       const settingsBtn = content.querySelector(".settings-link-btn");
       if (settingsBtn)
         settingsBtn.onclick = function () {
-          window.location.href = "settings.html?args=" + channelId;
+          goSettings(channelId);
         };
       return function () {};
     }
@@ -360,7 +360,7 @@ export function makeChannelModule(channelId, fallbackName, icon) {
       "</button>" +
       "</div>";
     sourceBar.querySelector(".channel-source-btn").onclick = function () {
-      window.location.href = "settings.html?args=" + channelId;
+      goSettings(channelId);
     };
 
     // Full-screen toggle: expands the whole channel element over the page and

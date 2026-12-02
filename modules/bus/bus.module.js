@@ -90,7 +90,7 @@ export default async function initBus(container) {
     content
       .querySelector(".bus-settings-btn")
       ?.addEventListener("click", () => {
-        location.href = "settings.html?args=bus";
+        goSettings("bus");
       });
     return;
   }

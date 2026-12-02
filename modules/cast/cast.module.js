@@ -427,7 +427,7 @@ export default async function initCast(container) {
   var castChangeBtn = content.querySelector("#castChangeSource");
   if (castChangeBtn)
     castChangeBtn.onclick = function () {
-      window.location.href = "settings.html?args=cast";
+      goSettings("cast");
     };
 
   // "More" link — inline at the end of the preview text. Expands to the

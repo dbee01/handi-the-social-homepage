@@ -193,7 +193,7 @@ export default async function initPhone(container) {
       '<i class="fa-solid fa-gear"></i> ' + escapeHtml(t("d_addContacts", "Add Contacts in Settings")) +
       "</button></div>";
     content.querySelector("#phoneSettingsBtn").onclick = () => {
-      window.location.href = "settings.html?args=handi-phone";
+      goSettings("handi-phone");
     };
     bindHandleClaim();
     return;

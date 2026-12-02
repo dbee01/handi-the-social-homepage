@@ -362,7 +362,7 @@ export default async function initChat(container) {
           </button>
         </div>`;
       content.querySelector("#chatSettingsBtn").onclick = () =>
-        (location.href = "settings.html?args=chat");
+        goSettings("chat");
       return;
     }
 
@@ -416,7 +416,7 @@ export default async function initChat(container) {
           </button>
         </div>`;
       content.querySelector("#chatSettingsBtn").onclick = () =>
-        (location.href = "settings.html?args=chat");
+        goSettings("chat");
       return;
     }
 

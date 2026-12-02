@@ -186,7 +186,7 @@ export default async function initEvents(container) {
     const settingsBtn = content.querySelector("#eventsSettingsBtn");
     if (settingsBtn)
       settingsBtn.onclick = function () {
-        window.location.href = "settings.html?args=events";
+        goSettings("events");
       };
     return function () {};
   }
@@ -266,7 +266,7 @@ export default async function initEvents(container) {
     const changeBtn = sourceBar.querySelector("#eventsChange");
     if (changeBtn)
       changeBtn.onclick = function () {
-        window.location.href = "settings.html?args=events";
+        goSettings("events");
       };
     content.appendChild(sourceBar);
 

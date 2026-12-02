@@ -192,7 +192,7 @@ export default async function initEmergency(container) {
       var sb = content.querySelector("#emergencySettingsBtn");
       if (sb)
         sb.onclick = function () {
-          location.href = "settings.html?args=emergency";
+          goSettings("emergency");
         };
       return;
     }

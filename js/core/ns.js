@@ -77,7 +77,9 @@
   }
 
   // Resolve the active pack token, in priority order:
-  //   1. URL ?handi-pack= (the pack link currently loading)
+  //   1. URL ?handi-pack= or ?pack= (explicit pack identity in the URL — used
+  //      by the dashboard's pack links AND by settings.html?pack=... links, so
+  //      each open homepage can configure its own namespaced settings).
   //   2. persisted handiPackName (a previously-loaded pack)
   //   3. "default"
   // The HMAC `id` is omitted intentionally — it is a signature that varies with
@@ -85,7 +87,7 @@
   function getPackToken() {
     try {
       var qs = new URLSearchParams(window.location.search);
-      var fromUrl = qs.get("handi-pack");
+      var fromUrl = qs.get("handi-pack") || qs.get("pack");
       if (fromUrl) {
         var s = slugify(fromUrl);
         if (s) return s;
@@ -99,6 +101,20 @@
     return "default";
   }
 
+  // Build a settings.html URL that carries the current pack identity, so the
+  // settings page resolves the same namespace as the dashboard that opened it.
+  // This lets several handi-homepages stay open at once, each editing its own
+  // settings without clobbering the others. `args` is the optional module
+  // anchor (e.g. "bus", "chat") the settings page scrolls to on load.
+  function openSettingsUrl(args) {
+    var params = new URLSearchParams();
+    var token = getPackToken();
+    if (token && token !== "default") params.set("pack", token);
+    if (args) params.set("args", args);
+    var qs = params.toString();
+    return "settings.html" + (qs ? "?" + qs : "");
+  }
+
   function resolve() {
     if (_namespace) return _namespace;
     _namespace = "handi_" + getPackToken() + "_" + getSalt();
@@ -109,8 +125,20 @@
     return resolve() + "_" + key;
   }
 
+  // Navigate to the settings page, preserving the current pack identity so
+  // several homepages can be configured side-by-side.
+  window.goSettings = function (args) {
+    try {
+      window.location.href = openSettingsUrl(args);
+    } catch (e) {
+      window.location.href = "settings.html" + (args ? "?args=" + args : "");
+    }
+  };
+
   // Expose a global (used by plain scripts that can't import ES modules).
   window.handiNs = {
+    openSettingsUrl: openSettingsUrl,
+    packToken: getPackToken,
     get: function (key) {
       try {
         return localStorage.getItem(raw(key));

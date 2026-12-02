@@ -35,11 +35,14 @@ function packFallbackHtml() {
     homepage = qs.get("homepage") || "";
   } catch (e) {}
   if (!name) {
-    // The import step may already have cleaned the URL — keep name/description
-    // from storage in that case (logo/homepage are only available from the URL).
+    // The import step may already have cleaned the URL — reload the pack
+    // metadata from its namespaced storage in that case (these are per-pack
+    // via handiNs now).
     try {
-      name = localStorage.getItem("handiPackName") || name;
-      description = localStorage.getItem("handiPackDescription") || description;
+      name = window.handiNs.get("handiPackName") || name;
+      description = window.handiNs.get("handiPackDescription") || description;
+      logo = window.handiNs.get("handiPackLogo") || logo;
+      homepage = window.handiNs.get("handiPackHomepage") || homepage;
     } catch (e) {}
   }
   name = String(name || "").trim();

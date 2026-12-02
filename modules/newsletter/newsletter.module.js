@@ -185,7 +185,7 @@ export default async function initNewsletter(container) {
     const settingsBtn = content.querySelector("#newsletterSettingsBtn");
     if (settingsBtn)
       settingsBtn.onclick = function () {
-        window.location.href = "settings.html?args=newsletter";
+        goSettings("newsletter");
       };
     return function () {};
   }
@@ -232,7 +232,7 @@ export default async function initNewsletter(container) {
   const changeBtn = sourceBar.querySelector("#newsletterChangeSource");
   if (changeBtn)
     changeBtn.onclick = function () {
-      window.location.href = "settings.html?args=newsletter";
+      goSettings("newsletter");
     };
   content.appendChild(sourceBar);
 

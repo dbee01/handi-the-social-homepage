@@ -141,7 +141,10 @@
     })();
 
     const openSettings = () => {
-      window.location.href = "settings.html";
+      window.location.href =
+        window.handiNs && window.handiNs.openSettingsUrl
+          ? window.handiNs.openSettingsUrl()
+          : "settings.html";
     };
 
     if (seniorsMode) {

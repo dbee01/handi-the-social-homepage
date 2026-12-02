@@ -275,7 +275,7 @@ export default async function initFlip(container) {
   const flipChangeBtn = sourceBar.querySelector("#flipChangeSource");
   if (flipChangeBtn)
     flipChangeBtn.onclick = function () {
-      window.location.href = "settings.html?args=flip";
+      goSettings("flip");
     };
   content.appendChild(sourceBar);
 

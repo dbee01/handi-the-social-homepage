@@ -568,9 +568,9 @@
                             ".handi-logo .logo-link",
                         );
                         if (!logoLink) return;
-                        var name = localStorage.getItem("handiPackName");
-                        var logo = localStorage.getItem("handiPackLogo");
-                        var home = localStorage.getItem("handiPackHomepage");
+                        var name = window.handiNs.get("handiPackName");
+                        var logo = window.handiNs.get("handiPackLogo");
+                        var home = window.handiNs.get("handiPackHomepage");
                         if (home) logoLink.href = home;
                         if (logo) {
                             logoLink.innerHTML =
@@ -4125,7 +4125,19 @@
                 .getElementById("saveExitBtn")
                 ?.addEventListener("click", () => {
                     saveAllSettings();
-                    window.location.href = "/";
+                    // Return to THIS pack's dashboard (not the bare root), so
+                    // configuring one of several open homepages never dumps the
+                    // user on the wrong one. Rebuild the pack URL from the
+                    // namespaced raw query string when available.
+                    var href = "/";
+                    try {
+                        var q =
+                            (window.handiNs &&
+                                window.handiNs.get("handiPackQuery")) ||
+                            "";
+                        if (q) href = "/" + q;
+                    } catch (e) {}
+                    window.location.href = href;
                 });
             document
                 .getElementById("resetBtn")

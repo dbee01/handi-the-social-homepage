@@ -656,7 +656,7 @@ export default async function initRadio(container) {
     var radioChangeBtn = content.querySelector("#radioChangeSource");
     if (radioChangeBtn)
       radioChangeBtn.onclick = function () {
-        window.location.href = "settings.html?args=radio";
+        goSettings("radio");
       };
 
     // "More" link — inline at the end of the preview text. Expands to the
