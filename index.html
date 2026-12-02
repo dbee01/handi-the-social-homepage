@@ -386,6 +386,28 @@
                 white-space: nowrap;
             }
             .handi-tabs-panel__btn:hover { background: color-mix(in srgb, var(--topbar-accent, #0047cc) 10%, transparent); text-decoration: none !important; }
+
+            /* Mobile: shrink the tabs to logo-only so several homepages fit
+               without the labels eating the full width. */
+            @media (max-width: 640px) {
+                .handi-tabs {
+                    height: 48px;
+                    gap: 4px;
+                }
+                .handi-tabs__tab {
+                    gap: 0;
+                    padding: 4px;
+                    max-width: none;
+                }
+                .handi-tabs__tab-logo {
+                    width: 40px;
+                    height: 40px;
+                }
+                .handi-tabs__label,
+                .handi-tabs__close {
+                    display: none;
+                }
+            }
         </style>
         <script>
             (function () {
