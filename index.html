@@ -238,7 +238,7 @@
                 display: flex;
                 align-items: center;
                 gap: 2px;
-                height: 36px;
+                height: 56px;
                 padding: 0 8px;
                 overflow-x: auto;
                 scrollbar-width: thin;
@@ -248,6 +248,7 @@
                 line-height: 1;
                 -webkit-overflow-scrolling: touch;
             }
+
             .handi-tabs__inner {
                 display: flex;
                 align-items: center;
@@ -258,9 +259,9 @@
             .handi-tabs__tab {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
+                gap: 8px;
                 white-space: nowrap;
-                padding: 6px 10px;
+                padding: 6px 12px 6px 8px;
                 border-radius: 8px 8px 0 0;
                 color: var(--topbar-accent, #0047cc);
                 text-decoration: none;
@@ -269,7 +270,7 @@
                 cursor: pointer;
                 opacity: 0.78;
                 transition: opacity 0.15s, background 0.15s;
-                max-width: 220px;
+                max-width: 260px;
             }
             .handi-tabs__tab:hover { opacity: 1; background: color-mix(in srgb, var(--topbar-accent, #0047cc) 10%, transparent); }
             .handi-tabs__tab.is-active {
@@ -277,6 +278,13 @@
                 background: color-mix(in srgb, var(--topbar-accent, #0047cc) 16%, transparent);
                 border-color: color-mix(in srgb, var(--topbar-accent, #0047cc) 30%, transparent);
                 font-weight: 600;
+            }
+            .handi-tabs__tab-logo {
+                flex: 0 0 auto;
+                width: 40px;
+                height: 40px;
+                object-fit: contain;
+                border-radius: 6px;
             }
             .handi-tabs__label {
                 overflow: hidden;
@@ -286,8 +294,8 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                width: 16px;
-                height: 16px;
+                width: 20px;
+                height: 20px;
                 padding: 0;
                 border: none;
                 border-radius: 50%;
@@ -304,8 +312,8 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                width: 26px;
-                height: 26px;
+                width: 40px;
+                height: 40px;
                 padding: 0;
                 border: none;
                 border-radius: 6px;
@@ -410,6 +418,16 @@
                     return u;
                 }
 
+                // The pack logo is the ?logo= value if present (already URL-decoded
+                // by URLSearchParams), else empty.
+                function logoFor(u) {
+                    try {
+                        return new URL(u).searchParams.get("logo") || "";
+                    } catch (e) {
+                        return "";
+                    }
+                }
+
                 function currentUrl() {
                     return window.location.href;
                 }
@@ -463,6 +481,19 @@
                         a.className = "handi-tabs__tab" + (isActive ? " is-active" : "");
                         a.href = u;
                         a.title = u;
+
+                        var logo = logoFor(u);
+                        if (logo) {
+                            var img = document.createElement("img");
+                            img.className = "handi-tabs__tab-logo";
+                            img.src = logo;
+                            img.alt = "";
+                            img.setAttribute("aria-hidden", "true");
+                            img.addEventListener("error", function () {
+                                this.remove();
+                            });
+                            a.appendChild(img);
+                        }
 
                         var label = document.createElement("span");
                         label.className = "handi-tabs__label";
@@ -714,6 +745,7 @@
                     if (name) {
                         document.title = name + " – Handi Homepage";
                     }
+
                 } catch (e) {}
             })();
         </script>
