@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <script src="/js/core/ns.js"></script>
+        <script src="/js/core/handi-pack.js"></script>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover"
+        />
+        <meta
+            http-equiv="Cache-Control"
+            content="no-cache, no-store, must-revalidate"
+        />
+        <meta http-equiv="Pragma" content="no-cache" />
+        <meta http-equiv="Expires" content="0" />
+
+        <title>Handi-homepage: your new home on the WWW</title>
+        <link rel="icon" type="image/x-icon" href="/assets/favicon-RjsreUCq.png" />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/assets/favicon-32-CoeWAqBJ.png"
+        />
+        <meta
+            name="description"
+            content="Your personal Handi homepage — your favourite news, radio, podcasts, weather and more."
+        />
+        <link rel="canonical" href="https://senior.handihomepage.com" />
+
+        <!-- Social graph (Open Graph / Twitter card) — the preview image is the
+             uploaded handi-pack logo when present, otherwise the Handi homepage
+             logo. The script before   <script type="module" crossorigin src="/assets/index-C9MuxFZn.js"></script>
+   <link rel="modulepreload" crossorigin href="/assets/preload-helper-BLdHbfdN.js">
+   <link rel="stylesheet" crossorigin href="/assets/index-BdRfzRZJ.css">
+ </head> fills in pack-specific values. -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Handi Homepage" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:title" content="Handi Pack Builder" />
+        <meta
+            property="og:description"
+            content="Your personal Handi homepage — your favourite news, radio, podcasts, weather and more."
+        />
+        <meta property="og:url" content="https://senior.handihomepage.com/" />
+        <meta
+            property="og:image"
+            content="https://handihomepage.com/wp-content/uploads/2026/05/cropped-handi-homepage-logo.png"
+        />
+        <meta property="og:image:width" content="293" />
+        <meta property="og:image:height" content="50" />
+        <meta property="og:image:alt" content="Handi Homepage logo" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:image"
+            content="https://handihomepage.com/wp-content/uploads/2026/05/cropped-handi-homepage-logo.png"
+        />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": "HandiHomepage – Senior Dashboard",
+                "description": "Your personal Handi homepage — your favourite news, radio, podcasts, weather and more.",
+                "url": "https://senior.handihomepage.com"
+            }
+        </script>
+        <script src="/lang/loader.js"></script>
+        <script src="/js/core/log.js"></script>
+        <script src="/js/core/load.js"></script>
+        <script src="/js/core/ring-alert.js"></script>
+        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}</style>
+        <script>
+            try {
+                var _t = window.handiNs.get("handiTheme") || "senior";
+                document.documentElement.setAttribute("data-theme", _t);
+            } catch (e) {}
+        </script>
+        <script>
+            // Load theme CSS based on saved preference
+            (function () {
+                try {
+                    var theme = window.handiNs.get("handiTheme") || "senior";
+                    var customCss = window.handiNs.get("handiCustomTheme");
+
+                    // If a custom dashboard pack theme exists, use site-pack.css which respects CSS variables
+                    var cssUrl;
+                    if (customCss) {
+                        cssUrl = "/css/site-pack.css?v=2";
+                    } else {
+                        var themes = {
+                            senior: "/css/elderly.css",
+                            techie: "/css/techie.css",
+                            woman: "/css/woman.css",
+                            student: "/css/student.css",
+                        };
+                        cssUrl = themes[theme] || themes.senior;
+                    }
+
+                    var link = document.createElement("link");
+                    link.id = "theme-link";
+                    link.rel = "stylesheet";
+                    link.href = cssUrl;
+                    document.head.appendChild(link);
+
+                    // Apply background image data URL from pack upload
+                    var bgUrl = window.handiNs.get("handiBgDataUrl");
+
+                    // Inject custom :root variable overrides
+                    if (customCss) {
+                        // If a data-URL background is available, strip --bg-image from the
+                        // custom CSS to avoid 404s from relative URLs (they resolve against
+                        // site-pack.css's location, e.g. img/foo.png → /css/img/foo.png).
+                        var cleanedCss = bgUrl
+                            ? customCss.replace(/--bg-image\s*:\s*[^;]+;?\s*/g, "")
+                            : customCss;
+                        var style = document.createElement("style");
+                        style.id = "custom-theme";
+                        style.textContent = cleanedCss;
+                        document.head.appendChild(style);
+                    }
+
+                    if (bgUrl) {
+                        var bgStyle = document.createElement("style");
+                        bgStyle.textContent =
+                            ":root { --bg-image: url(" + bgUrl + "); }";
+                        document.head.appendChild(bgStyle);
+                    }
+                } catch (e) {
+                    /* localStorage unavailable */
+                }
+            })();
+        </script>
+
+        <link rel="manifest" href="/assets/manifest-B9LUxUGd.json" />
+        <meta name="theme-color" content="#0047cc" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        />
+        <meta name="apple-mobile-web-app-title" content="HandiHome" />
+        <link rel="apple-touch-icon" href="/assets/favicon-RjsreUCq.png" />
+
+        <!-- Privacy-friendly analytics by Plausible (third-party only) -->
+        <script>
+            // Only enable Plausible for third-party users (not the developer)
+            if (
+                window.location.hostname !== "localhost" &&
+                window.location.hostname !== "127.0.0.1" &&
+                !window.location.hostname.startsWith("192.168.") &&
+                !window.location.hostname.startsWith("10.")
+            ) {
+                if (localStorage.getItem("plausible_ignore") !== "true") {
+                    document.write(
+                        '<script async src="https://plausible.io/js/pa-9hIAZWciwh0HAPpXKcKMy.js"><\/script>',
+                    );
+                    ((window.plausible =
+                        window.plausible ||
+                        function () {
+                            (plausible.q = plausible.q || []).push(arguments);
+                        }),
+                        (plausible.init =
+                            plausible.init ||
+                            function (i) {
+                                plausible.o = i || {};
+                            }));
+                    plausible.init();
+                }
+            }
+        </script>
+
+        <script src="/js/vendor/packery.pkgd.min.js"></script>
+        <script src="/js/vendor/Sortable.min.js"></script>
+        <script src="/js/vendor/rrule.min.js"></script>
+        <script src="/js/core/module-registry.js?v=26"></script>
+
+        <script>
+            // Fill the social-graph (Open Graph) tags from the handi-pack link:
+            //   handi-pack → og:title, description → og:description,
+            //   logo → og:image. Falls back to the static Handi values.
+            try {
+                function __ogSet(attr, name, value) {
+                    var el = document.querySelector('meta[' + attr + '="' + name + '"]');
+                    if (el) el.setAttribute("content", value);
+                }
+                var packName = localStorage.getItem("handiPackName");
+                var packLogo = localStorage.getItem("handiPackLogo");
+                var packDesc = localStorage.getItem("handiPackDescription");
+                if (packName)
+                    __ogSet("property", "og:title", packName + " – Handi Homepage");
+                if (packDesc)
+                    __ogSet("property", "og:description", packDesc);
+                if (packLogo && /^https?:\/\//i.test(packLogo)) {
+                    __ogSet("property", "og:image", packLogo);
+                    __ogSet("name", "twitter:image", packLogo);
+                }
+                __ogSet("property", "og:url", window.location.href);
+            } catch (e) {}
+        </script>
+
+    </head>
+    <body>
+        <!-- Top share bar — unobtrusive, themed with the primary/text colors -->
+        <nav class="top-sharebar" aria-label="Share this page">
+            <span class="top-sharebar__label">Share</span>
+            <a class="top-sharebar__btn" href="#" data-network="facebook" target="_blank" rel="noopener" title="Share on Facebook" aria-label="Share on Facebook"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="x" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="whatsapp" target="_blank" rel="noopener" title="Share on WhatsApp" aria-label="Share on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="linkedin" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="telegram" target="_blank" rel="noopener" title="Share on Telegram" aria-label="Share on Telegram"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="mastodon" target="_blank" rel="noopener" title="Share on Mastodon" aria-label="Share on Mastodon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.268 5.313c-.35-2.578-2.617-4.232-5.076-4.598-1.098-.163-3.28-.472-6.2-.472h-.06c-2.918 0-5.103.31-6.2.472-2.46.366-4.672 1.972-5.024 4.598C.474 7.18.292 9.486.276 11.815c-.018 2.39-.027 4.773.43 7.13.163.855.53 1.74 1.203 2.24.91.68 2.155.847 3.47.826 1.11-.018 2.09-.09 3.172-.018 1.08.07 2.148.36 3.123.89 1.3.71 2.105 1.49 3.23 1.49 1.31 0 2.094-.566 2.575-1.14l.303-.38c.14-.176.3-.42.43-.64.4-.68.54-1.54.72-2.4.12-.58.06-1.05-.09-1.3-.2-.35-.5-.48-.89-.48-.26 0-.57.04-.86.06-.39.04-.8.07-1.22.07-2.67 0-3.79-1.55-3.99-3.54-.02-.22-.03-.45-.03-.68 0-2.16 1.4-3.4 3.39-3.4 1.72 0 3.21.9 3.76 2.75.2.68.31 1.42.36 2.22.02.42.04.84.07 1.28.04.87.15 1.68.4 2.42.52 1.55 1.53 2.36 2.93 2.36.92 0 1.76-.36 2.3-.86.53-.5.88-1.14 1.15-1.82.48-1.2.73-2.5.85-4.1.07-.94.1-1.93.09-2.93-.02-1.37-.17-2.77-.53-4.1m-6.24 6.29c-.74 0-1.35-.65-1.35-1.45 0-.8.61-1.45 1.35-1.45.74 0 1.35.65 1.35 1.45 0 .8-.6 1.45-1.35 1.45m4.96 0c-.74 0-1.35-.65-1.35-1.45 0-.8.61-1.45 1.35-1.45.74 0 1.35.65 1.35 1.45 0 .8-.6 1.45-1.35 1.45"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="email" title="Share by email" aria-label="Share by email"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></a>
+            <a class="top-sharebar__btn" href="#" data-network="copy" title="Copy link" aria-label="Copy link"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></a>
+        </nav>
+        <style>.top-sharebar{background:color-mix(in srgb, var(--topbar-accent,#0047cc) 5%, transparent);border-bottom:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 25%, transparent);justify-content:center;align-items:center;gap:4px;height:40px;padding:0 12px;font-size:.8rem;line-height:1;display:flex}.top-sharebar__label{text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin-right:12px;font-weight:600}.top-sharebar__btn{width:36px;height:36px;color:var(--topbar-accent,#0047cc);opacity:.8;justify-content:center;align-items:center;transition:opacity .15s;display:inline-flex}.top-sharebar__btn:hover{opacity:1}.top-sharebar__btn svg{width:25px;height:25px}</style>
+        <script>
+            // Wire the top share bar links (same share targets as the bottom bar)
+            (function () {
+                var url = encodeURIComponent(window.location.href);
+                var title = encodeURIComponent(document.title || "Handi Homepage");
+                var text = encodeURIComponent("Check out my Handi Homepage!");
+                var hrefs = {
+                    facebook: "https://www.facebook.com/sharer/sharer.php?u=" + url,
+                    x: "https://twitter.com/intent/tweet?url=" + url + "&text=" + text,
+                    whatsapp: "https://wa.me/?text=" + text + "%20" + url,
+                    linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + url,
+                    telegram: "https://t.me/share/url?url=" + url + "&text=" + text,
+                    mastodon: "https://mastodon.social/share?text=" + text + "%20" + url,
+                    email: "mailto:?subject=" + title + "&body=" + text + "%0A" + url,
+                };
+                document.querySelectorAll(".top-sharebar__btn[data-network]").forEach(function (el) {
+                    var n = el.getAttribute("data-network");
+                    if (hrefs[n]) el.setAttribute("href", hrefs[n]);
+                });
+                var copyBtn = document.querySelector('.top-sharebar__btn[data-network="copy"]');
+                if (copyBtn) {
+                    copyBtn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        var done = function () {
+                            copyBtn.setAttribute("title", "Link copied!");
+                            setTimeout(function () {
+                                copyBtn.setAttribute("title", "Copy link");
+                            }, 2000);
+                        };
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(window.location.href).then(done, done);
+                        } else {
+                            var ta = document.createElement("textarea");
+                            ta.value = window.location.href;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            try { document.execCommand("copy"); } catch (err) {}
+                            document.body.removeChild(ta);
+                            done();
+                        }
+                    });
+                }
+            })();
+        </script>
+
+        <script src="/js/core/message.js?v=2"></script>
+
+        <header>
+            <div class="site-branding">
+                <div class="handi-logo">
+                    <a href="https://handihomepage.com" class="logo-link">
+                        <i class="fa-solid fa-hand-peace"></i>
+                        <span class="logo-text">Handi Homepage</span>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-links">
+                <div class="search-wrapper">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Private search query here..."
+                    />
+                    <select id="searchEngine">
+                        <option value="qwant">Qwant</option>
+                        <option value="startpage">Startpage</option>
+                        <option value="ecosia">Ecosia</option>
+                        <option value="mojeek">Mojeek</option>
+                    </select>
+                    <button id="searchButton" class="search-button">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <button
+                    id="themeSwitcher"
+                    class="theme-switcher-btn"
+                    title="Switch theme (Elderly / Terminal)"
+                >
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+            </div>
+            <div class="header-weather">
+                <span id="weather"><i class="fa-solid fa-sun"></i> --°C</span>
+            </div>
+        </header>
+        <script>
+            // Translate the search box placeholder (dictionary loaded in <head>
+            // by /lang/loader.js; falls back to the English text in the markup).
+            try {
+                var searchBox = document.getElementById("searchInput");
+                if (searchBox && window.t) {
+                    searchBox.placeholder = window.t(
+                        "d_searchPlaceholder",
+                        "Private search query here...",
+                    );
+                }
+            } catch (e) {}
+        </script>
+
+        <script>
+            // Apply Handi Pack branding (logo, homepage link, title) if present.
+            (function () {
+                try {
+                    var logoLink = document.querySelector(".handi-logo .logo-link");
+                    if (!logoLink) return;
+                    var name = localStorage.getItem("handiPackName");
+                    var logo = localStorage.getItem("handiPackLogo");
+                    var home = localStorage.getItem("handiPackHomepage");
+                    if (home) logoLink.href = home;
+                    if (logo) {
+                        logoLink.innerHTML =
+                            '<img src="' +
+                            logo +
+                            '" alt="" style="height:100px;width:auto;" />';
+                    } else if (name) {
+                        var txt = logoLink.querySelector(".logo-text");
+                        if (txt) txt.textContent = name;
+                    }
+                    if (name) {
+                        document.title = name + " – Handi Homepage";
+                    }
+                } catch (e) {}
+            })();
+        </script>
+
+        <div class="dashboard-wrapper">
+            <main id="dashboard-grid">
+                <!-- FREE modules - weather module removed -->
+                <div id="support" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="flip" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="newsletter" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="news" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="cast" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="social" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="friendly-phone" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="calendar" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="task" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="events" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="chat" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="gallery" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="music" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="radio" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="sports" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="fitness" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="github-user" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="github-repo" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+
+                <!-- PREMIUM MODULES -->
+                <div id="llm" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="live_bus" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="sim-phone" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="emergency_alert" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+            </main>
+        </div>
+
+        <!-- =========================================================
+             FOOTER BAR — paste this inside <body> before closing </body>
+             ========================================================= -->
+        <footer>
+            <div class="footer-bar">
+                <button id="footerMuteBtn" class="footer-icon">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button id="footerScrollUpBtn" class="footer-icon elderlyShow">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+                <button
+                    id="footerScrollDownBtn"
+                    class="footer-icon elderlyShow"
+                >
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <button id="footerDocsBtn" class="footer-icon elderlyShow">
+                    <i class="fa-solid fa-user-nurse"></i>
+                </button>
+                <button id="footerWakeLockBtn" class="footer-icon">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <button id="footerSettingsBtn" class="footer-icon">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        </footer>
+
+        <div id="handi-pack-meta" class="brand" style="display:none;text-align:center;max-width:720px;margin:48px auto 32px;"></div>
+        <script>
+            // Surface Handi Pack metadata (name + description) when present.
+            (function () {
+                try {
+                    var name = localStorage.getItem("handiPackName");
+                    var desc = localStorage.getItem("handiPackDescription");
+                    if (!name && !desc) return;
+                    var el = document.getElementById("handi-pack-meta");
+                    if (!el) return;
+                    function esc(s) {
+                        return String(s).replace(/[&<>"]/g, function (m) {
+                            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m];
+                        });
+                    }
+                    var html = "";
+                    if (name) html += "<strong>" + esc(name) + "</strong>";
+                    if (desc) html += (html ? " &mdash; " : "") + esc(desc);
+                    el.innerHTML = html;
+                    el.style.display = "block";
+                } catch (e) {}
+            })();
+        </script>
+
+        <div class="customize-link">
+            <a href="https://handihomepage.com/handi-builder/">Build Your Own Handi-homepage</a>
+        </div>
+
+        <div class="brand">
+            <span
+                ><a
+                    href="https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00"
+                    onclick="window.logEvent(1, 'premium_click', {})"
+                >
+                    Try Premium</a
+                ></span
+            >
+        </div>
+
+        <div class="brand">
+            <span class="subtitle">
+                <a href="https://handihomepage.com/terms">Terms of Service</a> |
+                <a href="https://handihomepage.com/privacy">Privacy Policy</a>
+                | <a href="https://handihomepage.com/documentation/" target="_blank">Documentation</a>
+            </span>
+        </div>
+
+        <!-- Share this homepage -->
+        <div class="share-row">
+            <div class="share-label">Share this homepage</div>
+            <div class="share-btns">
+                <a class="share-btn" id="share-facebook" href="#" target="_blank" rel="noopener" title="Share on Facebook" aria-label="Share on Facebook"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+                <a class="share-btn" id="share-x" href="#" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg width="24" height="24" viewBox="0 0 24 24" fill="#000000"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+                <a class="share-btn" id="share-whatsapp" href="#" target="_blank" rel="noopener" title="Share on WhatsApp" aria-label="Share on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+                <a class="share-btn" id="share-linkedin" href="#" target="_blank" rel="noopener" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+                <a class="share-btn" id="share-telegram" href="#" target="_blank" rel="noopener" title="Share on Telegram" aria-label="Share on Telegram"><svg width="24" height="24" viewBox="0 0 24 24" fill="#26A5E4"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+                <a class="share-btn" id="share-mastodon" href="#" target="_blank" rel="noopener" title="Share on Mastodon" aria-label="Share on Mastodon"><svg width="24" height="24" viewBox="0 0 24 24" fill="#6364FF"><path d="M23.268 5.313c-.35-2.578-2.617-4.232-5.076-4.598-1.098-.163-3.28-.472-6.2-.472h-.06c-2.918 0-5.103.31-6.2.472-2.46.366-4.672 1.972-5.024 4.598C.474 7.18.292 9.486.276 11.815c-.018 2.39-.027 4.773.43 7.13.163.855.53 1.74 1.203 2.24.91.68 2.155.847 3.47.826 1.11-.018 2.09-.09 3.172-.018 1.08.07 2.148.36 3.123.89 1.3.71 2.105 1.49 3.23 1.49 1.31 0 2.094-.566 2.575-1.14l.303-.38c.14-.176.3-.42.43-.64.4-.68.54-1.54.72-2.4.12-.58.06-1.05-.09-1.3-.2-.35-.5-.48-.89-.48-.26 0-.57.04-.86.06-.39.04-.8.07-1.22.07-2.67 0-3.79-1.55-3.99-3.54-.02-.22-.03-.45-.03-.68 0-2.16 1.4-3.4 3.39-3.4 1.72 0 3.21.9 3.76 2.75.2.68.31 1.42.36 2.22.02.42.04.84.07 1.28.04.87.15 1.68.4 2.42.52 1.55 1.53 2.36 2.93 2.36.92 0 1.76-.36 2.3-.86.53-.5.88-1.14 1.15-1.82.48-1.2.73-2.5.85-4.1.07-.94.1-1.93.09-2.93-.02-1.37-.17-2.77-.53-4.1m-6.24 6.29c-.74 0-1.35-.65-1.35-1.45 0-.8.61-1.45 1.35-1.45.74 0 1.35.65 1.35 1.45 0 .8-.6 1.45-1.35 1.45m4.96 0c-.74 0-1.35-.65-1.35-1.45 0-.8.61-1.45 1.35-1.45.74 0 1.35.65 1.35 1.45 0 .8-.6 1.45-1.35 1.45"/></svg></a>
+                <a class="share-btn" id="share-email" href="#" title="Share by email" aria-label="Share by email"><svg width="24" height="24" viewBox="0 0 24 24" fill="#EA4335"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></a>
+                <button class="share-btn" id="share-copy" type="button" title="Copy link" aria-label="Copy link"><svg width="24" height="24" viewBox="0 0 24 24" fill="#64748b"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button>
+            </div>
+        </div>
+        <style>.share-row{text-align:center;max-width:720px;margin:32px auto 8px;padding:0 20px}.share-label{opacity:.7;margin-bottom:12px;font-size:.9rem}.share-btns{flex-wrap:wrap;justify-content:center;gap:14px;display:flex}.share-btn{border:1px solid var(--border,#cbd5e1);cursor:pointer;background:#fff;border-radius:50%;justify-content:center;align-items:center;width:44px;height:44px;padding:0;text-decoration:none;transition:transform .15s;display:inline-flex}.share-btn:hover{transform:scale(1.08)}.share-btn svg{width:22px;height:22px}</style>
+        <script>
+            // Build share links from the current page URL
+            (function () {
+                var url = encodeURIComponent(window.location.href);
+                var title = encodeURIComponent(document.title || "Handi Homepage");
+                var text = encodeURIComponent("Check out my Handi Homepage!");
+                var hrefs = {
+                    facebook: "https://www.facebook.com/sharer/sharer.php?u=" + url,
+                    x: "https://twitter.com/intent/tweet?url=" + url + "&text=" + text,
+                    whatsapp: "https://wa.me/?text=" + text + "%20" + url,
+                    linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + url,
+                    telegram: "https://t.me/share/url?url=" + url + "&text=" + text,
+                    mastodon: "https://mastodon.social/share?text=" + text + "%20" + url,
+                    email: "mailto:?subject=" + title + "&body=" + text + "%0A" + url,
+                };
+                Object.keys(hrefs).forEach(function (id) {
+                    var el = document.getElementById("share-" + id);
+                    if (el) el.setAttribute("href", hrefs[id]);
+                });
+                var copyBtn = document.getElementById("share-copy");
+                if (copyBtn) {
+                    copyBtn.addEventListener("click", function () {
+                        var done = function () {
+                            copyBtn.setAttribute("title", "Link copied!");
+                            setTimeout(function () {
+                                copyBtn.setAttribute("title", "Copy link");
+                            }, 2000);
+                        };
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(window.location.href).then(done, done);
+                        } else {
+                            var ta = document.createElement("textarea");
+                            ta.value = window.location.href;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            try { document.execCommand("copy"); } catch (e) {}
+                            document.body.removeChild(ta);
+                            done();
+                        }
+                    });
+                }
+            })();
+        </script>
+
+        <!-- Service worker update handler -->
+        <script>
+            // Register the service worker. Without this, a previously
+            // installed worker keeps controlling the page after a deploy and
+            // can keep serving stale cached HTML (blank / old versions).
+            if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.register("/service-worker.js").catch(
+                    (err) => console.error("SW register failed:", err),
+                );
+            }
+
+            var queuePill = null;
+            function showQueueCount(count) {
+                if (!queuePill) {
+                    queuePill = document.createElement("div");
+                    queuePill.id = "api-queue-pill";
+                    var s = queuePill.style;
+                    s.position = "fixed";
+                    s.left = "50%";
+                    s.transform = "translateX(-50%)";
+                    s.bottom = "76px";
+                    s.zIndex = "99999";
+                    s.background = "#b45309";
+                    s.color = "#ffffff";
+                    s.padding = "8px 16px";
+                    s.borderRadius = "999px";
+                    s.fontSize = "14px";
+                    s.boxShadow = "0 2px 10px rgba(0,0,0,0.25)";
+                    s.display = "none";
+                    s.maxWidth = "90vw";
+                    s.textAlign = "center";
+                    document.body.appendChild(queuePill);
+                }
+                if (count > 0) {
+                    queuePill.textContent =
+                        count +
+                        " update" +
+                        (count === 1 ? "" : "s") +
+                        " queued \u2014 will send when back online";
+                    queuePill.style.display = "block";
+                } else {
+                    queuePill.style.display = "none";
+                }
+            }
+
+            navigator.serviceWorker?.addEventListener("message", (e) => {
+                if (e.data?.type === "update") {
+                    // Auto-reload so open tabs never keep running old code.
+                    window.location.reload();
+                }
+                if (e.data?.type === "queue-count") {
+                    showQueueCount(e.data.count);
+                }
+            });
+
+            // Tell the service worker which icon/badge the current page brand
+            // uses (server picks it per pack: Gaeilge gets its cyan icons,
+            // everything else the default favicon). Notifications then match.
+            function swPostBrand(reg) {
+                var link =
+                    document.querySelector('link[rel="apple-touch-icon"]') ||
+                    document.querySelector('link[rel="icon"][type="image/png"]') ||
+                    document.querySelector('link[rel="icon"]');
+                var icon = link
+                    ? link.getAttribute("href")
+                    : "/images/favicon.png";
+                var active = reg && reg.active;
+                if (!active) return;
+                try {
+                    active.postMessage({
+                        type: "set-brand",
+                        icon: icon,
+                        badge: icon,
+                    });
+                } catch (err) {}
+            }
+
+            // Trigger update check + brand sync when the page loads
+            navigator.serviceWorker?.ready.then((reg) => {
+                swPostBrand(reg);
+                reg.active?.postMessage("check-update");
+                reg.active?.postMessage({ type: "get-queue-count" });
+            });
+            // Re-sync the brand when a new worker takes control
+            navigator.serviceWorker?.addEventListener(
+                "controllerchange",
+                function () {
+                    navigator.serviceWorker.ready.then((reg) => {
+                        swPostBrand(reg);
+                        reg.active?.postMessage({ type: "get-queue-count" });
+                    });
+                },
+            );
+
+            // Periodic Background Sync — silently refresh offline caches and
+            // check for updates every ~6 hours. Only actually runs on installed
+            // PWAs whose browser supports it (Chrome/Edge Android); the call
+            // is a no-op elsewhere.
+            if (
+                navigator.serviceWorker &&
+                "periodicSync" in navigator.serviceWorker
+            ) {
+                navigator.serviceWorker.ready
+                    .then(function (reg) {
+                        if (!reg.periodicSync) return;
+                        return reg.periodicSync
+                            .register("content-update", {
+                                minInterval: 6 * 60 * 60 * 1000,
+                            })
+                            .catch(function () {});
+                    })
+                    .catch(function () {});
+            }
+        </script>
+
+        <!-- PWA manifest per active pack. The server already picks the
+             manifest from the URL params, but the pack import then redirects
+             to a clean URL — so re-apply it here from the stored pack id.
+             Non-Gaeilge packs get NO manifest (no installable app). -->
+        <script>
+            (function () {
+                var GAEILGE_PACK_ID =
+                    "399d4da865fb4bdb40133def9fc830af460764597854c9c5ede61b4d3a371a30";
+                var CORK_PACK_ID =
+                    "dc3ff1ad0f8f0d7717262d1497ddc2d76ce78f8d53a0e0c00c9367b1de17a2fe";
+
+                function setMeta(name, value) {
+                    var el = document.querySelector('meta[name="' + name + '"]');
+                    if (el) el.setAttribute("content", value);
+                }
+                function setLinkHref(rel, href) {
+                    var el = document.querySelector('link[rel="' + rel + '"]');
+                    if (el) el.setAttribute("href", href);
+                }
+
+                function isGaeilge() {
+                    try {
+                        var pid = localStorage.getItem("handiPackId");
+                        var name = localStorage.getItem("handiPackName") || "";
+                        var logo = localStorage.getItem("handiPackLogo") || "";
+                        return (
+                            pid === GAEILGE_PACK_ID ||
+                            /^handi-homepage as gaeilge/i.test(name) ||
+                            /gaeilge[-.]/i.test(logo)
+                        );
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                function isCork() {
+                    try {
+                        var pid = localStorage.getItem("handiPackId");
+                        var name = localStorage.getItem("handiPackName") || "";
+                        var logo = localStorage.getItem("handiPackLogo") || "";
+                        return (
+                            pid === CORK_PACK_ID ||
+                            /^cork homepage/i.test(name) ||
+                            /cork[-.]/i.test(logo)
+                        );
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                function hasPack() {
+                    try {
+                        return !!(
+                            localStorage.getItem("handiPackId") ||
+                            localStorage.getItem("handiPackName") ||
+                            localStorage.getItem("handiPackLogo")
+                        );
+                    } catch (e) {
+                        return false;
+                    }
+                }
+
+                function adjust() {
+                    var link = document.querySelector('link[rel="manifest"]');
+                    if (!link) return;
+
+                    if (isGaeilge()) {
+                        link.setAttribute(
+                            "href",
+                            "/manifests/gaeilge.manifest.json",
+                        );
+                        setMeta("theme-color", "#00c1f2");
+                        setMeta("apple-mobile-web-app-title", "Gaeilge");
+                        setLinkHref(
+                            "apple-touch-icon",
+                            "/images/icons/gaeilge/gaeilge-180x180.png",
+                        );
+                        setLinkHref(
+                            "icon",
+                            "/images/icons/gaeilge/gaeilge-32x32.png",
+                        );
+                    } else if (isCork()) {
+                        link.setAttribute(
+                            "href",
+                            "/manifests/cork.manifest.json",
+                        );
+                        setMeta("theme-color", "#D30000");
+                        setMeta("apple-mobile-web-app-title", "Cork");
+                        setLinkHref(
+                            "apple-touch-icon",
+                            "/images/icons/cork/cork-180x180.png",
+                        );
+                        setLinkHref(
+                            "icon",
+                            "/images/icons/cork/cork-32x32.png",
+                        );
+                    } else if (hasPack()) {
+                        // Another handi-pack: no installable app.
+                        link.parentNode.removeChild(link);
+                    }
+                }
+
+                adjust();
+                window.addEventListener("load", function () {
+                    adjust();
+                });
+                // The pack import writes storage asynchronously, so re-check
+                // briefly after load too.
+                setTimeout(adjust, 500);
+                setTimeout(adjust, 2000);
+                // Also react when the pack is imported while this tab is open.
+                window.addEventListener("storage", function (e) {
+                    if (e.key === "handiPackId") adjust();
+                });
+            })();
+        </script>
+
+        <!-- ========== MODULE INITIALISATION ========== -->
+
+        <script>
+            // Admin-built pack (builder-admin.html stamp): unlock premium modules
+            window.HANDI_PACK_ADMIN = (function () {
+                try {
+                    return localStorage.getItem("handiPackAdmin") === "1";
+                } catch (e) {
+                    return false;
+                }
+            })();
+            // Modules granted by an admin-built pack link — only these premium
+            // modules are unlocked by the pack; the rest stay Premium-only.
+            window.HANDI_PACK_MODULES = (function () {
+                try {
+                    var list = JSON.parse(
+                        localStorage.getItem("handiPackModules") || "[]",
+                    );
+                    return Array.isArray(list) ? list : [];
+                } catch (e) {
+                    return [];
+                }
+            })();
+        </script>
+
+        <!-- ========== SUBSCRIPTION CHECK ========== -->
+        <script>
+            (async function () {
+                const host = window.location.hostname;
+                // Localhost and staging always get premium
+                if (
+                    host === "localhost" ||
+                    host === "127.0.0.1" ||
+                    host.startsWith("192.168.") ||
+                    host.startsWith("staging.")
+                ) {
+                    window.PREMIUM_ACTIVE = true;
+                    window.dispatchEvent(new Event("premiumChecked"));
+                    return;
+                }
+                const subId = localStorage.getItem("stripe_subscription_id");
+                if (!subId) {
+                    window.PREMIUM_ACTIVE = false;
+                    window.dispatchEvent(new Event("premiumChecked"));
+                    return;
+                }
+                try {
+                    const resp = await fetch(
+                        `/api/subscription/status?subscription_id=${encodeURIComponent(subId)}`,
+                    );
+                    const data = await resp.json();
+                    window.PREMIUM_ACTIVE = data.premium === true;
+                    if (data.expiry) {
+                        localStorage.setItem("premium_expiry", data.expiry);
+                    }
+                } catch (e) {
+                    console.warn("Subscription check failed:", e);
+                    window.PREMIUM_ACTIVE = false;
+                }
+                // Notify cleanup that premium status is known
+                window.dispatchEvent(new Event("premiumChecked"));
+            })();
+        </script>
+
+        <script src="js/core/module-buttons.js?v=4"></script>
+        <script src="js/core/footer-controls.js"></script>
+
+        <!-- ========== CLEANUP - shows/hides modules based on Master Module Record ========== -->
+        <script>
+            (function () {
+                function runCleanup() {
+                    try {
+                        if (!window.HANDI_MODULES) {
+                            setTimeout(runCleanup, 100);
+                            return;
+                        }
+
+                        let mmr = window.getMMR();
+
+                        // Premium users: lift the free-tier locks that pushed
+                        // premium modules into state 2 (disabled) — otherwise
+                        // they stay greyed out in Settings even after upgrade.
+                        if (
+                            window.PREMIUM_ACTIVE === true &&
+                            window.repairPremiumMMR
+                        ) {
+                            window.repairPremiumMMR();
+                            mmr = window.getMMR();
+                        }
+
+                        if (window.PREMIUM_ACTIVE === false) {
+                            let changed = false;
+                            const premiumIds = window
+                                .HANDI_PREMIUM_MODULES()
+                                .map((m) => m.id);
+                            for (const id of premiumIds) {
+                                // Registry-hidden modules (defaultEnabled 3)
+                                // stay hidden — never surfaced or forced.
+                                const reg = window.HANDI_MODULE_BY_ID(id);
+                                if (reg && reg.defaultEnabled === 3) continue;
+                                // An admin-built pack unlocks only the modules
+                                // it actually included — everything else stays
+                                // blocked for free users.
+                                const granted =
+                                    window.HANDI_PACK_ADMIN &&
+                                    window.HANDI_PACK_MODULES.indexOf(id) !==
+                                        -1;
+                                // Support is pinned on for free users: it always
+                                // shows (position 1) and its settings toggle is
+                                // greyed out — only premium can turn it off.
+                                // When a pack grants support it follows the pack.
+                                if (id === "support") {
+                                    if (granted) continue;
+                                    if (mmr[id] !== 1) {
+                                        mmr[id] = 1;
+                                        changed = true;
+                                    }
+                                    continue;
+                                }
+                                if (granted) continue;
+                                if (mmr[id] !== 2) {
+                                    mmr[id] = 2;
+                                    changed = true;
+                                }
+                            }
+                            if (changed) window.saveMMR(mmr);
+                        }
+
+                        let allModules = window.HANDI_MODULE_IDS();
+
+                        let grid = document.getElementById("dashboard-grid");
+                        if (!grid) return;
+
+                        for (let id of allModules) {
+                            let el = document.getElementById(id);
+                            if (!el) continue;
+                            if (mmr[id] !== 1) {
+                                el.remove();
+                            }
+                        }
+                    } catch (e) {
+                        console.error("[Cleanup] Error:", e);
+                    }
+                }
+
+                // Try multiple times to catch the modules after they've been initialized
+                runCleanup();
+                document.addEventListener("DOMContentLoaded", runCleanup);
+                window.addEventListener("load", function () {
+                    setTimeout(runCleanup, 500);
+                });
+                window.addEventListener("premiumChecked", runCleanup);
+                // Re-run when MMR changes in another tab
+                window.addEventListener("storage", function (e) {
+                    if (e.key === "handiMasterModules") {
+                        location.reload();
+                    }
+                });
+            })();
+
+            // First visit redirect
+            (function () {
+                if (window.HANDI_BOT) return;
+                if (localStorage.getItem("handiPopupShown") === "true") return;
+                if (window.location.pathname.includes("/selector.html")) return;
+                localStorage.setItem("handiPopupShown", "true");
+                window.location.href = "/selector.html";
+            })();
+        </script>
+        <!-- ========== THEME SWITCHER (paint icon in header) ========== -->
+        <script>
+            (function () {
+                var btn = document.getElementById("themeSwitcher");
+                var link = document.getElementById("theme-link");
+                if (!btn || !link) return;
+
+                var order = ["senior", "techie", "woman", "student"];
+                var urls = {
+                    senior: "/css/elderly.css",
+                    techie: "/css/techie.css",
+                    woman: "/css/woman.css",
+                    student: "/css/student.css",
+                };
+
+                btn.addEventListener("click", function () {
+                    var current =
+                        window.handiNs.get("handiTheme") || "senior";
+                    var idx = order.indexOf(current);
+                    var next = order[(idx + 1) % order.length];
+
+                    link.href = urls[next];
+                    window.handiNs.set("handiTheme", next);
+
+                    window.logEvent(2, "theme_change", {
+                        from: current,
+                        to: next,
+                    });
+
+                    // Pop animation for visual feedback
+                    btn.classList.add("theme-switched");
+                    setTimeout(function () {
+                        btn.classList.remove("theme-switched");
+                    }, 400);
+                });
+            })();
+        </script>
+        <!-- ========== FOOTER TRANSLATOR ========== -->
+        <script>
+            (function () {
+                if (!window.t) return;
+                window.addEventListener("load", function () {
+                    setTimeout(function () {
+                        var el = document.querySelector(".customize-link a");
+                        if (el)
+                            el.textContent = window.t(
+                                "d_buildOwnPack",
+                                "Build Your Own Handi-homepage",
+                            );
+                        el = document.querySelector(".brand a");
+                        if (el)
+                            el.textContent = window.t(
+                                "d_freeTrial",
+                                "Start free trial (no credit card needed)",
+                            );
+                    }, 1000);
+                });
+            })();
+        </script>
+        <script>
+            // Page load timing + session info
+            (function () {
+                var start = performance.timing
+                    ? performance.timing.navigationStart
+                    : Date.now();
+                window.addEventListener("load", function () {
+                    setTimeout(function () {
+                        var loadTime = ((Date.now() - start) / 1000).toFixed(2);
+                        var theme =
+                            window.handiNs.get("handiTheme") || "senior";
+                        var lang = window.handiNs.get("handiLang") || "en";
+                        window.logEvent(1, "page_load", {
+                            loadTimeSec: loadTime,
+                            theme: theme,
+                            lang: lang,
+                        });
+                    }, 500);
+                });
+            })();
+        </script>
+    </body>
+</html>

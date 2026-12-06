@@ -735,6 +735,7 @@ export default async function initPhone(container) {
   function bindCallButtons() {
     content.querySelectorAll(".webrtc-call").forEach(function (btn) {
       btn.onclick = async function (e) {
+        if (!e.isTrusted) return;
         e.preventDefault();
         if (btn.disabled) return;
         if (btn.classList.contains("calling")) {
@@ -753,6 +754,7 @@ export default async function initPhone(container) {
 
     content.querySelectorAll(".video-call").forEach(function (btn) {
       btn.onclick = async function (e) {
+        if (!e.isTrusted) return;
         e.preventDefault();
         if (btn.disabled) return;
         if (btn.classList.contains("calling")) {

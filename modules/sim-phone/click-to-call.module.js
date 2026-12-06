@@ -1161,6 +1161,7 @@ export default function initClickToCall(container) {
 
   content.querySelectorAll(".ctc-phone-trigger").forEach((el) => {
     el.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
       e.stopPropagation();
       makeAudioCall(el.dataset.number);
     });
@@ -1168,6 +1169,7 @@ export default function initClickToCall(container) {
 
   content.querySelectorAll(".ctc-phone-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
       e.stopPropagation();
       if (btn.classList.contains("calling")) {
         endCall();
@@ -1179,6 +1181,7 @@ export default function initClickToCall(container) {
 
   content.querySelectorAll(".ctc-video-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
       e.stopPropagation();
       makeVideoCall(btn.dataset.number);
     });
