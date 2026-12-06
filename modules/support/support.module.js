@@ -19,6 +19,20 @@ function esc(s) {
   });
 }
 
+// Render a plain-text description into formatted HTML: newlines become <br>,
+// **bold** becomes <strong>, and *italic* / _italic_ becomes <em>. The input
+// is escaped first so any real HTML is shown as text, never interpreted.
+function formatDescription(s) {
+  let text = esc(s);
+  // Bold must be processed before italic so **word** does not split into
+  // two stray * characters.
+  text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+  text = text.replace(/(^|[^_])_([^_]+)_(?!_)/g, "$1<em>$2</em>");
+  text = text.replace(/\r?\n/g, "<br>");
+  return text;
+}
+
 // Fallback card built from the ?handi-pack= URL itself, shown only when no
 // support content is configured: the pack's own logo (image), name (title),
 // description and homepage (link). Returns "" when there is no pack at all.
@@ -58,7 +72,7 @@ function packFallbackHtml() {
   }
   parts.push("<h3>" + esc(name) + "</h3>");
   if (description) {
-    parts.push('<p class="support-desc">' + esc(description) + "</p>");
+    parts.push('<p class="support-desc">' + formatDescription(description) + "</p>");
   }
   if (homepage) {
     parts.push(
@@ -136,7 +150,7 @@ export default async function initSupport(container) {
     }
     if (cfg.imageTitle) parts.push("<h3>" + esc(cfg.imageTitle) + "</h3>");
     if (cfg.description) {
-      parts.push('<p class="support-desc">' + esc(cfg.description) + "</p>");
+      parts.push('<p class="support-desc">' + formatDescription(cfg.description) + "</p>");
     }
     if (cfg.linkUrl) {
       parts.push(
