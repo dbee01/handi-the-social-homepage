@@ -202,8 +202,17 @@
       const settings = JSON.parse(
         window.handiNs.get("handiSettings") || "{}",
       );
-      const contacts = settings.phone?.contacts || [];
-      const caregiver = contacts.find((c) => c.caregiver) || contacts[0];
+      const phoneContacts = settings.phone?.contacts || [];
+      const simContacts = settings.click_to_call?.contacts || [];
+      // Resolve the caregiver number. SIM Phone contacts (click_to_call) are
+      // the ones that carry a dialable `number`, so prefer them; when the
+      // module is toggled off they still live in settings, and a single
+      // contact is treated as the caregiver so `caregiver:` links keep working.
+      const caregiver =
+        simContacts.find((c) => c.caregiver) ||
+        (simContacts.length === 1 ? simContacts[0] : null) ||
+        phoneContacts.find((c) => c.caregiver) ||
+        phoneContacts[0];
       if (caregiver && caregiver.number) {
         // Ensure WebRTC is loaded
         if (typeof window.makeAudioCall !== "function") {
