@@ -495,7 +495,10 @@
     if (qs.get("calendar")) autoModules.push("calendar");
     if (qs.get("phone-contacts")) autoModules.push("phone");
     if (qs.get("handi-phone-contacts")) autoModules.push("handi-phone");
-    if (qs.get("sim-phone-contacts")) autoModules.push("sim-phone");
+    // `sim-phone-contacts` is deliberately NOT auto-enabled: the contacts also
+    // drive the `caregiver:` link, which must keep working when the SIM Phone
+    // element is deselected (module toggled off). SIM Phone only shows when
+    // it is explicitly listed in `elements`.
     if (qs.get("channel1-feed")) autoModules.push("channel1");
     if (qs.get("channel2-feed")) autoModules.push("channel2");
     if (qs.get("channel3-feed")) autoModules.push("channel3");
