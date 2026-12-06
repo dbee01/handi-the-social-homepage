@@ -239,49 +239,8 @@
 
   const docsBtn = document.getElementById("footerDocsBtn");
   if (docsBtn) {
-<<<<<<< Updated upstream
-    docsBtn.addEventListener("click", async () => {
-      try {
-        const settings = JSON.parse(
-          window.handiNs.get("handiSettings") || "{}",
-        );
-        const contacts = settings.click_to_call?.contacts || [];
-        const caregiver = contacts.find((c) => c.caregiver) || contacts[0];
-        if (caregiver && caregiver.number) {
-          // Ensure WebRTC is loaded
-          if (typeof window.makeAudioCall !== "function") {
-            try {
-              const hidden = document.createElement("div");
-              hidden.style.display = "none";
-              document.body.appendChild(hidden);
-              const mod =
-                await import("/modules/sim-phone/click-to-call.module.js");
-              await mod.default(hidden);
-              for (let i = 0; i < 20; i++) {
-                if (typeof window.makeAudioCall === "function") break;
-                await new Promise((r) => setTimeout(r, 100));
-              }
-            } catch (e) {
-              console.warn("WebRTC load failed:", e);
-            }
-          }
-          if (typeof window.makeAudioCall === "function") {
-            window.makeAudioCall(caregiver.number);
-          } else {
-            window.location.href = `tel:${caregiver.number}`;
-          }
-        } else {
-          alert(
-            "No caregiver contact found. Add a contact in Settings \u2192 SIM Phone.",
-          );
-        }
-      } catch (e) {
-        console.warn("Caregiver call failed:", e);
-      }
-=======
     docsBtn.addEventListener("click", () => {
       window.callCaregiver();
->>>>>>> Stashed changes
     });
   }
 
