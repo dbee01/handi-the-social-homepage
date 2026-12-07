@@ -241,6 +241,7 @@
                 height: 56px;
                 padding: 0 8px;
                 overflow-x: auto;
+                overflow-y: hidden;
                 scrollbar-width: thin;
                 background: color-mix(in srgb, var(--topbar-accent, #0047cc) 8%, transparent);
                 border-bottom: 1px solid color-mix(in srgb, var(--topbar-accent, #0047cc) 22%, transparent);
@@ -271,6 +272,9 @@
                 opacity: 0.78;
                 transition: opacity 0.15s, background 0.15s;
                 max-width: 260px;
+                min-width: 40px;
+                flex: 1 1 auto;
+                overflow: hidden;
             }
             .handi-tabs__tab:hover { opacity: 1; background: color-mix(in srgb, var(--topbar-accent, #0047cc) 10%, transparent); }
             .handi-tabs__tab.is-active {
@@ -287,13 +291,17 @@
                 border-radius: 6px;
             }
             .handi-tabs__label {
+                flex: 1 1 auto;
+                min-width: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
+                white-space: nowrap;
             }
             .handi-tabs__close {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                flex: 0 0 auto;
                 width: 20px;
                 height: 20px;
                 padding: 0;
@@ -398,6 +406,7 @@
                     gap: 0;
                     padding: 4px;
                     max-width: none;
+                    flex: 0 0 auto;
                 }
                 .handi-tabs__tab-logo {
                     width: 40px;
@@ -490,9 +499,11 @@
                     var cur = currentUrl();
                     var curKey = keyFor(cur);
 
-                    // Auto-add the current pack as a tab if not already present.
-                    if (tabs.length === 0 && curKey !== keyFor(window.location.origin + window.location.pathname)) {
-                        tabs.push(cur);
+                    // The current handi-pack page is always the first tab. Add it
+                    // (at the front) if it isn't already stored, so it never goes
+                    // missing on first load.
+                    if (isValidPackUrl(cur) && !tabs.some(function (x) { return keyFor(x) === curKey; })) {
+                        tabs.unshift(cur);
                         writeTabs(tabs);
                     }
 
@@ -533,7 +544,15 @@
                             e.stopPropagation();
                             var remaining = readTabs().filter(function (x) { return keyFor(x) !== keyFor(u); });
                             writeTabs(remaining);
-                            render();
+                            if (keyFor(u) === curKey) {
+                                // Closing the current tab: leave this pack page so it
+                                // isn't re-added on the next render.
+                                window.location.href = remaining.length
+                                    ? remaining[0]
+                                    : window.location.origin + window.location.pathname;
+                            } else {
+                                render();
+                            }
                         });
                         a.appendChild(close);
 
