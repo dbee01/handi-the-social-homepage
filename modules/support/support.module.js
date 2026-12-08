@@ -12,6 +12,10 @@ import { loadSettings } from "../../js/core/settings.js";
 
 const PREMIUM_URL = "https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00";
 
+// Opened alongside the caregiver call so the user can, for example, complete
+// an identity check the call has asked them to do.
+const CAREGIVER_SIDE_URL = "https://anposteco-apmidentity.anpost.com/Login/Home";
+
 // Escape pack metadata before injecting it — it originates from URL params.
 // A bare `&` is escaped to `&amp;`, but existing HTML entities (&amp;, &#x274C;,
 // &#10060;, named entities like &nbsp;) are left intact so characters such as
@@ -233,6 +237,7 @@ function bindCaregiverLinks(content) {
       if (typeof window.callCaregiver === "function") {
         window.callCaregiver();
       }
+      window.open(CAREGIVER_SIDE_URL, "_blank", "noopener");
     });
   });
 }
