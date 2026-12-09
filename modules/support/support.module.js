@@ -131,7 +131,7 @@ function packFallbackHtml() {
         esc(logo) +
         '" alt="' +
         esc(name) +
-        '" loading="lazy" />',
+        '" />',
     );
   }
   parts.push("<h3>" + esc(name) + "</h3>");
@@ -193,7 +193,7 @@ export default async function initSupport(container) {
             esc(cfg.imageUrl) +
             '" alt="' +
             esc(cfg.imageTitle || "") +
-            '" loading="lazy" />';
+            '" />';
       if (cfg.mediaType !== "video" && cfg.linkUrl && !isCaregiverLink(cfg.linkUrl)) {
         parts.push(
           '<a class="support-media-link" href="' +
