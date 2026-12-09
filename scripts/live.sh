@@ -10,6 +10,11 @@
 #     source scripts/live.sh && live staging
 set -euo pipefail
 
+# SSH settings shared by all deploys. `-F /dev/null` skips the broken
+# system config (/etc/ssh/ssh_config.d/*) while `-i` and host-key handling
+# keep your key and first-connect behaviour intact.
+SSH_OPTS=(-F /dev/null -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new)
+
 live() {
   local site="$1"
   local src path
@@ -17,7 +22,7 @@ live() {
   if [ "$site" = "dazsolar" ]; then
     src="/home/daz/git/dazsolar/"
     path="domains/dazsolar.com/public_html/"
-    rsync -avz -e 'ssh -p 65002' \
+    rsync -avz -e "ssh ${SSH_OPTS[*]} -p 65002" \
       --exclude='.git' \
       --exclude='.gitignore' \
       --exclude='.env' \
@@ -59,7 +64,7 @@ live() {
     path="domains/${site}.handihomepage.com/hbuilds/current/nodejs/"
   fi
 
-    rsync -avz -e 'ssh -p 65002' \
+    rsync -avz -e "ssh ${SSH_OPTS[*]} -p 65002" \
       --exclude='node_modules' \
       --exclude='.git' \
       --exclude='.env' \
@@ -72,7 +77,7 @@ live() {
       --exclude='dist' \
       "$src" \
       "u247564401@82.29.191.118:${path}"
-    ssh -p 65002 u247564401@82.29.191.118 "pkill -f '[l]snode:.*${site}' 2>/dev/null; sleep 3; echo Restarted
+    ssh ${SSH_OPTS[*]} -p 65002 u247564401@82.29.191.118 "pkill -f '[l]snode:.*${site}' 2>/dev/null; sleep 3; echo Restarted
 "
   fi
 }
