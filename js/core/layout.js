@@ -118,6 +118,20 @@ export function initLayout() {
         window.packeryInstance.reloadItems();
         window.packeryInstance.layout();
     }
+
+    // Re-layout once lazy images finish loading: Packery measures each item
+    // before lazy <img>s have resolved, so cards with images are sized short.
+    // Without this the container height freezes at the pre-image state and the
+    // now-taller card (e.g. Support) overflows it.
+    grid.querySelectorAll('img').forEach((img) => {
+        if (img.complete) {
+            window.packeryInstance.layout();
+        } else {
+            img.addEventListener('load', () => {
+                window.packeryInstance.layout();
+            }, { once: true });
+        }
+    });
 }
 
 export function refreshDashboardLayout() {
