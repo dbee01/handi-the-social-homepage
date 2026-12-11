@@ -294,7 +294,7 @@ var LANG = {
     d_undo: "Undo",
 
     // LLM
-    d_llm: "AI",
+    d_llm: "Tech Support",
     d_llmSelect: "Select model...",
     d_llmLoad: "Load",
     d_llmLoaded: "Loaded",
@@ -306,8 +306,12 @@ var LANG = {
     d_llmFailed: "No compatible GPU found. WebGPU requires Chrome 113+ or Edge 113+. Visit webgpureport.org to check your browser.",
     d_llmNoWebgpu: "WebGPU not available. Requires Chrome 113+ or Edge 113+.",
     d_llmYou: "You",
-      d_llmHelpTitle: "Private AI Chat",
-      d_llmHelpBody: "Downloads an LLM to your browser. Runs 100% on your device — no data leaves your computer. Requires WebGPU (Chrome/Edge). First load downloads ~600MB-2GB.",
+      d_llmHelpTitle: "Tech Support",
+      d_llmHelpBody: "Get simple, step-by-step help on everyday tasks.",
+      d_llmHelpAsk: "Type a question and press Send for a step-by-step answer.",
+      d_llmHelpChips: "Tap a quick-question button to get instant help on a common topic.",
+      d_llmHelpVoice: "Tap the microphone to speak your question instead of typing.",
+      d_llmHelpShot: "Tap the camera to attach a screenshot of a problem and have it read for you.",
       d_llmHelpOk: "Got it",
 
       d_noCast: "Load your podcasts here",

@@ -250,6 +250,17 @@ var LANG = {
 	d_taskDeleted: "تم حذف المهمة",
 	d_undo: "تراجع",
 
+	// LLM
+	d_llm: "الدعم الفني",
+	d_llmYou: "أنت",
+	d_llmHelpTitle: "الدعم الفني",
+	d_llmHelpBody: "احصل على مساعدة بسيطة خطوة بخطوة في مهامك اليومية.",
+	d_llmHelpAsk: "اكتب سؤالاً واضغط على إرسال للحصول على إجابة خطوة بخطوة.",
+	d_llmHelpChips: "اضغط على زر سؤال سريع للحصول على مساعدة فورية حول موضوع شائع.",
+	d_llmHelpVoice: "اضغط على الميكروفون لطرح سؤالك صوتياً بدلاً من الكتابة.",
+	d_llmHelpShot: "اضغط على الكاميرا لإرفاق لقطة شاشة لمشكلة وقراءتها لك.",
+	d_llmHelpOk: "فهمت",
+
         // Support
         d_configureSupport: "Configure in Settings.",
         d_noSupport: "No support links configured.",

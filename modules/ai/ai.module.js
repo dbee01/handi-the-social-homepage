@@ -1,36 +1,13 @@
 /*
  * Copyright (c) 2026 Handi Homepage
  * This file is part of HandiHomepage and is released under the GNU General Public License v3.0.
- * See the LICENSE file in the repository root for full details.
  */
 // modules/ai/ai.module.js
-// Offline AI chat — on-device LLM via transformers.js (ONNX Runtime WASM).
-// Runs 100% locally: the runtime, WASM binaries and model are served by this
-// app and cached by the service worker, so after first load there is no
-// server or internet connection at all (no WebGPU / WebGL requirement).
+// AI chat for Irish seniors — a single online model (OpenAI via /api/ai/chat).
+// Also offers curated quick-question chips (data/faq/), voice input (Web
+// Speech API) and screenshot OCR (/api/ai/ocr).
 
 const CHAT_STORAGE = "handiLlmHistory";
-const MODEL_STORAGE = "handiAiModel";
-
-// Models must exist under /models/<id>/ (see scripts/fetch-ai-assets.sh).
-const MODELS = [
-  {
-    id: "SmolLM2-135M-Instruct",
-    name: "SmolLM2 135M (fast)",
-    size: "~140MB",
-    dtype: "int8",
-  },
-];
-
-// The server tier: no download, uses /api/ai/chat (OpenAI) for accurate,
-// nuanced answers on capable devices. Shown alongside the on-device model.
-const SERVER_MODEL_ID = "server";
-const SERVER_MODEL = {
-  id: SERVER_MODEL_ID,
-  name: "AI (Smart)",
-  size: "online",
-  dtype: null,
-};
 
 function loadHistory() {
   try { return JSON.parse(window.handiNs.get(CHAT_STORAGE)) || []; }
@@ -40,16 +17,6 @@ function loadHistory() {
 function saveHistory(msgs) {
   const trimmed = msgs.slice(-100);
   window.handiNs.set(CHAT_STORAGE, JSON.stringify(trimmed));
-}
-
-// True when the model files are already stored by the service worker — the
-// "first load takes a few minutes" note should only show once.
-async function isModelCached() {
-  try {
-    return !!(await caches.match("/models/SmolLM2-135M-Instruct/model_int8.onnx"));
-  } catch (e) {
-    return false;
-  }
 }
 
 export default async function initAi(container) {
@@ -76,11 +43,7 @@ export default async function initAi(container) {
   const parentItem = container.closest(".dashboard-item");
   if (parentItem) parentItem.dataset.module = "ai";
 
-  let engine = null;
   let chatHistory = loadHistory();
-  let selectedModel = MODELS[0].id;
-  let isDownloading = false;
-  let isFirstLoad = true;
 
   // FAQ library state. The quick-question chips come from data/faq/manifest.json
   // (one question per .json file — see scripts/generate-faq-manifest.js).
@@ -217,8 +180,7 @@ export default async function initAi(container) {
   }
 
   // Render a curated answer's steps as chat bubbles and remember them in
-  // history so the conversation reads naturally and offline mode gives a
-  // correct, non-hallucinated answer.
+  // history so the conversation reads naturally.
   function showCuratedAnswer(faq) {
     chatHistory.push({ role: "user", content: faq.question });
     const firstLine =
@@ -228,6 +190,7 @@ export default async function initAi(container) {
     chatHistory.push({ role: "assistant", content: firstLine });
     saveHistory(chatHistory);
     render();
+    requestAnimationFrame(() => window.refreshDashboardLayout());
   }
 
   // Pick the best-matching FAQ for a typed question using keyword overlap.
@@ -251,19 +214,6 @@ export default async function initAi(container) {
   function escapeHtml(str) {
     if (!str) return "";
     return str.replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]);
-  }
-
-  function renderProgress(text, pct, icon) {
-    content.innerHTML =
-      '<div class="llm-progress"><i class="' +
-      (icon || "fa-solid fa-download fa-bounce") +
-      '"></i><p>' +
-      escapeHtml(text) +
-      "</p>" +
-      (pct !== undefined
-        ? '<div class="llm-progress-bar"><div style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div></div>'
-        : "") +
-      "</div>";
   }
 
   function scrollToBottom() {
@@ -291,54 +241,20 @@ export default async function initAi(container) {
   }
 
   function render() {
-    const allModels = MODELS.concat([SERVER_MODEL]);
-    const modelOptions = allModels
-      .map(
-        (m) =>
-          '<option value="' +
-          m.id +
-          '"' +
-          (m.id === selectedModel ? " selected" : "") +
-          ">" +
-          escapeHtml(m.name + " (" + m.size + ")") +
-          "</option>",
-      )
-      .join("");
-
-    const serverMode = selectedModel === SERVER_MODEL_ID;
-    const ready = serverMode || !!engine;
-
     content.innerHTML =
       '<div class="llm-controls">' +
-      '<select id="llmModel" class="llm-model-select">' +
-      modelOptions +
-      "</select>" +
-      '<button id="llmLoadBtn" class="llm-load-btn">' +
-      (serverMode
-        ? t("d_llmServer", "Online")
-        : engine
-          ? t("d_llmLoaded", "Loaded")
-          : '<i class="fa-solid fa-download"></i> ' + t("d_llmLoad", "Load")) +
-      '</button>' +
       '<button id="llmClearBtn" class="llm-clear-btn" title="' +
       t("d_llmClear", "Clear chat") +
       '">🗑</button>' +
+      '<button id="llmFullscreenBtn" class="llm-fullscreen-btn" title="' +
+      t("d_fullScreen", "Full Screen") +
+      '"><i class="fa-solid fa-expand"></i></button>' +
       "</div>" +
-      (isFirstLoad && !engine && !serverMode
-        ? '<div class="llm-first-note">' +
-          escapeHtml(
-            t(
-              "d_llmFirstLoad",
-              "First download: the AI model (~140MB) is stored on this device. On the first try this can take a few minutes — later loads are instant.",
-            ),
-          ) +
-          "</div>"
-        : "") +
       quickChipsHtml() +
       '<div class="llm-messages" id="llmMessages">' +
       (chatHistory.length === 0
         ? '<div class="module-empty"><i class="fa-solid fa-brain"></i><p>' +
-          t("d_llmEmpty", "Load the AI and start chatting.") +
+          t("d_llmEmpty", "Ask a question and I will help.") +
           "</p></div>"
         : chatHistory
             .map(
@@ -346,7 +262,7 @@ export default async function initAi(container) {
                 '<div class="llm-msg llm-msg-' +
                 m.role +
                 '"><div class="llm-msg-role">' +
-                (m.role === "user" ? t("d_llmYou", "You") : "AI") +
+                (m.role === "user" ? t("d_llmYou", "You") : "HANDI") +
                 '</div><div class="llm-msg-text">' +
                 escapeHtml(m.content) +
                 "</div></div>",
@@ -356,9 +272,7 @@ export default async function initAi(container) {
       '<div class="llm-input-row">' +
       '<input type="text" id="llmInput" class="llm-input" placeholder="' +
       t("d_llmPlaceholder", "Ask something...") +
-      '" ' +
-      (ready ? "" : "disabled") +
-      ">" +
+      '">' +
       (speechSupported()
         ? '<button id="llmMicBtn" class="llm-mic-btn" type="button" title="' +
           t("d_llmMic", "Speak instead of typing") +
@@ -367,33 +281,49 @@ export default async function initAi(container) {
       '<button id="llmShotBtn" class="llm-shot-btn" type="button" title="' +
       t("d_llmShot", "Attach a screenshot of the problem") +
       '"><i class="fa-solid fa-camera"></i></button><input type="file" id="llmShotFile" accept="image/*" hidden>' +
-      '<button id="llmSendBtn" class="llm-send-btn" ' +
-      (ready ? "" : "disabled") +
-      ">" +
+      '<button id="llmSendBtn" class="llm-send-btn">' +
       t("d_llmSend", "Send") +
       "</button>" +
       "</div>";
 
-    content.querySelector("#llmLoadBtn").addEventListener("click", () => {
-      if (selectedModel === SERVER_MODEL_ID) return; // server has no local model to load
-      loadModel();
-    });
-    const modelSel = content.querySelector("#llmModel");
-    if (modelSel)
-      modelSel.addEventListener("change", () => {
-        selectedModel = modelSel.value;
-        render();
-      });
-    // Clear-chat (Trash) button is commented out; only bind the handler if
-    // the button is present.
     const clearBtn = content.querySelector("#llmClearBtn");
     if (clearBtn)
       clearBtn.addEventListener("click", () => {
         chatHistory = [];
         saveHistory(chatHistory);
-        if (engine && typeof engine.resetChat === "function") engine.resetChat();
         render();
       });
+
+    // Full-screen toggle: expands the whole AI module over the page and
+    // clicking again reduces it back to its original dashboard slot.
+    const fullscreenBtn = content.querySelector("#llmFullscreenBtn");
+    if (fullscreenBtn) {
+      let isFullscreen = false;
+      const setIcon = () => {
+        fullscreenBtn.innerHTML = isFullscreen
+          ? '<i class="fa-solid fa-compress"></i>'
+          : '<i class="fa-solid fa-expand"></i>';
+        fullscreenBtn.title = isFullscreen
+          ? t("d_reduce", "Reduce")
+          : t("d_fullScreen", "Full Screen");
+      };
+      fullscreenBtn.addEventListener("click", () => {
+        if (!parentItem) return;
+        isFullscreen = !isFullscreen;
+        if (isFullscreen) {
+          parentItem.dataset.llmPrevStyle = parentItem.getAttribute("style") || "";
+          parentItem.style.cssText =
+            "position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100000;" +
+            "background:var(--bg,#ffffff);overflow:auto;padding:16px;box-sizing:border-box;" +
+            "margin:0;max-width:100vw;";
+        } else {
+          parentItem.style.cssText = parentItem.dataset.llmPrevStyle || "";
+          delete parentItem.dataset.llmPrevStyle;
+        }
+        setIcon();
+        requestAnimationFrame(() => window.refreshDashboardLayout());
+      });
+    }
     content.querySelector("#llmSendBtn").addEventListener("click", send);
     content.querySelector("#llmInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") send();
@@ -436,11 +366,11 @@ export default async function initAi(container) {
           saveHistory(chatHistory);
         }
         render();
+        requestAnimationFrame(() => window.refreshDashboardLayout());
       });
     }
 
-    // Quick-question chips: clicking shows the curated step-by-step answer
-    // immediately (works offline / without the LLM loaded).
+    // Quick-question chips: clicking shows the curated step-by-step answer.
     content.querySelectorAll(".llm-chip").forEach((chip) => {
       chip.addEventListener("click", async () => {
         const id = chip.getAttribute("data-faq-id");
@@ -461,106 +391,20 @@ export default async function initAi(container) {
     scrollToBottom();
   }
 
-  async function loadModel() {
-    if (isDownloading) return;
-    if (selectedModel === SERVER_MODEL_ID) return; // server tier has nothing to download
-    const sel = content.querySelector("#llmModel");
-    if (sel) selectedModel = sel.value;
-    if (!selectedModel) return;
-    isDownloading = true;
-    try {
-      const modelDef = MODELS.find((m) => m.id === selectedModel) || MODELS[0];
-      renderProgress(t("d_llmStarting", "Starting AI engine…"));
-
-      const { pipeline, env } = await import("/js/vendor/transformers/transformers.js");
-
-      // Offline-only: never contact the Hugging Face Hub.
-      env.allowLocalModels = true;
-      env.allowRemoteModels = false;
-      env.localModelPath = "/models/";
-      // The service worker caches model files (cache-first), so transformers.js
-      // does not need its own browser-cache layer.
-      env.useBrowserCache = false;
-      env.backends.onnx.wasm.wasmPaths = "/js/vendor/transformers/onnxruntime-web/";
-      env.backends.onnx.wasm.numThreads = 1;
-
-      engine = await pipeline("text-generation", modelDef.id, {
-        dtype: modelDef.dtype || "int8",
-        device: "wasm",
-        // Our model files sit at the repo root (no onnx/ subfolder), but
-        // transformers.js defaults `subfolder` to "onnx" for these model
-        // classes — override it so the ONNX weights are found locally.
-        subfolder: "",
-        progress_callback: (p) => {
-          if (!p) return;
-          if (p.status === "progress") {
-            // In transformers.js v3 `progress` is already a percentage (0–100).
-            const pct = Math.max(0, Math.min(100, Math.round(p.progress || 0)));
-            renderProgress(t("d_llmDownloading", "Loading") + " " + pct + "%", pct);
-          } else if (p.status === "done" && p.file === "model_int8.onnx") {
-            // The big model file finished downloading. What follows — loading
-            // the 130MB ONNX into the WASM engine and the warm-up run — is
-            // silent and can take a minute or two on tablets, so say so
-            // instead of looking hung at "100%".
-            renderProgress(
-              t(
-                "d_llmPreparing",
-                "Preparing model… (first load can take a minute or two on tablets)",
-              ),
-              undefined,
-              "fa-solid fa-spinner fa-spin",
-            );
-          }
-        },
-      });
-      isFirstLoad = false;
-      render();
-    } catch (e) {
-      console.error("AI load error:", e);
-      content.innerHTML =
-        '<div class="module-empty"><i class="fa-solid fa-triangle-exclamation"></i><p>' +
-        escapeHtml(t("d_llmFailed", "Failed to load the AI model.")) +
-        "</p>" +
-        (String((e && e.message) || e).indexOf("Failed to fetch") !== -1 ||
-        String((e && e.message) || e).indexOf("404") !== -1
-          ? '<p style="font-size:0.85rem;opacity:0.7;">' +
-            escapeHtml(
-              t(
-                "d_llmAssetsMissing",
-                "AI files are missing. Run scripts/fetch-ai-assets.sh once, then reload.",
-              ),
-            ) +
-            "</p>"
-          : "") +
-        '<button id="llmRetryBtn" class="settings-link-btn">' +
-        t("d_retry", "Retry") +
-        "</button></div>";
-      content.querySelector("#llmRetryBtn").onclick = () => {
-        render();
-        loadModel();
-      };
-    } finally {
-      isDownloading = false;
-    }
-  }
-
   async function send() {
     const input = content.querySelector("#llmInput");
     const text = input.value.trim();
-    const serverMode = selectedModel === SERVER_MODEL_ID;
     if (!text) return;
-    if (!serverMode && !engine) return;
     input.value = "";
 
     // If the typed question closely matches a curated FAQ, answer directly
-    // from the library — accurate even when the small on-device model would
-    // otherwise guess. This is the "question → FAQ" fast path.
+    // from the library — accurate and instant.
     let matched = null;
     try {
       if (!faqManifest) await loadFaqManifest();
       matched = bestFaqMatch(text);
     } catch (e) {
-      /* manifest unavailable — fall through to LLM */
+      /* manifest unavailable — proceed to the online model */
     }
     if (matched) {
       try {
@@ -573,59 +417,32 @@ export default async function initAi(container) {
         chatHistory.push({ role: "assistant", content: body });
         saveHistory(chatHistory);
         render();
+        requestAnimationFrame(() => window.refreshDashboardLayout());
         return;
       } catch (e) {
-        /* matched entry missing — fall through to LLM */
+        /* matched entry missing — fall through to the online model */
       }
     }
 
     chatHistory.push({ role: "user", content: text });
     saveHistory(chatHistory);
     render();
+    requestAnimationFrame(() => window.refreshDashboardLayout());
 
     // "Thinking…" bubble while the model generates.
     const msgs = content.querySelector("#llmMessages");
     const thinking = document.createElement("div");
     thinking.className = "llm-msg llm-msg-assistant";
     thinking.innerHTML =
-      '<div class="llm-msg-role">AI</div><div class="llm-msg-text">…</div>';
+      '<div class="llm-msg-role">HANDI</div><div class="llm-msg-text">…</div>';
     msgs.appendChild(thinking);
     scrollToBottom();
 
     try {
-      let replyText = "";
-      if (serverMode) {
-        replyText = await serverChat(
-          chatHistory.map((m) => ({ role: m.role, content: m.content })),
-        );
-      } else {
-        // Lightweight persona for the on-device model: keep replies friendly,
-        // plain and step-by-step. Prepended each turn (not persisted) so the
-        // small model is nudged toward the right tone without bloating history.
-        const persona = {
-          role: "assistant",
-          content:
-            "I answer technology questions for seniors in friendly, plain " +
-            "English, one step at a time, always patient.",
-        };
-        const history = chatHistory.map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
-        const output = await engine([persona, ...history], {
-          max_new_tokens: 256,
-          do_sample: true,
-          temperature: 0.7,
-          top_p: 0.9,
-        });
-        const gen = output && output[0] && output[0].generated_text;
-        const last = Array.isArray(gen) ? gen[gen.length - 1] : null;
-        replyText = last && last.content ? last.content : "";
-        if (!replyText && gen && typeof gen === "string") replyText = gen;
-        replyText = String(replyText).trim();
-      }
-      if (!replyText) replyText = t("d_llmNoReply", "No reply.");
-      chatHistory.push({ role: "assistant", content: replyText });
+      const replyText = await serverChat(
+        chatHistory.map((m) => ({ role: m.role, content: m.content })),
+      );
+      chatHistory.push({ role: "assistant", content: replyText || t("d_llmNoReply", "No reply.") });
       saveHistory(chatHistory);
     } catch (e) {
       console.error("AI chat error:", e);
@@ -636,6 +453,7 @@ export default async function initAi(container) {
       saveHistory(chatHistory);
     }
     render();
+    requestAnimationFrame(() => window.refreshDashboardLayout());
   }
 
   // Help popup
@@ -645,27 +463,38 @@ export default async function initAi(container) {
     const popup = document.createElement("div");
     popup.className = "llm-help-popup";
     popup.innerHTML =
-      "<p><strong>" + t("d_llmHelpTitle", "Private AI Chat") + "</strong></p>" +
-      "<p>" +
-      escapeHtml(
-        t(
-          "d_llmHelpBody",
-          "Runs entirely on this device — nothing is sent over the internet, and it keeps working offline. First load downloads the small AI model (~140MB) once; it is then stored on this device.",
-        ),
-      ) +
-      "</p>" +
+      "<p><strong>" + t("d_llmHelpTitle", "Tech Support") + "</strong></p>" +
+      '<ul class="llm-help-list">' +
+      "<li>" + escapeHtml(t("d_llmHelpAsk", "Type a question and press Send for a step-by-step answer.")) + "</li>" +
+      "<li>" + escapeHtml(t("d_llmHelpChips", "Tap a quick-question button to get instant help on a common topic.")) + "</li>" +
+      "<li>" + escapeHtml(t("d_llmHelpVoice", "Tap the microphone to speak your question instead of typing.")) + "</li>" +
+      "<li>" + escapeHtml(t("d_llmHelpShot", "Tap the camera to attach a screenshot of a problem and have it read for you.")) + "</li>" +
+      "</ul>" +
+      "<p>" + escapeHtml(t("d_llmHelpBody", "Get simple, step-by-step help on everyday tasks.")) + "</p>" +
       '<button class="llm-help-close">' + t("d_llmHelpOk", "Got it") + "</button>";
     popup.querySelector(".llm-help-close").addEventListener("click", () => popup.remove());
     container.appendChild(popup);
   });
 
-  // Only show the "takes a few minutes" note while the model is not cached.
-  isFirstLoad = !(await isModelCached());
   render();
 
   // Load the FAQ manifest in the background so the quick-question chips
-  // appear as soon as they're fetched (they don't depend on the LLM engine).
+  // appear as soon as they're fetched.
   loadFaqManifest()
-    .then(() => render())
+    .then(() => {
+      render();
+      requestAnimationFrame(() => window.refreshDashboardLayout());
+    })
     .catch((e) => console.warn("FAQ manifest unavailable:", e));
+
+  // Re-flow the dashboard once the page has fully loaded.
+  if (document.readyState === "complete") {
+    requestAnimationFrame(() => window.refreshDashboardLayout());
+  } else {
+    window.addEventListener(
+      "load",
+      () => requestAnimationFrame(() => window.refreshDashboardLayout()),
+      { once: true },
+    );
+  }
 }

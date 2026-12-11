@@ -264,6 +264,17 @@ var LANG = {
   d_taskDeleted: "Tasc scriosta",
   d_undo: "Cealaigh",
 
+  // LLM
+  d_llm: "Tacaíocht Theicniúil",
+  d_llmYou: "Tusa",
+  d_llmHelpTitle: "Tacaíocht Theicniúil",
+  d_llmHelpBody: "Faigh cúnamh simplí, céim ar chéim, le tascanna laethúla.",
+  d_llmHelpAsk: "Cuir ceist agus brúigh Seol le freagra céim ar chéim a fháil.",
+  d_llmHelpChips: "Tapáil cnaipe ceiste gasta le cúnamh láithreach ar ábhar coitianta.",
+  d_llmHelpVoice: "Tapáil an micreafón chun do cheist a labhairt seachas í a chlóscríobh.",
+  d_llmHelpShot: "Tapáil an ceamara chun gabháil scáileáin d'fhadhb a cheangal agus í a léamh duit.",
+  d_llmHelpOk: "Thuig mé",
+
         // Support
         d_configureSupport: "Configure in Settings.",
         d_noSupport: "No support links configured.",

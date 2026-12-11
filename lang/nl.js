@@ -252,6 +252,17 @@ var LANG = {
   d_taskDeleted: "Taak verwijderd",
   d_undo: "Ongedaan maken",
 
+  // LLM
+  d_llm: "Technische ondersteuning",
+  d_llmYou: "Jij",
+  d_llmHelpTitle: "Technische ondersteuning",
+  d_llmHelpBody: "Krijg eenvoudige, stapsgewijze hulp bij dagelijkse taken.",
+  d_llmHelpAsk: "Stel een vraag en druk op Verzenden voor een stapsgewijs antwoord.",
+  d_llmHelpChips: "Tik op een snelle vraag voor directe hulp bij een veelvoorkomend onderwerp.",
+  d_llmHelpVoice: "Tik op de microfoon om je vraag in te spreken in plaats van te typen.",
+  d_llmHelpShot: "Tik op de camera om een schermafbeelding van een probleem toe te voegen en te laten voorlezen.",
+  d_llmHelpOk: "Begrepen",
+
         // Support
         d_configureSupport: "Configure in Settings.",
         d_noSupport: "No support links configured.",

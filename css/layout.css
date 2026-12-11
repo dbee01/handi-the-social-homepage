@@ -1646,7 +1646,6 @@ button:hover,
     flex: 1;
     gap: 10px;
     min-height: 0;
-    max-height: 500px;
 }
 
 .llm-first-note {
@@ -1732,6 +1731,21 @@ button:hover,
     color: #b91c1c;
 }
 
+.llm-fullscreen-btn {
+    background: none;
+    border: 1px solid #3b82f6;
+    color: #3b82f6;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.llm-fullscreen-btn:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
 .llm-progress {
     display: flex;
     flex-direction: column;
@@ -1761,11 +1775,13 @@ button:hover,
 .llm-messages {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
+    overflow-y: visible;
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 16px;
+    background: var(--surface-alt, #f8fafc);
+    border-radius: 12px;
 }
 
 .llm-msg {

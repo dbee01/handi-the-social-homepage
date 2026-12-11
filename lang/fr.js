@@ -251,6 +251,17 @@ var LANG = {
   d_taskDeleted: "Tâche supprimée",
   d_undo: "Annuler",
 
+  // LLM
+  d_llm: "Support technique",
+  d_llmYou: "Vous",
+  d_llmHelpTitle: "Support technique",
+  d_llmHelpBody: "Obtenez une aide simple, étape par étape, pour vos tâches quotidiennes.",
+  d_llmHelpAsk: "Posez une question et appuyez sur Envoyer pour obtenir une réponse étape par étape.",
+  d_llmHelpChips: "Touchez une question rapide pour obtenir une aide immédiate sur un sujet courant.",
+  d_llmHelpVoice: "Touchez le micro pour poser votre question à voix haute au lieu de taper.",
+  d_llmHelpShot: "Touchez l'appareil photo pour joindre une capture d'écran d'un problème et la faire lire.",
+  d_llmHelpOk: "Compris",
+
         // Support
         d_configureSupport: "Configure in Settings.",
         d_noSupport: "No support links configured.",

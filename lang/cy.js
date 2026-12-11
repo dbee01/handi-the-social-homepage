@@ -251,6 +251,17 @@ var LANG = {
   d_taskDeleted: "Tasg wedi'i dileu",
   d_undo: "Dadwneud",
 
+  // LLM
+  d_llm: "Cymorth Technegol",
+  d_llmYou: "Chi",
+  d_llmHelpTitle: "Cymorth Technegol",
+  d_llmHelpBody: "Cewch gymorth syml, cam wrth gam, gyda thasgau bob dydd.",
+  d_llmHelpAsk: "Gofynnwch gwestiwn a gwasgwch Anfon am ateb cam wrth gam.",
+  d_llmHelpChips: "Tapiwch fotwm cwestiwn cyflym am gymorth ar unwaith ar bwnc cyffredin.",
+  d_llmHelpVoice: "Tapiwch y meicroffon i ofyn eich cwestiwn yn lle teipio.",
+  d_llmHelpShot: "Tapiwch y camera i atodi sgrinlun o broblem a chael ei darllen i chi.",
+  d_llmHelpOk: "Iawn",
+
         // Support
         d_configureSupport: "Configure in Settings.",
         d_noSupport: "No support links configured.",
