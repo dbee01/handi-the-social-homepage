@@ -1666,6 +1666,30 @@ button:hover,
     width: 100%;
 }
 
+.llm-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+}
+
+.llm-chip {
+    font-size: 0.85rem;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 2px solid #d1d5db;
+    background: #fff;
+    color: #1e1e1e;
+    cursor: pointer;
+    white-space: normal;
+    text-align: left;
+}
+
+.llm-chip:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
 .llm-model-select {
     flex: 1;
     min-width: 0; /* allow shrink below the longest <option> text */
@@ -1807,12 +1831,66 @@ button:hover,
     cursor: pointer;
 }
 
+.llm-mic-btn {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #1e1e1e;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.llm-mic-btn:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.llm-mic-btn.llm-mic-active {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+}
+
+.llm-mic-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.llm-shot-btn {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #1e1e1e;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.llm-shot-btn:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
 .llm-send-btn:hover {
     background: #2563eb;
 }
 
 .llm-send-btn:disabled,
-.llm-input:disabled {
+.llm-input:disabled,
+.llm-mic-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }

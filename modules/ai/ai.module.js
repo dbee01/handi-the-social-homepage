@@ -22,6 +22,16 @@ const MODELS = [
   },
 ];
 
+// The server tier: no download, uses /api/ai/chat (OpenAI) for accurate,
+// nuanced answers on capable devices. Shown alongside the on-device model.
+const SERVER_MODEL_ID = "server";
+const SERVER_MODEL = {
+  id: SERVER_MODEL_ID,
+  name: "AI (Smart)",
+  size: "online",
+  dtype: null,
+};
+
 function loadHistory() {
   try { return JSON.parse(window.handiNs.get(CHAT_STORAGE)) || []; }
   catch (e) { return []; }
@@ -72,6 +82,172 @@ export default async function initAi(container) {
   let isDownloading = false;
   let isFirstLoad = true;
 
+  // FAQ library state. The quick-question chips come from data/faq/manifest.json
+  // (one question per .json file — see scripts/generate-faq-manifest.js).
+  let faqManifest = null;
+  let faqCache = {}; // id -> full FAQ object (with steps)
+
+  // Voice input state (Web Speech API). Available on Chrome/Edge/Safari;
+  // hidden entirely when unsupported so no UI is shown on older browsers.
+  let recognition = null;
+  let isListening = false;
+
+  function speechSupported() {
+    return !!(
+      typeof window !== "undefined" &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition)
+    );
+  }
+
+  function startVoice() {
+    if (!speechSupported()) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!recognition) {
+      recognition = new SR();
+      recognition.lang = navigator.language || "en-IE";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        const transcript =
+          event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : "";
+        const input = content.querySelector("#llmInput");
+        if (input && transcript) {
+          input.value = transcript.trim();
+          input.focus();
+        }
+        stopListening();
+      };
+      recognition.onerror = () => stopListening();
+      recognition.onend = () => stopListening();
+    }
+
+    const micBtn = content.querySelector("#llmMicBtn");
+    try {
+      recognition.start();
+      isListening = true;
+      if (micBtn) {
+        micBtn.classList.add("llm-mic-active");
+        micBtn.innerHTML = '<i class="fa-solid fa-microphone-slash"></i>';
+      }
+    } catch (e) {
+      console.warn("Voice start failed:", e);
+      stopListening();
+    }
+  }
+
+  function stopListening() {
+    if (!isListening) return;
+    isListening = false;
+    const micBtn = content.querySelector("#llmMicBtn");
+    if (micBtn) {
+      micBtn.classList.remove("llm-mic-active");
+      micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    }
+    try { if (recognition) recognition.stop(); } catch (e) {}
+  }
+
+  // Read a File into a base64 data URL (via FileReader).
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read image"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Send a screenshot to the server OCR endpoint and return the reply text.
+  async function ocrScreenshot(dataUrl) {
+    const res = await fetch("/api/ai/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+    if (!res.ok) {
+      let msg = "OCR " + res.status;
+      try {
+        const j = await res.json();
+        if (j && j.message) msg = j.message;
+      } catch (e) {}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    return data.reply || data.text || "";
+  }
+
+  // Send conversation history to the server chat endpoint (OpenAI) and return
+  // the assistant reply text.
+  async function serverChat(messages) {
+    const res = await fetch("/api/ai/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+    if (!res.ok) {
+      let msg = "Chat " + res.status;
+      try {
+        const j = await res.json();
+        if (j && j.message) msg = j.message;
+      } catch (e) {}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    return data.reply || "";
+  }
+
+  async function loadFaqManifest() {
+    if (faqManifest) return faqManifest;
+    const res = await fetch("/data/faq/manifest.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("FAQ manifest " + res.status);
+    faqManifest = await res.json();
+    return faqManifest;
+  }
+
+  async function loadFaq(id) {
+    if (faqCache[id]) return faqCache[id];
+    const res = await fetch("/data/faq/" + encodeURIComponent(id) + ".json", {
+      cache: "no-cache",
+    });
+    if (!res.ok) throw new Error("FAQ " + res.status);
+    const faq = await res.json();
+    faqCache[id] = faq;
+    return faq;
+  }
+
+  // Render a curated answer's steps as chat bubbles and remember them in
+  // history so the conversation reads naturally and offline mode gives a
+  // correct, non-hallucinated answer.
+  function showCuratedAnswer(faq) {
+    chatHistory.push({ role: "user", content: faq.question });
+    const firstLine =
+      faq.steps && faq.steps.length
+        ? faq.steps.map((s) => "• " + s.title + ": " + s.body).join("\n")
+        : faq.answer || "";
+    chatHistory.push({ role: "assistant", content: firstLine });
+    saveHistory(chatHistory);
+    render();
+  }
+
+  // Pick the best-matching FAQ for a typed question using keyword overlap.
+  function bestFaqMatch(text) {
+    if (!faqManifest || !faqManifest.entries) return null;
+    const words = text.toLowerCase().split(/[^a-z0-9']+/).filter(Boolean);
+    if (!words.length) return null;
+    let best = null;
+    let bestScore = 0;
+    for (const e of faqManifest.entries) {
+      const kw = (e.keywords || []).map((k) => k.toLowerCase());
+      let score = 0;
+      for (const w of words) {
+        if (kw.indexOf(w) !== -1) score++;
+      }
+      if (score > bestScore) { bestScore = score; best = e; }
+    }
+    return bestScore > 0 ? best : null;
+  }
+
   function escapeHtml(str) {
     if (!str) return "";
     return str.replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]);
@@ -95,11 +271,42 @@ export default async function initAi(container) {
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
   }
 
+  function quickChipsHtml() {
+    const entries = (faqManifest && faqManifest.entries) || [];
+    if (!entries.length) return "";
+    return (
+      '<div class="llm-quick-chips" id="llmQuickChips">' +
+      entries
+        .map(
+          (e) =>
+            '<button type="button" class="llm-chip" data-faq-id="' +
+            escapeHtml(e.id) +
+            '">' +
+            escapeHtml(e.shortLabel || e.question) +
+            "</button>",
+        )
+        .join("") +
+      "</div>"
+    );
+  }
+
   function render() {
-    const modelOptions = MODELS.map(
-      (m) =>
-        '<option value="' + m.id + '">' + escapeHtml(m.name + " (" + m.size + ")") + "</option>",
-    ).join("");
+    const allModels = MODELS.concat([SERVER_MODEL]);
+    const modelOptions = allModels
+      .map(
+        (m) =>
+          '<option value="' +
+          m.id +
+          '"' +
+          (m.id === selectedModel ? " selected" : "") +
+          ">" +
+          escapeHtml(m.name + " (" + m.size + ")") +
+          "</option>",
+      )
+      .join("");
+
+    const serverMode = selectedModel === SERVER_MODEL_ID;
+    const ready = serverMode || !!engine;
 
     content.innerHTML =
       '<div class="llm-controls">' +
@@ -107,15 +314,17 @@ export default async function initAi(container) {
       modelOptions +
       "</select>" +
       '<button id="llmLoadBtn" class="llm-load-btn">' +
-      (engine
-        ? t("d_llmLoaded", "Loaded")
-        : '<i class="fa-solid fa-download"></i> ' + t("d_llmLoad", "Load")) +
+      (serverMode
+        ? t("d_llmServer", "Online")
+        : engine
+          ? t("d_llmLoaded", "Loaded")
+          : '<i class="fa-solid fa-download"></i> ' + t("d_llmLoad", "Load")) +
       '</button>' +
       '<button id="llmClearBtn" class="llm-clear-btn" title="' +
       t("d_llmClear", "Clear chat") +
       '">🗑</button>' +
       "</div>" +
-      (isFirstLoad && !engine
+      (isFirstLoad && !engine && !serverMode
         ? '<div class="llm-first-note">' +
           escapeHtml(
             t(
@@ -125,6 +334,7 @@ export default async function initAi(container) {
           ) +
           "</div>"
         : "") +
+      quickChipsHtml() +
       '<div class="llm-messages" id="llmMessages">' +
       (chatHistory.length === 0
         ? '<div class="module-empty"><i class="fa-solid fa-brain"></i><p>' +
@@ -147,16 +357,33 @@ export default async function initAi(container) {
       '<input type="text" id="llmInput" class="llm-input" placeholder="' +
       t("d_llmPlaceholder", "Ask something...") +
       '" ' +
-      (engine ? "" : "disabled") +
+      (ready ? "" : "disabled") +
       ">" +
+      (speechSupported()
+        ? '<button id="llmMicBtn" class="llm-mic-btn" type="button" title="' +
+          t("d_llmMic", "Speak instead of typing") +
+          '"><i class="fa-solid fa-microphone"></i></button>'
+        : "") +
+      '<button id="llmShotBtn" class="llm-shot-btn" type="button" title="' +
+      t("d_llmShot", "Attach a screenshot of the problem") +
+      '"><i class="fa-solid fa-camera"></i></button><input type="file" id="llmShotFile" accept="image/*" hidden>' +
       '<button id="llmSendBtn" class="llm-send-btn" ' +
-      (engine ? "" : "disabled") +
+      (ready ? "" : "disabled") +
       ">" +
       t("d_llmSend", "Send") +
       "</button>" +
       "</div>";
 
-    content.querySelector("#llmLoadBtn").addEventListener("click", loadModel);
+    content.querySelector("#llmLoadBtn").addEventListener("click", () => {
+      if (selectedModel === SERVER_MODEL_ID) return; // server has no local model to load
+      loadModel();
+    });
+    const modelSel = content.querySelector("#llmModel");
+    if (modelSel)
+      modelSel.addEventListener("change", () => {
+        selectedModel = modelSel.value;
+        render();
+      });
     // Clear-chat (Trash) button is commented out; only bind the handler if
     // the button is present.
     const clearBtn = content.querySelector("#llmClearBtn");
@@ -171,11 +398,72 @@ export default async function initAi(container) {
     content.querySelector("#llmInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") send();
     });
+
+    // Voice input: start/stop the microphone when tapped.
+    const micBtn = content.querySelector("#llmMicBtn");
+    if (micBtn) {
+      micBtn.addEventListener("click", () => {
+        if (isListening) stopListening();
+        else startVoice();
+      });
+    }
+
+    // Screenshot: open the file picker, then send the image to the server
+    // OCR endpoint. The OCR reply appears as an assistant message.
+    const shotBtn = content.querySelector("#llmShotBtn");
+    const shotFile = content.querySelector("#llmShotFile");
+    if (shotBtn && shotFile) {
+      shotBtn.addEventListener("click", () => shotFile.click());
+      shotFile.addEventListener("change", async () => {
+        const file = shotFile.files && shotFile.files[0];
+        shotFile.value = "";
+        if (!file) return;
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          const userMsg = t("d_llmShotSent", "I'm sending a screenshot…");
+          chatHistory.push({ role: "user", content: userMsg });
+          saveHistory(chatHistory);
+          render();
+          const reply = await ocrScreenshot(dataUrl);
+          chatHistory.push({ role: "assistant", content: reply });
+          saveHistory(chatHistory);
+        } catch (err) {
+          console.error("Screenshot OCR error:", err);
+          chatHistory.push({
+            role: "assistant",
+            content: "[" + t("d_error", "Error") + ": " + ((err && err.message) || err) + "]",
+          });
+          saveHistory(chatHistory);
+        }
+        render();
+      });
+    }
+
+    // Quick-question chips: clicking shows the curated step-by-step answer
+    // immediately (works offline / without the LLM loaded).
+    content.querySelectorAll(".llm-chip").forEach((chip) => {
+      chip.addEventListener("click", async () => {
+        const id = chip.getAttribute("data-faq-id");
+        try {
+          const faq = await loadFaq(id);
+          showCuratedAnswer(faq);
+        } catch (err) {
+          console.error("FAQ chip error:", err);
+          const input = content.querySelector("#llmInput");
+          if (input) {
+            input.value = chip.textContent;
+            input.focus();
+          }
+        }
+      });
+    });
+
     scrollToBottom();
   }
 
   async function loadModel() {
     if (isDownloading) return;
+    if (selectedModel === SERVER_MODEL_ID) return; // server tier has nothing to download
     const sel = content.querySelector("#llmModel");
     if (sel) selectedModel = sel.value;
     if (!selectedModel) return;
@@ -259,8 +547,38 @@ export default async function initAi(container) {
   async function send() {
     const input = content.querySelector("#llmInput");
     const text = input.value.trim();
-    if (!text || !engine) return;
+    const serverMode = selectedModel === SERVER_MODEL_ID;
+    if (!text) return;
+    if (!serverMode && !engine) return;
     input.value = "";
+
+    // If the typed question closely matches a curated FAQ, answer directly
+    // from the library — accurate even when the small on-device model would
+    // otherwise guess. This is the "question → FAQ" fast path.
+    let matched = null;
+    try {
+      if (!faqManifest) await loadFaqManifest();
+      matched = bestFaqMatch(text);
+    } catch (e) {
+      /* manifest unavailable — fall through to LLM */
+    }
+    if (matched) {
+      try {
+        const faq = await loadFaq(matched.id);
+        chatHistory.push({ role: "user", content: faq.question });
+        const body =
+          faq.steps && faq.steps.length
+            ? faq.steps.map((s) => "• " + s.title + ": " + s.body).join("\n")
+            : faq.answer || "";
+        chatHistory.push({ role: "assistant", content: body });
+        saveHistory(chatHistory);
+        render();
+        return;
+      } catch (e) {
+        /* matched entry missing — fall through to LLM */
+      }
+    }
+
     chatHistory.push({ role: "user", content: text });
     saveHistory(chatHistory);
     render();
@@ -275,15 +593,37 @@ export default async function initAi(container) {
     scrollToBottom();
 
     try {
-      const output = await engine(
-        chatHistory.map((m) => ({ role: m.role, content: m.content })),
-        { max_new_tokens: 256, do_sample: true, temperature: 0.7, top_p: 0.9 },
-      );
-      const gen = output && output[0] && output[0].generated_text;
-      const last = Array.isArray(gen) ? gen[gen.length - 1] : null;
-      let replyText = last && last.content ? last.content : "";
-      if (!replyText && gen && typeof gen === "string") replyText = gen;
-      replyText = String(replyText).trim();
+      let replyText = "";
+      if (serverMode) {
+        replyText = await serverChat(
+          chatHistory.map((m) => ({ role: m.role, content: m.content })),
+        );
+      } else {
+        // Lightweight persona for the on-device model: keep replies friendly,
+        // plain and step-by-step. Prepended each turn (not persisted) so the
+        // small model is nudged toward the right tone without bloating history.
+        const persona = {
+          role: "assistant",
+          content:
+            "I answer technology questions for seniors in friendly, plain " +
+            "English, one step at a time, always patient.",
+        };
+        const history = chatHistory.map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
+        const output = await engine([persona, ...history], {
+          max_new_tokens: 256,
+          do_sample: true,
+          temperature: 0.7,
+          top_p: 0.9,
+        });
+        const gen = output && output[0] && output[0].generated_text;
+        const last = Array.isArray(gen) ? gen[gen.length - 1] : null;
+        replyText = last && last.content ? last.content : "";
+        if (!replyText && gen && typeof gen === "string") replyText = gen;
+        replyText = String(replyText).trim();
+      }
       if (!replyText) replyText = t("d_llmNoReply", "No reply.");
       chatHistory.push({ role: "assistant", content: replyText });
       saveHistory(chatHistory);
@@ -322,4 +662,10 @@ export default async function initAi(container) {
   // Only show the "takes a few minutes" note while the model is not cached.
   isFirstLoad = !(await isModelCached());
   render();
+
+  // Load the FAQ manifest in the background so the quick-question chips
+  // appear as soon as they're fetched (they don't depend on the LLM engine).
+  loadFaqManifest()
+    .then(() => render())
+    .catch((e) => console.warn("FAQ manifest unavailable:", e));
 }
