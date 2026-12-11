@@ -248,7 +248,7 @@ window.HANDI_MODULES = [
     desc: "Support link with image and description",
     tier: "premium",
     defaultEnabled: 1,
-    settingsConfig: { imageUrl: "", imageTitle: "", linkUrl: "", description: "" },
+    settingsConfig: { imageUrl: "", imageTitle: "", linkUrl: "", linkText: "", caregiver: true, description: "" },
   },
   {
     id: "emergency_alert",

@@ -251,11 +251,13 @@
     var supportTitle = qs.get("support-image-title");
     var supportDesc = qs.get("support-description");
     var supportLink = qs.get("support-link-url");
+    var supportLinkText = qs.get("support-link-text");
+    var supportCaregiver = qs.get("support-caregiver");
     // Raw HTML for the support element on the homepage (overrides the default
     // welcome block when present). A bare `support=1` is just the enable flag
     // and must never be rendered as HTML.
     if ((v = qs.get("support")) && v !== "1") ensure("support").html = v;
-    if (supportImage || supportTitle || supportDesc || supportLink) {
+    if (supportImage || supportTitle || supportDesc || supportLink || supportLinkText || supportCaregiver) {
       var support = ensure("support");
       // Drop any stale raw-HTML override (e.g. a pre-fix visit stored the
       // bare support=1 flag as html) so the configured resource renders.
@@ -266,7 +268,22 @@
       }
       if (supportTitle) support.imageTitle = supportTitle;
       if (supportDesc) support.description = supportDesc;
-      if (supportLink) support.linkUrl = supportLink;
+      if (supportLinkText) support.linkText = supportLinkText;
+      // support-caregiver is a real boolean: "1"/"true" = on, "0"/"false" = off.
+      // Absent = leave the default (on) untouched.
+      if (supportCaregiver != null && supportCaregiver !== "") {
+        support.caregiver = !/^(0|false|no|off)$/i.test(String(supportCaregiver).trim());
+      }
+      if (supportLink) {
+        // Legacy: a `caregiver:` prefix meant "trigger the caregiver call".
+        // It's now a separate boolean flag, so translate it for old pack links.
+        if (/^caregiver:/i.test(String(supportLink).trim())) {
+          support.caregiver = true;
+          support.linkUrl = "";
+        } else {
+          support.linkUrl = supportLink;
+        }
+      }
     }
 
     // Gallery (Pixelfed), music / podcasts / radio streams
@@ -481,6 +498,8 @@
       qs.get("support-image-title") ||
       qs.get("support-description") ||
       qs.get("support-link-url") ||
+      qs.get("support-link-text") ||
+      qs.get("support-caregiver") ||
       qs.get("support")
     )
       autoModules.push("support");

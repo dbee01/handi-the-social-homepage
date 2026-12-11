@@ -1811,7 +1811,17 @@
                                                                     </div>
                                                                     <div class="config-field">
                                                                         <label>Link URL:</label>
-                                                                        <input type="text" id="supportLinkUrl" placeholder="https://example.com or caregiver:" />
+                                                                        <input type="text" id="supportLinkUrl" placeholder="https://mylink.com" />
+                                                                    </div>
+                                                                    <div class="config-field">
+                                                                        <label style="display:flex;align-items:center;gap:8px;">
+                                                                            <input type="checkbox" id="supportCaregiver" checked style="transform:scale(1.4);flex-shrink:0;" />
+                                                                            <span>Caregiver — call the caregiver when this link is opened</span>
+                                                                        </label>
+                                                                    </div>
+                                                                    <div class="config-field">
+                                                                        <label>Link text:</label>
+                                                                        <input type="text" id="supportLinkText" placeholder="e.g., Continue" />
                                                                     </div>
                                                                     <div class="config-field">
                                                                         <label>Description (max 300 words):</label>
@@ -2537,6 +2547,10 @@
                                     }
                                     el = document.getElementById("supportLinkUrl");
                                     if (el) el.value = settings.support.linkUrl || "";
+                                    el = document.getElementById("supportLinkText");
+                                    if (el) el.value = settings.support.linkText || "";
+                                    el = document.getElementById("supportCaregiver");
+                                    if (el) el.checked = settings.support.caregiver !== false; // default on
                                     el = document.getElementById("supportDescription");
                                     if (el) el.value = settings.support.description || "";
                                     el = document.getElementById("supportImageStatus");
@@ -2977,6 +2991,10 @@
                                     document.getElementById("supportImageTitle")?.value || "";
                                 settings.support.linkUrl =
                                     document.getElementById("supportLinkUrl")?.value || "";
+                                settings.support.linkText =
+                                    document.getElementById("supportLinkText")?.value || "";
+                                settings.support.caregiver =
+                                    document.getElementById("supportCaregiver")?.checked !== false;
                                 settings.support.description =
                                     document.getElementById("supportDescription")?.value || "";
 

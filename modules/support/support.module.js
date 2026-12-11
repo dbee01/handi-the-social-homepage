@@ -12,10 +12,6 @@ import { loadSettings } from "../../js/core/settings.js";
 
 const PREMIUM_URL = "https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00";
 
-// Opened alongside the caregiver call so the user can, for example, complete
-// an identity check the call has asked them to do.
-const CAREGIVER_SIDE_URL = "https://anposteco-apmidentity.anpost.com/Login/Home";
-
 // Escape pack metadata before injecting it — it originates from URL params.
 // A bare `&` is escaped to `&amp;`, but existing HTML entities (&amp;, &#x274C;,
 // &#10060;, named entities like &nbsp;) are left intact so characters such as
@@ -68,26 +64,30 @@ function convertDescNewlines(root) {
   });
 }
 
-// Recognises the special `caregiver:` link target used in Settings to make the
-// support link trigger the caregiver call instead of navigating to a URL.
-function isCaregiverLink(url) {
-  return /^caregiver:/i.test(String(url || "").trim());
-}
+// Escapes a label for safe injection. For a caregiver link the URL is opened
+// dynamically from settings (cfg.linkUrl), never hard-coded.
 
-// Builds the markup for the support link. A `caregiver:` target becomes an
-// anchor that calls window.callCaregiver() (via the delegated listener set up
-// in initSupport) rather than navigating away.
-function supportLinkHtml(linkUrl, label) {
-  if (isCaregiverLink(linkUrl)) {
+// Builds the markup for the support link. When `caregiver` is true the link
+// also triggers the caregiver call (window.callCaregiver) alongside opening
+// the configured URL; otherwise it is a plain link to the URL. The visible
+// text comes from `linkText` (falling back to "Continue").
+function supportLinkHtml(cfg) {
+  const url = String((cfg && cfg.linkUrl) || "").trim();
+  const label = String((cfg && cfg.linkText) || "").trim() || "Continue \u2192";
+  const caregiver = !!(cfg && cfg.caregiver);
+  if (!url) return "";
+  if (caregiver) {
     return (
-      '<a class="support-link" href="#" data-caregiver-call="1">' +
+      '<a class="support-link" href="' +
+      esc(url) +
+      '" target="_blank" rel="noopener" data-caregiver-call="1">' +
       esc(label) +
       "</a>"
     );
   }
   return (
     '<a class="support-link" href="' +
-    esc(linkUrl) +
+    esc(url) +
     '" target="_blank" rel="noopener">' +
     esc(label) +
     "</a>"
@@ -139,7 +139,7 @@ function packFallbackHtml() {
     parts.push('<p class="support-desc">' + formatDescription(description) + "</p>");
   }
   if (homepage) {
-    parts.push(supportLinkHtml(homepage, "Visit Homepage \u2192"));
+    parts.push(supportLinkHtml({ linkUrl: homepage, linkText: "Visit Homepage \u2192", caregiver: false }));
   }
   return parts.join("\n");
 }
@@ -194,15 +194,17 @@ export default async function initSupport(container) {
             '" alt="' +
             esc(cfg.imageTitle || "") +
             '" />';
-      if (cfg.mediaType !== "video" && cfg.linkUrl && !isCaregiverLink(cfg.linkUrl)) {
+      if (cfg.mediaType !== "video" && cfg.linkUrl) {
         parts.push(
           '<a class="support-media-link" href="' +
-            esc(cfg.linkUrl) +
-            '" target="_blank" rel="noopener" aria-label="' +
-            esc(cfg.imageTitle || "") +
-            '">' +
-            media +
-            "</a>"
+          esc(cfg.linkUrl) +
+          '" target="_blank" rel="noopener" aria-label="' +
+          esc(cfg.imageTitle || "") +
+          '"' +
+          (cfg.caregiver ? ' data-caregiver-call="1"' : "") +
+          ">" +
+          media +
+          "</a>"
         );
       } else {
         parts.push(media);
@@ -213,7 +215,7 @@ export default async function initSupport(container) {
       parts.push('<p class="support-desc">' + formatDescription(cfg.description) + "</p>");
     }
     if (cfg.linkUrl) {
-      parts.push(supportLinkHtml(cfg.linkUrl, "Continue \u2192"));
+      parts.push(supportLinkHtml(cfg));
     }
     content.innerHTML = parts.join("\n");
     bindCaregiverLinks(content);
@@ -227,8 +229,9 @@ export default async function initSupport(container) {
   bindCaregiverLinks(content);
 }
 
-// Attach click handlers for any caregiver-call support links. window.callCaregiver
+// Attach click handlers for caregiver-call support links. window.callCaregiver
 // is defined by footer-controls.js (homepage), so we look it up at click time.
+// The target URL opens dynamically (the link's own href), not a hard-coded page.
 function bindCaregiverLinks(content) {
   content.querySelectorAll('a[data-caregiver-call]').forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -237,7 +240,8 @@ function bindCaregiverLinks(content) {
       if (typeof window.callCaregiver === "function") {
         window.callCaregiver();
       }
-      window.open(CAREGIVER_SIDE_URL, "_blank", "noopener");
+      const url = a.getAttribute("href");
+      if (url && url !== "#") window.open(url, "_blank", "noopener");
     });
   });
 }
