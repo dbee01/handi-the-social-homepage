@@ -1,7 +1,14 @@
 node_modules/
 .env
 .gtfs-cache/
-data/
+
+# Server runtime data (WebRTC identity/contacts/presence).
+# The AI FAQ library (data/faq/) is content and IS committed.
+data/*
+!data/faq/
+data/faq/*
+!data/faq/manifest.json
+!data/faq/*.json
 *.log
 log.txt
 

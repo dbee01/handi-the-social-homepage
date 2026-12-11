@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-11T08:54:05.605Z",
+  "count": 8,
+  "entries": [
+    {
+      "id": "how-to-retrieve-gmail-password",
+      "category": "Email",
+      "shortLabel": "Retrieve my Gmail password",
+      "question": "How do I retrieve my Gmail password?",
+      "keywords": [
+        "gmail",
+        "password",
+        "forgot",
+        "reset",
+        "recover",
+        "email",
+        "google",
+        "login"
+      ]
+    },
+    {
+      "id": "how-to-check-bus-train-times",
+      "category": "Getting Around",
+      "shortLabel": "Check bus or train times",
+      "question": "How do I check my bus or train times?",
+      "keywords": [
+        "bus",
+        "train",
+        "times",
+        "timetable",
+        "transport",
+        "luas",
+        "dart",
+        "irish rail"
+      ]
+    },
+    {
+      "id": "how-to-connect-to-wifi",
+      "category": "Getting Online",
+      "shortLabel": "Connect to Wi-Fi at home",
+      "question": "How do I connect to Wi-Fi at home?",
+      "keywords": [
+        "wifi",
+        "wi-fi",
+        "wireless",
+        "internet",
+        "connect",
+        "router",
+        "network",
+        "password"
+      ]
+    },
+    {
+      "id": "how-to-login-to-mywelfare",
+      "category": "Government Services",
+      "shortLabel": "Log in to MyWelfare.ie",
+      "question": "How do I log in to MyWelfare.ie?",
+      "keywords": [
+        "mywelfare",
+        "welfare",
+        "login",
+        "sign in",
+        "government",
+        "social welfare",
+        "account"
+      ]
+    },
+    {
+      "id": "what-is-mygovid-how-to-apply",
+      "category": "Government Services",
+      "shortLabel": "What is MyGovID and how do I apply?",
+      "question": "What is My Gov ID and how do I apply for one?",
+      "keywords": [
+        "mygovid",
+        "gov id",
+        "government id",
+        "verify",
+        "identity",
+        "apply",
+        "public services"
+      ]
+    },
+    {
+      "id": "how-to-pay-a-bill-safely-online",
+      "category": "Staying Safe",
+      "shortLabel": "Pay a bill online safely",
+      "question": "How do I pay a bill online safely?",
+      "keywords": [
+        "pay",
+        "bill",
+        "online",
+        "safe",
+        "safety",
+        "scam",
+        "bank",
+        "card",
+        "payment"
+      ]
+    },
+    {
+      "id": "how-to-video-call-on-whatsapp",
+      "category": "WhatsApp",
+      "shortLabel": "Make a video call on WhatsApp",
+      "question": "How do I make a video call on WhatsApp?",
+      "keywords": [
+        "whatsapp",
+        "video call",
+        "call",
+        "camera",
+        "talk",
+        "family"
+      ]
+    },
+    {
+      "id": "how-to-send-photos-on-whatsapp",
+      "category": "WhatsApp",
+      "shortLabel": "Send photos on WhatsApp",
+      "question": "How do I send photos on WhatsApp?",
+      "keywords": [
+        "whatsapp",
+        "photo",
+        "photos",
+        "picture",
+        "pictures",
+        "send",
+        "share",
+        "gallery",
+        "camera",
+        "image"
+      ]
+    }
+  ]
+}
