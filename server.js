@@ -3024,11 +3024,186 @@ app.get("/health", (req, res) => {
 });
 
 // -----------------------------------------------------------------------------
+// AI ASSIST (server-side, used only when necessary — e.g. reading a screenshot)
+// -----------------------------------------------------------------------------
+// The on-device module (modules/ai) is fully offline. These endpoints are a
+// thin escape hatch for tasks the small local model cannot do, chiefly OCR of
+// an error screenshot. They call OpenAI only when a client explicitly sends a
+// request here; nothing leaves the device otherwise.
+//
+// Configure via .env:
+//   OPENAI_API_KEY=...            (required)
+//   OPENAI_BASE_URL=...           (optional, defaults to api.openai.com/v1)
+//   OPENAI_VISION_MODEL=gpt-4o-mini (optional, defaults to gpt-4o-mini)
+// -----------------------------------------------------------------------------
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+const OPENAI_BASE_URL =
+  process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
+const OPENAI_VISION_MODEL = process.env.OPENAI_VISION_MODEL || "gpt-4o-mini";
+
+function openaiConfigured() {
+  return !!OPENAI_API_KEY;
+}
+
+// -----------------------------------------------------------------------------
+// AI OCR — read an error screenshot and describe/explain it for a senior user.
+// Request:  POST /api/ai/ocr  { image: "<base64 data URL or raw base64>" }
+// Response: { text, reply }  where `reply` is a plain-language explanation.
+// Returns 503 when OPENAI_API_KEY is not configured, and 400 on a missing body.
+// -----------------------------------------------------------------------------
+app.post(
+  "/api/ai/ocr",
+  express.json({ limit: "10mb" }),
+  async (req, res) => {
+    if (!openaiConfigured()) {
+      return res
+        .status(503)
+        .json({ error: "not_configured", message: "OPENAI_API_KEY not set in .env" });
+    }
+
+    const image = req.body && req.body.image;
+    if (!image || typeof image !== "string") {
+      return res.status(400).json({ error: "bad_request", message: "Missing image" });
+    }
+
+    // Accept either a data URL (data:image/png;base64,...) or raw base64.
+    const m = image.match(/^data:([^;]+);base64,(.*)$/s);
+    const dataUrl = m ? `data:${m[1]};base64,${m[2]}` : `data:image/png;base64,${image}`;
+
+    const prompt =
+      "You are a friendly, patient technology helper for Irish seniors. " +
+      "Read the text in this screenshot of an error or screen. " +
+      "1) First, say in one short, plain sentence what the screen is showing. " +
+      "2) Then give simple, step-by-step advice on what to do next, " +
+      "in plain, friendly English with no jargon. Be patient and reassuring, " +
+      "and give each instruction clearly, one at a time.";
+
+    try {
+      const upstream = await axios.post(
+        `${OPENAI_BASE_URL}/chat/completions`,
+        {
+          model: OPENAI_VISION_MODEL,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: dataUrl } },
+              ],
+            },
+          ],
+          max_tokens: 400,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${OPENAI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          timeout: 30000,
+        },
+      );
+
+      const reply =
+        (upstream.data &&
+          upstream.data.choices &&
+          upstream.data.choices[0] &&
+          upstream.data.choices[0].message &&
+          upstream.data.choices[0].message.content) ||
+        "";
+
+      res.json({ text: String(reply).trim(), reply: String(reply).trim() });
+    } catch (e) {
+      console.error("AI OCR failed:", e.response?.data || e.message);
+      res.status(502).json({
+        error: "upstream_failed",
+        message: "Could not read the screenshot at this time.",
+      });
+    }
+  },
+);
+
+// -----------------------------------------------------------------------------
+// AI CHAT (server tier) — the "versatile" option for capable devices. Mirrors
+// the on-device chat but routes through OpenAI for accurate, nuanced answers.
+// Request:  POST /api/ai/chat  { messages: [{role, content}], question? }
+// Response: { reply }
+// -----------------------------------------------------------------------------
+app.post(
+  "/api/ai/chat",
+  express.json({ limit: "1mb" }),
+  async (req, res) => {
+    if (!openaiConfigured()) {
+      return res
+        .status(503)
+        .json({ error: "not_configured", message: "OPENAI_API_KEY not set in .env" });
+    }
+
+    let messages = (req.body && req.body.messages) || [];
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: "bad_request", message: "Missing messages" });
+    }
+
+    // Trim history so only the recent exchange is kept (keep it short/cheap).
+    messages = messages.slice(-12);
+
+    const system = {
+      role: "system",
+      content:
+        "You are a friendly, patient technology helper for Irish seniors. " +
+        "Your only job is to help them solve everyday technical problems. " +
+        "Always use plain, simple English with no jargon. " +
+        "Always explain things step by step, one clear instruction at a time. " +
+        "Always be patient, kind and reassuring, and never make the person feel stupid. " +
+        "Break long answers into short, numbered steps. " +
+        "Avoid assuming prior knowledge; spell out exactly what to tap or click. " +
+        "If you are unsure, say so gently and suggest checking the official website " +
+        "or asking a family member or friend for help.",
+    };
+
+    try {
+      const upstream = await axios.post(
+        `${OPENAI_BASE_URL}/chat/completions`,
+        {
+          model: process.env.OPENAI_CHAT_MODEL || "gpt-4o-mini",
+          messages: [system, ...messages],
+          max_tokens: 500,
+          temperature: 0.6,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${OPENAI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          timeout: 30000,
+        },
+      );
+
+      const reply =
+        (upstream.data &&
+          upstream.data.choices &&
+          upstream.data.choices[0] &&
+          upstream.data.choices[0].message &&
+          upstream.data.choices[0].message.content) ||
+        "";
+
+      res.json({ reply: String(reply).trim() });
+    } catch (e) {
+      console.error("AI chat failed:", e.response?.data || e.message);
+      res.status(502).json({
+        error: "upstream_failed",
+        message: "Could not get a reply at this time.",
+      });
+    }
+  },
+);
+
+// -----------------------------------------------------------------------------
 // SUBSCRIPTION STATUS (Stripe)
 // -----------------------------------------------------------------------------
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || "";
 
 const stripe = STRIPE_SECRET_KEY ? require("stripe")(STRIPE_SECRET_KEY) : null;
+
 
 // Stripe success — lookup session and return subscription ID
 app.get("/api/stripe/session", async (req, res) => {
