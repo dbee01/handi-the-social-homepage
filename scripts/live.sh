@@ -71,7 +71,9 @@ live() {
       --exclude='package-lock.json' \
       --exclude='log.txt' \
       --exclude='.gtfs-cache' \
-      --exclude='data' \
+      --include='data/faq/' \
+      --include='data/faq/**' \
+      --exclude='data/*' \
       --exclude='pwa' \
       --exclude='cork-webview' \
       --exclude='dist' \
