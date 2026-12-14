@@ -326,6 +326,7 @@ var LANG = {
   d_githubRepoError: "Der Repository-Feed konnte nicht geladen werden.",
 
   d_customizeDashboard: "Dashboard anpassen",
+  d_buildOwnPack: "Kaufen Sie Ihr Handi-Tablet",
   d_freeTrial: "✨ Premium testen",
   s_settings: "Einstellungen",
   s_resetAll: "Alles zurücksetzen",
@@ -398,7 +399,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Wähle aus internationalen Radiosendern.<br>• Klicke auf einen Sender, um zu streamen – kann einige Sekunden dauern.<br>• Der Synthesizer animiert während der Wiedergabe.<br>• Verwende die <strong>Sperre</strong> (🔒), um versehentliche Senderwechsel zu deaktivieren.",
   h_emergency_alert: "<strong>📍 Standortalarm</strong><br><br><strong>📱 Nur für Mobiltelefone.</strong><br>• Sendet eine SMS mit deinem GPS-Standort an vertrauenswürdige Kontakte.<br>• Benötigt GPS und Mobilfunknetz (nicht auf Desktop/Tablet verfügbar).<br>• Kontakte hinzufügen unter <strong>Einstellungen → Standort teilen</strong>.<br>• Entsperre die Schaltfläche (🔓) und drücke dann <strong>TEILEN</strong> zum Senden.<br>• Teste zuerst mit deiner eigenen Nummer, um sicherzustellen, dass es funktioniert.",
   h_phone: "<strong>📞 Freundliches Telefon</strong><br><br>• Anruf mit einem Tipp auf gespeicherte Kontakte.<br>• Kontakte mit Fotos hinzufügen unter <strong>Einstellungen → Freundliches Telefon</strong>.<br>• Das Modul ist <strong>standardmäßig gesperrt</strong> – entsperren, um Anrufe zu aktivieren.<br>• Fotos helfen, Kontakte auf einen Blick zu erkennen.",
-  h_handi_phone: "<strong>📞 Handi Telefon</strong><br><br>• Kostenlose Browser-zu-Browser-Anrufe zu deinen gespeicherten Kontakten.<br>• Kontakte mit Fotos hinzufügen unter <strong>Einstellungen → Handi Telefon</strong>.<br>• Modul entsperren, um Anrufe zu aktivieren.<br>• Fotos helfen, Kontakte auf einen Blick zu erkennen.",
+  h_handi_phone: "<strong>📞 Handi Telefon</strong><br><br>• Kostenlose Browser-zu-Browser-Anrufe zu deinen gespeicherten Kontakten.<br>• Tausche deine <strong>Handi CallID</strong>, wann immer du möchtest, damit deine Daten privat bleiben.<br>• Verbinde dich nur mit Menschen, die du kennst – kein Fremder kann dich erreichen.<br>• Ein sicheres Telefon: Füge Kontakte mit Fotos unter <strong>Einstellungen → Handi Telefon</strong> hinzu und entsperre das Modul, um Anrufe zu aktivieren.",
   h_sim_phone: "<strong>📡 SIM-Telefon</strong><br><br>• WebRTC-Anrufe an jede echte Telefonnummer über den Infobip-SIP-Trunk.<br>• Kontakte hinzufügen unter <strong>Einstellungen → SIM-Telefon</strong>.<br>• Erfordert ein <strong>Premium</strong>-Abo.",
   h_github_user: "<strong>🐙 Github-Benutzer</strong><br><br>• Füge die Aktivitätsseite deines Lieblings-Github-Benutzers hinzu, um dessen Github-Aktivität zu sehen.",
   h_github_repo: "<strong>📦 Github-Repo</strong><br><br>• Füge die Aktivitätsseite deines Lieblings-Github-Repos hinzu, um dessen Github-Aktivität zu sehen.",
@@ -411,7 +412,7 @@ var LANG = {
   h_channel3: "<strong>Kanal 3</strong><br><br>• Liest einen Atom/RSS-Feed und zeigt dessen Einträge an.<br>• Füge eine YouTube-Playlist-URL in <strong>Einstellungen → Kanal 3</strong> ein.<br>• Nutze die ‹ / › -Schaltflächen zum Scrollen.<br>• Klicke auf einen Eintrag, um ihn zu öffnen.",
   h_channel4: "<strong>Kanal 4</strong><br><br>• Liest einen Atom/RSS-Feed und zeigt dessen Einträge an.<br>• Füge eine YouTube-Playlist-URL in <strong>Einstellungen → Kanal 4</strong> ein.<br>• Nutze die ‹ / › -Schaltflächen zum Scrollen.<br>• Klicke auf einen Eintrag, um ihn zu öffnen.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Technischer Support</strong><br><br>• Stelle eine Frage und drücke Senden für eine Schritt-für-Schritt-Antwort.<br>• Tippe auf eine Schnellfrage, um sofort Hilfe zu einem häufigen Thema zu erhalten.<br>• Tippe auf das Mikrofon, um deine Frage zu sprechen statt zu tippen.<br>• Tippe auf die Kamera, um einen Screenshot eines Problems anzuhängen und vorlesen zu lassen.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

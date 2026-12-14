@@ -321,6 +321,7 @@ var LANG = {
   d_githubRepoError: "Kon de repository-feed niet laden.",
 
   d_customizeDashboard: "Dashboard aanpassen",
+  d_buildOwnPack: "Koop uw Handi-tablet",
   d_freeTrial: "✨ Probeer Premium",
   s_settings: "Instellingen",
   s_resetAll: "Alles resetten",
@@ -393,7 +394,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Kies uit internationale radiozenders.<br>• Klik op een zender om te streamen – kan enkele seconden duren.<br>• De synthesizer animeert tijdens het afspelen.<br>• Gebruik het <strong>slot</strong> (🔒) om onbedoelde zenderwijzigingen uit te schakelen.",
   h_emergency_alert: "<strong>📍 Locatie-alarm</strong><br><br><strong>📱 Alleen mobiele telefoons.</strong><br>• Verstuurt een sms met je GPS-locatie naar vertrouwde contacten.<br>• Vereist GPS en mobiel netwerk (niet beschikbaar op desktop/tablet).<br>• Voeg contacten toe in <strong>Instellingen → Locatie delen</strong>.<br>• Ontgrendel de knop (🔓) en druk vervolgens op <strong>DELEN</strong> om te verzenden.<br>• Test eerst met je eigen nummer om te controleren of het werkt.",
   h_phone: "<strong>📞 Vriendelijke telefoon</strong><br><br>• Bellen met één tik naar je opgeslagen contacten.<br>• Voeg contacten met foto's toe in <strong>Instellingen → Vriendelijke telefoon</strong>.<br>• De module is <strong>standaard vergrendeld</strong> – ontgrendel om bellen in te schakelen.<br>• Foto's helpen om contacten in één oogopslag te herkennen.",
-  h_handi_phone: "<strong>📞 Handi telefoon</strong><br><br>• Gratis browser-naar-browser bellen naar je opgeslagen contacten.<br>• Voeg contacten met foto's toe in <strong>Instellingen → Handi telefoon</strong>.<br>• Ontgrendel de module om bellen in te schakelen.<br>• Foto's helpen om contacten in één oogopslag te herkennen.",
+  h_handi_phone: "<strong>📞 Handi telefoon</strong><br><br>• Gratis browser-naar-browser bellen naar je opgeslagen contacten.<br>• Wissel je <strong>Handi CallID</strong> wanneer je maar wilt, zodat je gegevens privé blijven.<br>• Maak alleen verbinding met mensen die je kent – vreemden kunnen je niet bereiken.<br>• Het is een veilige telefoon: voeg contacten met foto's toe in <strong>Instellingen → Handi telefoon</strong> en ontgrendel de module om bellen in te schakelen.",
   h_sim_phone: "<strong>📡 SIM-telefoon</strong><br><br>• WebRTC-bellen naar elk echt telefoonnummer via de Infobip SIP-trunk.<br>• Voeg contacten toe in <strong>Instellingen → SIM-telefoon</strong>.<br>• Vereist een <strong>Premium</strong>-abonnement.",
   h_github_user: "<strong>🐙 Github-gebruiker</strong><br><br>• Voeg de activiteitenpagina van je favoriete Github-gebruiker toe om de Github-activiteit van die gebruiker te zien.",
   h_github_repo: "<strong>📦 Github-repo</strong><br><br>• Voeg de activiteitenpagina van je favoriete Github-repo toe om de Github-activiteit van die repo te zien.",
@@ -405,7 +406,7 @@ var LANG = {
   h_channel2: "<strong>Kanaal 2</strong><br><br>• Leest een Atom/RSS-feed en toont de items.<br>• Plak een YouTube-afspeellijst-URL in <strong>Instellingen → Kanaal 2</strong>.<br>• Gebruik de ‹ / › knoppen om te scrollen.<br>• Klik op een item om het te openen.",
   h_channel3: "<strong>Kanaal 3</strong><br><br>• Leest een Atom/RSS-feed en toont de items.<br>• Plak een YouTube-afspeellijst-URL in <strong>Instellingen → Kanaal 3</strong>.<br>• Gebruik de ‹ / › knoppen om te scrollen.<br>• Klik op een item om het te openen.",
   h_channel4: "<strong>Kanaal 4</strong><br><br>• Leest een Atom/RSS-feed en toont de items.<br>• Plak een YouTube-afspeellijst-URL in <strong>Instellingen → Kanaal 4</strong>.<br>• Gebruik de ‹ / › knoppen om te scrollen.<br>• Klik op een item om het te openen.",
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Technische ondersteuning</strong><br><br>• Stel een vraag en druk op Verzenden voor een stapsgewijs antwoord.<br>• Tik op een snelle vraag voor directe hulp bij een veelvoorkomend onderwerp.<br>• Tik op de microfoon om je vraag in te spreken in plaats van te typen.<br>• Tik op de camera om een schermafbeelding van een probleem toe te voegen en te laten voorlezen.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

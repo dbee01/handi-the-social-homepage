@@ -320,6 +320,7 @@ var LANG = {
   d_githubRepoError: "Methwyd llwytho ffrwd y storfa.",
 
   d_customizeDashboard: "Addasu'r Dangosfwrdd",
+  d_buildOwnPack: "Prynwch eich Handi-tablet",
   d_freeTrial: "✨ Rhowch gynnig ar Premiwm",
   s_settings: "Gosodiadau",
   s_resetAll: "Ailosod popeth",
@@ -392,7 +393,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Dewiswch o orsafoedd radio rhyngwladol.<br>• Cliciwch ar orsaf i ddechrau ffrydio – gall gymryd ychydig eiliadau.<br>• Mae'r syntheseisydd yn animeiddio wrth chwarae.<br>• Defnyddiwch y <strong>clo</strong> (🔒) i analluogi newidiadau gorsaf damweiniol.",
   h_emergency_alert: "<strong>📍 Rhybudd Lleoliad</strong><br><br><strong>📱 Ffonau symudol yn unig.</strong><br>• Yn anfon SMS gyda'ch lleoliad GPS at gysylltiadau dibynadwy.<br>• Mae angen GPS a rhwydwaith symudol (ddim ar gael ar gyfrifiadur/llechen).<br>• Ychwanegwch gysylltiadau yn <strong>Gosodiadau → Rhannu Lleoliad</strong>.<br>• Datgloi'r botwm (🔓) yna pwyswch <strong>RHANNU</strong> i anfon.<br>• Profwch gyda'ch rhif eich hun yn gyntaf i sicrhau ei fod yn gweithio.",
   h_phone: "<strong>📞 Ffôn Cyfeillgar</strong><br><br>• Galwad un-tap i'ch cysylltiadau sydd wedi'u cadw.<br>• Ychwanegwch gysylltiadau gyda lluniau yn <strong>Gosodiadau → Ffôn Cyfeillgar</strong>.<br>• Mae'r modiwl <strong>wedi'i gloi yn ddiofyn</strong> – datgloi i alluogi galwadau.<br>• Mae lluniau'n helpu i adnabod cysylltiadau ar unwaith.",
-  h_handi_phone: "<strong>📞 Ffôn Handi</strong><br><br>• Galwadau porwr-i-borwr am ddim i'ch cysylltiadau sydd wedi'u cadw.<br>• Ychwanegwch gysylltiadau gyda lluniau yn <strong>Gosodiadau → Ffôn Handi</strong>.<br>• Datgloi'r modiwl i alluogi galwadau.<br>• Mae lluniau'n helpu i adnabod cysylltiadau ar unwaith.",
+  h_handi_phone: "<strong>📞 Ffôn Handi</strong><br><br>• Galwadau porwr-i-borwr am ddim i'ch cysylltiadau sydd wedi'u cadw.<br>• Cyfnewidiwch eich <strong>Handi CallID</strong> pryd bynnag y dymunwch fel bod eich manylion yn aros yn breifat.<br>• Cysylltwch â phobl rydych chi'n eu hadnabod yn unig – ni all dieithriaid eich cyrraedd.<br>• Mae'n ffôn diogel: ychwanegwch gysylltiadau â lluniau yn <strong>Gosodiadau → Ffôn Handi</strong> a datgloi'r modiwl i alluogi galwadau.",
   h_sim_phone: "<strong>📡 Ffôn SIM</strong><br><br>• Galwadau WebRTC i unrhyw rif ffôn go iawn drwy gyswllt SIP Infobip.<br>• Ychwanegwch gysylltiadau yn <strong>Gosodiadau → Ffôn SIM</strong>.<br>• Mae angen tanysgrifiad <strong>Premiwm</strong>.",
   h_github_user: "<strong>🐙 Defnyddiwr Github</strong><br><br>• Ychwanegwch dudalen gweithgaredd eich hoff ddefnyddiwr Github i weld gweithgaredd Github y defnyddiwr hwnnw.",
   h_github_repo: "<strong>📦 Repo Github</strong><br><br>• Ychwanegwch dudalen gweithgaredd eich hoff repo Github i weld gweithgaredd Github y repo hwnnw.",
@@ -404,7 +405,7 @@ var LANG = {
   h_channel2: "<strong>Sianel 2</strong><br><br>• Yn darllen porthiant Atom/RSS ac yn dangos ei eitemau.<br>• Gludwch URL Rhestr Chwarae YouTube yn <strong>Gosodiadau → Sianel 2</strong>.<br>• Defnyddiwch y botymau ‹ / › i sgrolio.<br>• Cliciwch eitem i'w hagor.",
   h_channel3: "<strong>Sianel 3</strong><br><br>• Yn darllen porthiant Atom/RSS ac yn dangos ei eitemau.<br>• Gludwch URL Rhestr Chwarae YouTube yn <strong>Gosodiadau → Sianel 3</strong>.<br>• Defnyddiwch y botymau ‹ / › i sgrolio.<br>• Cliciwch eitem i'w hagor.",
   h_channel4: "<strong>Sianel 4</strong><br><br>• Yn darllen porthiant Atom/RSS ac yn dangos ei eitemau.<br>• Gludwch URL Rhestr Chwarae YouTube yn <strong>Gosodiadau → Sianel 4</strong>.<br>• Defnyddiwch y botymau ‹ / › i sgrolio.<br>• Cliciwch eitem i'w hagor.",
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Cymorth Technegol</strong><br><br>• Gofynnwch gwestiwn a gwasgwch Anfon am ateb cam wrth gam.<br>• Tapiwch fotwm cwestiwn cyflym am gymorth ar unwaith ar bwnc cyffredin.<br>• Tapiwch y meicroffon i ofyn eich cwestiwn yn lle teipio.<br>• Tapiwch y camera i atodi sgrinlun o broblem a chael ei darllen i chi.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

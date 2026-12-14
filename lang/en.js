@@ -497,7 +497,7 @@ var LANG = {
   h_phone:
     "<strong>Friendly Phone</strong><br><br>• One‑tap calling to your saved contacts.<br>• Add contacts with photos in <strong>Settings → Friendly Phone</strong>.<br>• The module is <strong>locked by default</strong> – unlock to enable calls.<br>• Photos help identify contacts at a glance.",
   h_handi_phone:
-    "<strong>Handi Phone</strong><br><br>• Free browser-to-browser calls to your saved contacts.<br>• Add contacts with photos in <strong>Settings → Handi Phone</strong>.<br>• Unlock the module to enable calls.<br>• Photos help identify contacts at a glance.",
+    "<strong>Handi Phone</strong><br><br>• Free browser-to-browser calls to your saved contacts.<br>• Swap your <strong>Handi CallID</strong> whenever you like so your details stay private.<br>• Connect only with people you know – no strangers can reach you.<br>• It's a safe phone: add contacts with photos in <strong>Settings → Handi Phone</strong> and unlock the module to enable calls.",
   h_sim_phone:
     "<strong>SIM Phone</strong><br><br>• WebRTC calls to any real phone number via the Infobip SIP trunk.<br>• Add contacts in <strong>Settings → SIM Phone</strong>.<br>• Requires a <strong>Premium</strong> subscription.",
   h_github_user:
@@ -520,7 +520,7 @@ var LANG = {
     "<strong>Channel 4</strong><br><br>• Reads an Atom/RSS feed and shows its entries on your homepage.<br>• Paste a YouTube Playlist URL in <strong>Settings → Channel 4</strong>.<br>• Use the <strong>‹ / ›</strong> buttons to scroll through entries.<br>• Click any entry to open it in a new tab.",
 
     h_llm:
-        "<strong>🧠 Private AI (LLM)</strong><br><br>• Downloads a language model directly to your browser.<br>• <strong>100% private</strong> — no data ever leaves your device.<br>• Pick a model and click <strong>Load</strong> — first download is ~600MB–2GB.<br>• <strong>Requires WebGPU</strong> (Chrome/Edge 113+, Vivaldi with <code>#enable-unsafe-webgpu</code> flag).<br>• Once loaded, chat runs entirely offline on your GPU.<br>• Use <strong>Clear</strong> to reset the conversation.<br>• Chat history saved locally (last 100 messages).",
+        "<strong>🧠 Tech Support</strong><br><br>• Type a question and press Send for a step-by-step answer.<br>• Tap a quick-question button to get instant help on a common topic.<br>• Tap the microphone to speak your question instead of typing.<br>• Tap the camera to attach a screenshot of a problem and have it read for you.",
 
       h_task:
         "<strong>📋 Tasks</strong><br><br>• Create tasks with titles, descriptions, and colour labels.<br>• Add subtasks within each task.<br>• Check off completed tasks to remove them.<br>• Use the ✎ icon to edit a task, ✖ to delete.<br>• Deleted tasks can be undone for 5 seconds.<br>• All data is saved locally in your browser.",

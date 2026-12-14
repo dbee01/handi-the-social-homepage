@@ -325,6 +325,7 @@ var LANG = {
   d_githubRepoError: "No se pudo cargar el feed del repositorio.",
 
   d_customizeDashboard: "Personalizar panel",
+  d_buildOwnPack: "Compra tu Handi-Tablet",
   d_freeTrial: "✨ Probar Premium",
   s_settings: "Ajustes",
   s_resetAll: "Restablecer todo",
@@ -397,7 +398,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Elige entre emisoras de radio internacionales.<br>• Haz clic en una emisora para comenzar a transmitir – puede tardar unos segundos.<br>• El sintetizador se anima mientras se reproduce.<br>• Usa el <strong>candado</strong> (🔒) para desactivar cambios accidentales de emisora.",
   h_emergency_alert: "<strong>📍 Alerta de ubicación</strong><br><br><strong>📱 Solo teléfonos móviles.</strong><br>• Envía un SMS con tu ubicación GPS a contactos de confianza.<br>• Requiere GPS y red móvil (no disponible en escritorio/tableta).<br>• Añade contactos en <strong>Ajustes → Compartir ubicación</strong>.<br>• Desbloquea el botón (🔓) y luego pulsa <strong>COMPARTIR</strong> para enviar.<br>• Prueba primero con tu propio número para asegurarte de que funciona.",
   h_phone: "<strong>📞 Teléfono amigable</strong><br><br>• Llamada con un solo toque a tus contactos guardados.<br>• Añade contactos con fotos en <strong>Ajustes → Teléfono amigable</strong>.<br>• El módulo está <strong>bloqueado por defecto</strong> – desbloquear para activar llamadas.<br>• Las fotos ayudan a identificar contactos de un vistazo.",
-  h_handi_phone: "<strong>📞 Teléfono Handi</strong><br><br>• Llamadas gratuitas entre navegadores a tus contactos guardados.<br>• Añade contactos con fotos en <strong>Ajustes → Teléfono Handi</strong>.<br>• Desbloquea el módulo para activar llamadas.<br>• Las fotos ayudan a identificar contactos de un vistazo.",
+  h_handi_phone: "<strong>📞 Teléfono Handi</strong><br><br>• Llamadas gratuitas entre navegadores a tus contactos guardados.<br>• Cambia tu <strong>Handi CallID</strong> cuando quieras para mantener tus datos en privado.<br>• Conéctate solo con personas que conoces – ningún desconocido puede contactarte.<br>• Es un teléfono seguro: añade contactos con fotos en <strong>Ajustes → Teléfono Handi</strong> y desbloquea el módulo para activar las llamadas.",
   h_sim_phone: "<strong>📡 Teléfono SIM</strong><br><br>• Llamadas WebRTC a cualquier número de teléfono real a través del troncal SIP de Infobip.<br>• Añade contactos en <strong>Ajustes → Teléfono SIM</strong>.<br>• Requiere una suscripción <strong>Premium</strong>.",
   h_github_user: "<strong>🐙 Usuario de Github</strong><br><br>• Añade la página de actividad de tu usuario favorito de Github para ver su actividad en Github.",
   h_github_repo: "<strong>📦 Repositorio de Github</strong><br><br>• Añade la página de actividad de tu repositorio favorito de Github para ver su actividad.",
@@ -410,7 +411,7 @@ var LANG = {
   h_channel3: "<strong>Canal 3</strong><br><br>• Lee un feed Atom/RSS y muestra sus entradas.<br>• Pega una URL de lista de reproducción de YouTube en <strong>Ajustes → Canal 3</strong>.<br>• Usa los botones ‹ / › para desplazarte.<br>• Haz clic en una entrada para abrirla.",
   h_channel4: "<strong>Canal 4</strong><br><br>• Lee un feed Atom/RSS y muestra sus entradas.<br>• Pega una URL de lista de reproducción de YouTube en <strong>Ajustes → Canal 4</strong>.<br>• Usa los botones ‹ / › para desplazarte.<br>• Haz clic en una entrada para abrirla.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Soporte técnico</strong><br><br>• Escribe una pregunta y pulsa Enviar para obtener una respuesta paso a paso.<br>• Toca una pregunta rápida para obtener ayuda inmediata sobre un tema habitual.<br>• Toca el micrófono para dictar tu pregunta en lugar de escribir.<br>• Toca la cámara para adjuntar una captura de un problema y que te la lea.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

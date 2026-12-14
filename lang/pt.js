@@ -320,6 +320,7 @@ var LANG = {
   d_githubRepoError: "Não foi possível carregar o feed do repositório.",
 
   d_customizeDashboard: "Personalizar painel",
+  d_buildOwnPack: "Compre o seu Handi-tablet",
   d_freeTrial: "✨ Experimentar Premium",
   s_settings: "Configurações",
   s_resetAll: "Repor tudo",
@@ -392,7 +393,7 @@ var LANG = {
   h_radio: "<strong>📻 Rádio</strong><br><br>• Escolha entre estações de rádio internacionais.<br>• Clique numa estação para começar a transmitir – pode demorar alguns segundos.<br>• O sintetizador anima durante a reprodução.<br>• Use o <strong>cadeado</strong> (🔒) para desativar mudanças acidentais de estação.",
   h_emergency_alert: "<strong>📍 Alerta de localização</strong><br><br><strong>📱 Apenas telemóveis.</strong><br>• Envia um SMS com a sua localização GPS para contactos de confiança.<br>• Requer GPS e rede móvel (não disponível em computador/tablet).<br>• Adicione contactos em <strong>Configurações → Partilhar localização</strong>.<br>• Desbloqueie o botão (🔓) e depois pressione <strong>PARTILHAR</strong> para enviar.<br>• Teste primeiro com o seu próprio número para garantir que funciona.",
   h_phone: "<strong>📞 Telefone amigável</strong><br><br>• Chamada com um toque para os seus contactos guardados.<br>• Adicione contactos com fotos em <strong>Configurações → Telefone amigável</strong>.<br>• O módulo está <strong>bloqueado por padrão</strong> – desbloqueie para ativar chamadas.<br>• As fotos ajudam a identificar contactos num relance.",
-  h_handi_phone: "<strong>📞 Telefone Handi</strong><br><br>• Chamadas grátis navegador a navegador para os seus contactos guardados.<br>• Adicione contactos com fotos em <strong>Configurações → Telefone Handi</strong>.<br>• Desbloqueie o módulo para ativar chamadas.<br>• As fotos ajudam a identificar contactos num relance.",
+  h_handi_phone: "<strong>📞 Telefone Handi</strong><br><br>• Chamadas gratuitas navegador-a-navegador para os seus contactos guardados.<br>• Troque o seu <strong>Handi CallID</strong> sempre que quiser para manter os seus dados privados.<br>• Ligue-se apenas a pessoas que conhece – nenhum estranho consegue contactá-lo.<br>• É um telefone seguro: adicione contactos com fotos em <strong>Configurações → Telefone Handi</strong> e desbloqueie o módulo para ativar chamadas.",
   h_sim_phone: "<strong>📡 Telefone SIM</strong><br><br>• Chamadas WebRTC para qualquer número de telefone real através do tronco SIP Infobip.<br>• Adicione contactos em <strong>Configurações → Telefone SIM</strong>.<br>• Requer uma subscrição <strong>Premium</strong>.",
   h_github_user: "<strong>🐙 Utilizador do Github</strong><br><br>• Adicione a página de atividade do seu utilizador favorito do Github para ver a atividade desse utilizador no Github.",
   h_github_repo: "<strong>📦 Repositório do Github</strong><br><br>• Adicione a página de atividade do seu repositório favorito do Github para ver a sua atividade.",
@@ -404,7 +405,7 @@ var LANG = {
   h_channel3: "<strong>Canal 3</strong><br><br>• Lê um feed Atom/RSS e mostra as suas entradas.<br>• Cole um URL de playlist do YouTube em <strong>Configurações → Canal 3</strong>.<br>• Use os botões ‹ / › para percorrer.<br>• Clique numa entrada para abri-la.",
   h_channel4: "<strong>Canal 4</strong><br><br>• Lê um feed Atom/RSS e mostra as suas entradas.<br>• Cole um URL de playlist do YouTube em <strong>Configurações → Canal 4</strong>.<br>• Use os botões ‹ / › para percorrer.<br>• Clique numa entrada para abri-la.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Suporte técnico</strong><br><br>• Escreva uma pergunta e prima Enviar para uma resposta passo a passo.<br>• Toque numa pergunta rápida para ajuda imediata sobre um tema comum.<br>• Toque no microfone para fazer a sua pergunta em vez de escrever.<br>• Toque na câmara para anexar uma captura de ecrã de um problema e ouvi-la lida.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

@@ -335,6 +335,7 @@ var LANG = {
   d_githubRepoError: "Níorbh fhéidir fotha an stóir a lódáil.",
 
   d_customizeDashboard: "Saincheap an Deais",
+  d_buildOwnPack: "Ceannaigh do Handi-tablet",
   d_freeTrial: "✨ Bain triail as Préimh",
 
   s_settings: "Socruithe",
@@ -412,7 +413,7 @@ var LANG = {
   h_radio: "<strong>📻 Raidió</strong><br><br>• Roghnaigh as stáisiúin raidió idirnáisiúnta.<br>• Cliceáil ar stáisiún chun sruthú a thosú – d'fhéadfadh sé cúpla soicind a thógáil.<br>• Beochanann an sintéiseoir le linn seinnte.<br>• Úsáid an <strong>glas</strong> (🔒) chun athruithe stáisiúin de thaisme a dhíchumasú.",
   h_emergency_alert: "<strong>📍 Foláireamh Suímh</strong><br><br><strong>📱 Fóin phóca amháin.</strong><br>• Seolann SMS le do shuíomh GPS chuig teagmhálacha iontaofa.<br>• Teastaíonn GPS agus líonra soghluaiste (níl sé ar fáil ar ríomhaire/táibléad).<br>• Cuir teagmhálacha leis in <strong>Socruithe → Comhroinnt Suímh</strong>.<br>• Díghlasáil an cnaipe (🔓) ansin brúigh <strong>ROINN</strong> chun seoladh.<br>• Tástáil le d'uimhir féin ar dtús lena chinntiú go n-oibríonn sé.",
   h_phone: "<strong>📞 Fón Cairdiúil</strong><br><br>• Glaoch aon-sconna chuig do theagmhálacha sábháilte.<br>• Cuir teagmhálacha le grianghraif in <strong>Socruithe → Fón Cairdiúil</strong>.<br>• Tá an modúl <strong>faoi ghlas de réir réamhshocraithe</strong> – díghlasáil chun glaonna a chumasú.<br>• Cabhraíonn grianghraif le teagmhálacha a aithint ar an toirt.",
-  h_handi_phone: "<strong>📞 Fón Handi</strong><br><br>• Glaonna brabhsálaí-go-brabhsálaí saor in aisce chuig do theagmhálacha sábháilte.<br>• Cuir teagmhálacha le grianghraif in <strong>Socruithe → Fón Handi</strong>.<br>• Díghlasáil an modúl chun glaonna a chumasú.<br>• Cabhraíonn grianghraif le teagmhálacha a aithint ar an toirt.",
+  h_handi_phone: "<strong>📞 Fón Handi</strong><br><br>• Glaonna brabhsálaí-go-brabhsálaí saor in aisce chuig do theagmhálacha sábháilte.<br>• Malartaigh do <strong>Handi CallID</strong> am ar bith chun do chuid sonraí a choinneáil príobháideach.<br>• Ceangail le daoine a bhfuil aithne agat orthu amháin – ní féidir le strainséirí teacht ort.<br>• Is fón sábháilte é: cuir teagmhálacha le grianghraif in <strong>Socruithe → Fón Handi</strong> agus díghlasáil an modúl chun glaonna a chumasú.",
   h_sim_phone: "<strong>📡 Fón SIM</strong><br><br>• Glaonna WebRTC chuig aon fhíoruimhir ghutháin trí trunk SIP Infobip.<br>• Cuir teagmhálacha leis in <strong>Socruithe → Fón SIM</strong>.<br>• Teastaíonn síntiús <strong>Préimhe</strong>.",
   h_github_user: "<strong>🐙 Úsáideoir Github</strong><br><br>• Cuir leathanach gníomhaíochta d'úsáideoir Github is fearr leat leis chun gníomhaíocht Github an úsáideora sin a fheiceáil.",
   h_github_repo: "<strong>📦 Repo Github</strong><br><br>• Cuir leathanach gníomhaíochta do repo Github is fearr leat leis chun gníomhaíocht Github an repo sin a fheiceáil.",
@@ -425,7 +426,7 @@ var LANG = {
   h_channel3: "<strong>Cainéal 3</strong><br><br>• Léann fotha Atom/RSS agus taispeánann sé a chuid míreanna.<br>• Greamaigh URL Seinliosta YouTube in <strong>Socruithe → Cainéal 3</strong>.<br>• Úsáid na cnaipí <strong>‹ / ›</strong> chun scrollú.<br>• Cliceáil ar mhír chun é a oscailt.",
   h_channel4: "<strong>Cainéal 4</strong><br><br>• Léann fotha Atom/RSS agus taispeánann sé a chuid míreanna.<br>• Greamaigh URL Seinliosta YouTube in <strong>Socruithe → Cainéal 4</strong>.<br>• Úsáid na cnaipí <strong>‹ / ›</strong> chun scrollú.<br>• Cliceáil ar mhír chun é a oscailt.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Tacaíocht Theicniúil</strong><br><br>• Cuir ceist agus brúigh Seol le freagra céim ar chéim a fháil.<br>• Tapáil cnaipe ceiste gasta le cúnamh láithreach ar ábhar coitianta.<br>• Tapáil an micreafón chun do cheist a labhairt seachas í a chlóscríobh.<br>• Tapáil an ceamara chun gabháil scáileáin d'fhadhb a cheangal agus í a léamh duit.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

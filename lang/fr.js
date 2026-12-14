@@ -320,6 +320,7 @@ var LANG = {
   d_githubRepoError: "Impossible de charger le flux du dépôt.",
 
   d_customizeDashboard: "Personnaliser le tableau de bord",
+  d_buildOwnPack: "Achetez votre Handi-tablette",
   d_freeTrial: "✨ Essayer Premium",
   s_settings: "Paramètres",
   s_resetAll: "Tout réinitialiser",
@@ -392,7 +393,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Choisissez parmi des stations de radio internationales.<br>• Cliquez sur une station pour lancer la diffusion – cela peut prendre quelques secondes.<br>• Le synthétiseur s'anime pendant la lecture.<br>• Utilisez le <strong>cadenas</strong> (🔒) pour désactiver les changements accidentels de station.",
   h_emergency_alert: "<strong>📍 Alerte de position</strong><br><br><strong>📱 Téléphones mobiles uniquement.</strong><br>• Envoie un SMS avec votre position GPS à vos contacts de confiance.<br>• Nécessite le GPS et le réseau mobile (non disponible sur ordinateur/tablette).<br>• Ajoutez des contacts dans <strong>Paramètres → Partager la position</strong>.<br>• Déverrouillez le bouton (🔓) puis appuyez sur <strong>PARTAGER</strong> pour envoyer.<br>• Testez d'abord avec votre propre numéro pour vous assurer que cela fonctionne.",
   h_phone: "<strong>📞 Téléphone amical</strong><br><br>• Appel en un clic vers vos contacts enregistrés.<br>• Ajoutez des contacts avec photos dans <strong>Paramètres → Téléphone amical</strong>.<br>• Le module est <strong>verrouillé par défaut</strong> – déverrouillez pour activer les appels.<br>• Les photos aident à identifier les contacts en un coup d'œil.",
-  h_handi_phone: "<strong>📞 Téléphone Handi</strong><br><br>• Appels gratuits navigateur à navigateur vers vos contacts enregistrés.<br>• Ajoutez des contacts avec photos dans <strong>Paramètres → Téléphone Handi</strong>.<br>• Déverrouillez le module pour activer les appels.<br>• Les photos aident à identifier les contacts en un coup d'œil.",
+  h_handi_phone: "<strong>📞 Téléphone Handi</strong><br><br>• Appels gratuits navigateur à navigateur vers vos contacts enregistrés.<br>• Changez votre <strong>Handi CallID</strong> quand vous le souhaitez pour garder vos informations privées.<br>• Connectez-vous uniquement avec des personnes que vous connaissez – aucun inconnu ne peut vous joindre.<br>• C'est un téléphone sûr : ajoutez des contacts avec photos dans <strong>Paramètres → Téléphone Handi</strong> et déverrouillez le module pour activer les appels.",
   h_sim_phone: "<strong>📡 Téléphone SIM</strong><br><br>• Appels WebRTC vers n'importe quel vrai numéro de téléphone via le trunk SIP Infobip.<br>• Ajoutez des contacts dans <strong>Paramètres → Téléphone SIM</strong>.<br>• Nécessite un abonnement <strong>Premium</strong>.",
   h_github_user: "<strong>🐙 Utilisateur Github</strong><br><br>• Ajoutez la page d'activité de votre utilisateur Github préféré pour voir son activité Github.",
   h_github_repo: "<strong>📦 Dépôt Github</strong><br><br>• Ajoutez la page d'activité de votre dépôt Github préféré pour voir son activité Github.",
@@ -405,7 +406,7 @@ var LANG = {
   h_channel3: "<strong>Canal 3</strong><br><br>• Lit un flux Atom/RSS et affiche ses entrées.<br>• Collez une URL de playlist YouTube dans <strong>Paramètres → Canal 3</strong>.<br>• Utilisez les boutons ‹ / › pour faire défiler.<br>• Cliquez sur une entrée pour l'ouvrir.",
   h_channel4: "<strong>Canal 4</strong><br><br>• Lit un flux Atom/RSS et affiche ses entrées.<br>• Collez une URL de playlist YouTube dans <strong>Paramètres → Canal 4</strong>.<br>• Utilisez les boutons ‹ / › pour faire défiler.<br>• Cliquez sur une entrée pour l'ouvrir.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Support technique</strong><br><br>• Posez une question et appuyez sur Envoyer pour obtenir une réponse étape par étape.<br>• Touchez une question rapide pour obtenir une aide immédiate sur un sujet courant.<br>• Touchez le micro pour poser votre question à voix haute au lieu de taper.<br>• Touchez l'appareil photo pour joindre une capture d'écran d'un problème et la faire lire.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 

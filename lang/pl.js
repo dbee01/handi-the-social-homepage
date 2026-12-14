@@ -322,6 +322,7 @@ var LANG = {
   d_githubRepoError: "Nie udało się załadować kanału repozytorium.",
 
   d_customizeDashboard: "Dostosuj pulpit",
+  d_buildOwnPack: "Kup swój Handi-tablet",
   d_freeTrial: "✨ Wypróbuj Premium",
   s_settings: "Ustawienia",
   s_resetAll: "Resetuj wszystko",
@@ -394,7 +395,7 @@ var LANG = {
   h_radio: "<strong>📻 Radio</strong><br><br>• Wybierz spośród międzynarodowych stacji radiowych.<br>• Kliknij stację, aby rozpocząć transmisję – może to potrwać kilka sekund.<br>• Syntezator animuje się podczas odtwarzania.<br>• Użyj <strong>blokady</strong> (🔒), aby wyłączyć przypadkowe zmiany stacji.",
   h_emergency_alert: "<strong>📍 Alarm lokalizacyjny</strong><br><br><strong>📱 Tylko telefony komórkowe.</strong><br>• Wysyła SMS z Twoją lokalizacją GPS do zaufanych kontaktów.<br>• Wymaga GPS i sieci komórkowej (niedostępne na komputerze/tablecie).<br>• Dodaj kontakty w <strong>Ustawienia → Udostępnianie lokalizacji</strong>.<br>• Odblokuj przycisk (🔓), a następnie naciśnij <strong>UDOSTĘPNIJ</strong>, aby wysłać.<br>• Przetestuj najpierw z własnym numerem, aby upewnić się, że działa.",
   h_phone: "<strong>📞 Przyjazny telefon</strong><br><br>• Dzwonienie jednym dotknięciem do zapisanych kontaktów.<br>• Dodaj kontakty ze zdjęciami w <strong>Ustawienia → Przyjazny telefon</strong>.<br>• Moduł jest <strong>domyślnie zablokowany</strong> – odblokuj, aby włączyć połączenia.<br>• Zdjęcia pomagają rozpoznać kontakty na pierwszy rzut oka.",
-  h_handi_phone: "<strong>📞 Telefon Handi</strong><br><br>• Darmowe rozmowy przeglądarka-przeglądarka do zapisanych kontaktów.<br>• Dodaj kontakty ze zdjęciami w <strong>Ustawienia → Telefon Handi</strong>.<br>• Odblokuj moduł, aby włączyć połączenia.<br>• Zdjęcia pomagają rozpoznać kontakty na pierwszy rzut oka.",
+  h_handi_phone: "<strong>📞 Telefon Handi</strong><br><br>• Darmowe rozmowy przeglądarka-przeglądarka z zapisanymi kontaktami.<br>• Zmieniaj swój <strong>Handi CallID</strong>, kiedy chcesz, aby Twoje dane pozostały prywatne.<br>• Łącz się tylko z osobami, które znasz – żaden obcy nie może się z Tobą skontaktować.<br>• To bezpieczny telefon: dodaj kontakty ze zdjęciami w <strong>Ustawienia → Telefon Handi</strong> i odblokuj moduł, aby włączyć rozmowy.",
   h_sim_phone: "<strong>📡 Telefon SIM</strong><br><br>• Rozmowy WebRTC na dowolny prawdziwy numer telefonu przez sieć SIP Infobip.<br>• Dodaj kontakty w <strong>Ustawienia → Telefon SIM</strong>.<br>• Wymaga subskrypcji <strong>Premium</strong>.",
   h_github_user: "<strong>🐙 Użytkownik Github</strong><br><br>• Dodaj stronę aktywności swojego ulubionego użytkownika Github, aby zobaczyć jego aktywność na Github.",
   h_github_repo: "<strong>📦 Repozytorium Github</strong><br><br>• Dodaj stronę aktywności swojego ulubionego repozytorium Github, aby zobaczyć jego aktywność.",
@@ -407,7 +408,7 @@ var LANG = {
   h_channel3: "<strong>Kanał 3</strong><br><br>• Czyta kanał Atom/RSS i pokazuje jego wpisy.<br>• Wklej URL playlisty YouTube w <strong>Ustawienia → Kanał 3</strong>.<br>• Użyj przycisków ‹ / › do przewijania.<br>• Kliknij wpis, aby go otworzyć.",
   h_channel4: "<strong>Kanał 4</strong><br><br>• Czyta kanał Atom/RSS i pokazuje jego wpisy.<br>• Wklej URL playlisty YouTube w <strong>Ustawienia → Kanał 4</strong>.<br>• Użyj przycisków ‹ / › do przewijania.<br>• Kliknij wpis, aby go otworzyć.",
 
-  h_llm: "<strong>🧠 Private AI</strong><br><br>• Private browser AI. WebGPU required. 100% on-device.",
+  h_llm: "<strong>🧠 Wsparcie techniczne</strong><br><br>• Zadaj pytanie i naciśnij Wyślij, aby otrzymać odpowiedź krok po kroku.<br>• Dotknij szybkiego pytania, aby uzyskać natychmiastową pomoc w częstym temacie.<br>• Dotknij mikrofonu, aby podyktować pytanie zamiast pisać.<br>• Dotknij aparatu, aby dołączyć zrzut ekranu problemu i usłyszeć go przeczytanego.",
   h_task: "<strong>📋 Tasks</strong><br><br>• Tasks with labels and subtasks. Edit with ✎, delete with ✖.",
   h_cast: "<strong>🎙️ Cast</strong><br><br>• Podcast player with 250MB limit. Unlock to play.",
 
