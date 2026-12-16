@@ -148,46 +148,36 @@
     };
 
     if (seniorsMode) {
-      // In seniors mode, require a 5-second press/touch before opening
-      // settings so it can't be triggered by mistake.
-      const HOLD_MS = 5000;
-      let holdTimer = null;
-      let holdStarted = null;
+      // In seniors mode, require 8 rapid taps/clicks before opening settings
+      // so it can't be triggered by mistake.
+      const CLICKS_REQUIRED = 8;
+      const RESET_MS = 3000;
+      let clickCount = 0;
+      let resetTimer = null;
 
-      const cancelHold = () => {
-        if (holdTimer) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
+      const resetClicks = () => {
+        clickCount = 0;
+        if (resetTimer) {
+          clearTimeout(resetTimer);
+          resetTimer = null;
         }
-        holdStarted = null;
       };
 
-      const startHold = () => {
-        cancelHold();
-        holdStarted = Date.now();
-        holdTimer = setTimeout(() => {
-          holdTimer = null;
-          holdStarted = null;
-          openSettings();
-        }, HOLD_MS);
-      };
-
-      settingsBtn.addEventListener("touchstart", (e) => {
-        e.preventDefault();
-        startHold();
-      });
-      settingsBtn.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        startHold();
-      });
-      settingsBtn.addEventListener("touchend", cancelHold);
-      settingsBtn.addEventListener("touchcancel", cancelHold);
-      settingsBtn.addEventListener("mouseup", cancelHold);
-      settingsBtn.addEventListener("mouseleave", cancelHold);
       settingsBtn.addEventListener("click", (e) => {
-        // A plain click (tap without holding) is ignored in seniors mode.
         e.preventDefault();
         e.stopPropagation();
+
+        clickCount += 1;
+
+        if (resetTimer) {
+          clearTimeout(resetTimer);
+        }
+        resetTimer = setTimeout(resetClicks, RESET_MS);
+
+        if (clickCount >= CLICKS_REQUIRED) {
+          resetClicks();
+          openSettings();
+        }
       });
     } else {
       settingsBtn.addEventListener("click", openSettings);
