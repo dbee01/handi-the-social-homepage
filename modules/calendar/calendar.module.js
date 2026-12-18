@@ -817,6 +817,13 @@ export default async function initCalendar(container) {
     Notification.requestPermission();
   }
 
+  // Expose a global test trigger so the full alert path (notification,
+  // 10s beep, and red screen flash) can be demoed from the console without
+  // waiting for an upcoming calendar event: run `calendarTest()`.
+  window.calendarTest = function () {
+    triggerAlert("📅 Test Alert", "Calendar alert test");
+  };
+
   startRefresh();
 
   return () => {
