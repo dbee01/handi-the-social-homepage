@@ -7,6 +7,10 @@
 // modules/calendar/calendar.module.js
 import { loadSettings, saveSettings } from "../../js/core/settings.js";
 
+// test the calendar notification alert
+// 1 open console
+// 2 type `calendarTest();`
+
 export default async function initCalendar(container) {
   var t =
     window.t ||
