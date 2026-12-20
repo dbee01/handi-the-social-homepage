@@ -543,6 +543,7 @@ export default async function initNews(container) {
       if (!articles.length) return;
       currentIndex = (currentIndex + dir + articles.length) % articles.length;
       renderArticle();
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
     leftBtn.addEventListener("click", function () {

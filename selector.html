@@ -8,6 +8,7 @@
         />
         <title>Homepage Modules - HandiHomepage</title>
         <link rel="stylesheet" href="/css/vendor/fa-7.2.0/css/all.min.css" />
+        <script src="/js/core/ns.js"></script>
         <script src="/js/core/module-registry.js?v=26"></script>
         <script>
             // Premium module check for selector — unified Stripe subscription flow
@@ -303,6 +304,30 @@
                 max-width: 90%;
                 margin-left: auto;
                 margin-right: auto;
+            }
+
+            /* ── Popup mode (selector embedded as an overlay in index.html) ── */
+            body.popup-mode {
+                background: transparent;
+                padding: 0;
+            }
+            body.popup-mode .dashboard-app {
+                max-width: none;
+                margin: 0;
+            }
+            body.popup-mode .dashboard-layout {
+                display: block;
+                gap: 0;
+            }
+            body.popup-mode .selector-panel {
+                flex: none;
+                background: #f8f9fa;
+                border: 1px solid #e9ecef;
+                border-radius: 14px;
+                padding: 20px 24px;
+                margin: 20px auto;
+                max-width: 760px;
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
             }
 
             .dashboard-header {
@@ -615,6 +640,62 @@
                     inset 0 0 20px rgba(255, 215, 0, 0.06);
             }
 
+            /* ── Collapsible sections (Language / Theme / Modules) ── */
+            .collapsible-section {
+                margin: 0 0 20px;
+                border: 2px solid #e9ecef;
+                border-radius: 14px;
+                overflow: hidden;
+                background: #ffffff;
+            }
+            .collapsible-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                width: 100%;
+                padding: 16px 20px;
+                background: #f8f9fa;
+                cursor: pointer;
+                user-select: none;
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: #1a1a2e;
+                border-bottom: 1px solid #e9ecef;
+            }
+            .collapsible-heading:hover {
+                background: #eef2f7;
+            }
+            .collapsible-heading .collapsible-caret {
+                flex-shrink: 0;
+                width: 22px;
+                text-align: center;
+                font-weight: 700;
+                color: #0047cc;
+                transition: transform 0.2s;
+            }
+            .collapsible-section.open .collapsible-heading {
+                border-bottom: 1px solid #e9ecef;
+            }
+            .collapsible-section.open .collapsible-heading .collapsible-caret {
+                transform: rotate(180deg);
+            }
+            .collapsible-heading .collapsible-selection {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: #0047cc;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .collapsible-body {
+                display: none;
+                padding: 16px 20px;
+            }
+            .collapsible-section.open .collapsible-body {
+                display: block;
+            }
+
             @media (max-width: 700px) {
                 body {
                     overflow-x: hidden;
@@ -761,6 +842,16 @@ html {
 </style>
 </head>
     <body>
+        <script>
+            // Popup mode: when embedded as an overlay in index.html, strip the
+            // standalone page chrome (grey body padding) and render as a clean,
+            // constrained card.
+            (function () {
+                if (window.self !== window.top) {
+                    document.body.classList.add("popup-mode");
+                }
+            })();
+        </script>
         <script src="/lang/loader.js"></script>
             <script src="/js/core/log.js"></script>
         <div class="dashboard-app">
@@ -773,28 +864,35 @@ html {
                         <a
                             href="https://handihomepage.com"
                             class="logo-link"
-                            style="text-decoration: none"
+                            style="text-decoration: none; color: #000"
                         >
                             <i
                                 class="fa-solid fa-hand-peace"
-                                style="font-size: 2rem; color: #0047cc"
+                                style="font-size: 2rem;"
                             ></i>
                             <span
                                 style="
                                     font-size: 1.8rem;
                                     font-weight: bold;
-                                    color: #0047cc;
-                                "
+                                 "
                                 >Handi Homepage</span
                             >
                         </a>
                     </div>
-                    <h2 style="text-align: center; padding: 1.5rem">
-                        Instructions
-                    </h2>
 
-                    <p id="instructionsText" style="color: #6c757d;font-size: 1.5rem;text-align: center;margin: 1rem;"></p>
-                    <p id="sitePackHint" style="color: #6c757d;font-size: 1.5rem;text-align: center;margin: 1rem;"></p>
+                    <div class="welcome-instructions" style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 14px; padding: 20px 24px; margin: 0 0 20px; text-align: center; font-size: 1rem; line-height: 1.6; color: #1a1a2e;">
+                        <p style="margin: 0 0 10px; text-align: center;">Welcome to your Handi Homepage. Your safe and private window to the Web. Choose your options here and press <strong>Submit</strong>.</p>
+                        <ul style="margin: 20px auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(1, max-content); gap: 12px 40px; justify-content: center; align-items: start; margin-top: 12px; margin-bottom: 12px;">
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-plus" style="color: #0047cc; width: 18px;"></i> Click on an element to open</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-circle-info" style="color: #0047cc; width: 18px;"></i> Click on the info box to learn about the element</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-user-nurse" style="color: #cc0000; width: 18px;"></i> Click the caregiver icon in the footer to contact your caregiver (senior version only)</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-sun" style="color: #0047cc; width: 18px;"></i> The sun icon keeps the screen always-on</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-volume-high" style="color: #0047cc; width: 18px;"></i> The speaker icon mutes all homepage volume quickly</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-thumbtack" style="color: #0047cc; width: 18px;"></i> The pin icon pins the element to position 1 on the screen</li>
+                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-book" style="color: #0047cc; width: 18px;"></i> For documentation and support, click on the links at the bottom of the screen</li>
+                        </ul>
+                        <p style="margin: 10px 0 0; text-align: center;">Finally, build your own handi homepage by clicking on the 'handi builder' link in the documentation. Enjoy and thanks.</p>
+                    </div>
 
 <!--                <div class="selector-sub">
                             <div
@@ -861,10 +959,14 @@ html {
                         </div>
                     </div>
 -->
-                    <h3 id="langHeading" style="text-align: center; padding: 1.5rem">
-                        <i class="fa-solid fa-language"></i> Language
-                    </h3>
+                    <div class="collapsible-section" id="langSection">
+                        <h3 id="langHeading" class="collapsible-heading">
+                            <span class="collapsible-label"><i class="fa-solid fa-language"></i> Language</span>
+                            <span class="collapsible-selection" id="langSelection"></span>
+                            <span class="collapsible-caret">▾</span>
+                        </h3>
 
+                        <div class="collapsible-body">
                     <div
                         class="lang-flags"
                         style="
@@ -920,11 +1022,17 @@ html {
                             <span class="lang-name">Cymraeg</span>
                         </button>
                     </div>
+                        </div>
+                    </div>
 
-                    <h3 style="text-align: center; padding: 1.5rem">
-                        <i class="fa-solid fa-palette"></i> Select your theme
-                    </h3>
+                    <div class="collapsible-section" id="themeSection">
+                        <h3 class="collapsible-heading" id="themeHeading">
+                            <span class="collapsible-label"><i class="fa-solid fa-palette"></i> Select your theme</span>
+                            <span class="collapsible-selection" id="themeSelection"></span>
+                            <span class="collapsible-caret">▾</span>
+                        </h3>
 
+                        <div class="collapsible-body">
                     <div class="theme-selector">
                         <div class="theme-options">
                             <button
@@ -969,11 +1077,17 @@ html {
                             </button>
                         </div>
                     </div>
+                        </div>
+                    </div>
 
-                    <h3 style="text-align: center; padding: 1.5rem">
-                        <i class="fa-solid fa-wrench"></i> Select your modules
-                    </h3>
+                    <div class="collapsible-section" id="modulesSection">
+                        <h3 class="collapsible-heading" id="modulesHeading">
+                            <span class="collapsible-label"><i class="fa-solid fa-wrench"></i> Select your elements</span>
+                            <span class="collapsible-selection" id="modulesSelection"></span>
+                            <span class="collapsible-caret">▾</span>
+                        </h3>
 
+                        <div class="collapsible-body">
                     <div class="module-groups-row">
                         <div class="module-group">
                             <div class="group-title free-title">
@@ -993,6 +1107,8 @@ html {
                                 id="premiumModulesList"
                                 class="modules-list"
                             ></div>
+                        </div>
+                    </div>
                         </div>
                     </div>
 
@@ -1029,7 +1145,8 @@ html {
                         <button id="applyBtn" class="apply-btn">
                             <i class="fa-solid fa-check"></i> Submit
                         </button>
-                        <a href="/upload.html" id="uploadPackBtn" class="premium-trial-btn" onclick="if(!hasConsent()){event.preventDefault();var b=document.getElementById('privacyConsent');b.style.outline='3px solid red';setTimeout(function(){b.style.outline='';},2000);alert(window.LANG?.alertConsentApply||'Please accept the Privacy Policy first.');}" style="text-decoration:none;display:inline-block;text-align:center;line-height:normal;background:#64748b;color:#fff;"><i class="fa-solid fa-box"></i> Load Site Pack</a>
+                        <!--
+                        <a href="/upload.html" id="uploadPackBtn" class="premium-trial-btn" onclick="if(!hasConsent()){event.preventDefault();var b=document.getElementById('privacyConsent');b.style.outline='3px solid red';setTimeout(function(){b.style.outline='';},2000);alert(window.LANG?.alertConsentApply||'Please accept the Privacy Policy first.');}" style="text-decoration:none;display:inline-block;text-align:center;line-height:normal;background:#64748b;color:#fff;"><i class="fa-solid fa-box"></i> Load Site Pack</a> -->
                                             </div>
                 </>
             </div>
@@ -1075,9 +1192,12 @@ html {
                     }
                 });
 
-                // Theme heading (2nd h3)
-                var h3s = document.querySelectorAll(".selector-panel h3");
-                if (h3s[1]) h3s[1].textContent = LANG.selectTheme;
+                // Theme heading
+                var themeHeading = document.getElementById("themeHeading");
+                if (themeHeading && LANG.selectTheme) {
+                    var lbl = themeHeading.querySelector(".collapsible-label");
+                    if (lbl) lbl.innerHTML = LANG.selectTheme;
+                }
 
                 // Theme labels & descriptions
                 var themeLabels = document.querySelectorAll(".theme-label");
@@ -1101,8 +1221,12 @@ html {
                     if (descKeys[i]) d.innerHTML = LANG[descKeys[i]];
                 });
 
-                // Module heading (3rd h3)
-                if (h3s[2]) h3s[2].textContent = LANG.selectModules;
+                // Module heading
+                var modulesHeading = document.getElementById("modulesHeading");
+                if (modulesHeading && LANG.selectModules) {
+                    var lbl = modulesHeading.querySelector(".collapsible-label");
+                    if (lbl) lbl.innerHTML = LANG.selectModules;
+                }
 
                 // Free / Premium group titles
                 var ft = document.querySelector(".free-title");
@@ -1145,6 +1269,45 @@ html {
             function getEnabled() {
                             return window.getMMR();
                         }
+
+            // Read the `handi-pack` / `elements` URL parameter and preselect the
+            // matching elements in the selector. Idempotent — guarded by the same
+            // namespaced `handiPackAppliedElements` stamp that js/core/handi-pack.js
+            // uses, so a pack's elements are applied exactly once and then the MMR
+            // is treated as user-owned.
+            function preselectFromPack() {
+                try {
+                    var qs = new URLSearchParams(window.location.search);
+                    var elementsRaw = qs.get("elements");
+                    if (!elementsRaw) return;
+                    var idMap = {
+                        bus: "live_bus",
+                        emergency: "emergency_alert",
+                        podcasts: "cast",
+                        flipboard: "flip",
+                    };
+                    var wants = {};
+                    elementsRaw.split(",").forEach(function (el) {
+                        el = el.trim();
+                        if (!el) return;
+                        wants[idMap[el] || el] = 1;
+                    });
+                    var signature = Object.keys(wants).sort().join(",");
+                    if (!signature) return;
+                    var appliedKey = "handiPackAppliedElements";
+                    if (window.handiNs.get(appliedKey) === signature) return;
+                    var enabled = window.getMMR();
+                    var changed = false;
+                    Object.keys(wants).forEach(function (id) {
+                        if (enabled[id] !== 1) {
+                            enabled[id] = 1;
+                            changed = true;
+                        }
+                    });
+                    if (changed) window.saveMMR(enabled);
+                    window.handiNs.set(appliedKey, signature);
+                } catch (e) {}
+            }
 
             function saveEnabled(enabled) {
                 return window.saveMMR(enabled);
@@ -1265,6 +1428,17 @@ html {
                         premiumContainer.appendChild(div);
                     });
                 }
+
+                updateModulesSelection();
+            }
+
+            function updateModulesSelection() {
+                var sel = document.getElementById("modulesSelection");
+                if (!sel) return;
+                var enabled = getEnabled();
+                var count = 0;
+                for (var id in enabled) if (enabled[id] === 1) count++;
+                sel.textContent = count + " selected";
             }
 
             function renderDashboard() {
@@ -1291,6 +1465,21 @@ html {
                                 alert(window.LANG.alertConsentApply);
                                 return;
                             }
+                            // Persist terms/privacy acceptance so the selector popup
+                            // only appears once (across the whole origin).
+                            try {
+                                localStorage.setItem("handiTermsAccepted", "true");
+                            } catch (e) {}
+                            // Running as a popup overlay inside index.html: close the
+                            // parent overlay (which reveals the dashboard) instead of
+                            // navigating the iframe itself.
+                            if (window.self !== window.top && window.parent && window.parent.__dismissSelectorOverlay) {
+                                window.parent.__dismissSelectorOverlay();
+                                if (window.parent.location) {
+                                    try { window.parent.location.reload(); } catch (e) {}
+                                }
+                                return;
+                            }
                             window.location.href = "/index.html";
                                         }
 
@@ -1311,11 +1500,15 @@ html {
                                 });
                                 if (changed) window.saveMMR(mmr);
                             }
+                            preselectFromPack();
                             renderSelector();
                             var it = document.getElementById("instructionsText");
                             if (it && LANG.instructionsText) it.innerHTML = LANG.instructionsText;
                             var lh = document.getElementById("langHeading");
-                            if (lh && LANG.selectLanguage) lh.innerHTML = LANG.selectLanguage;
+                            if (lh && LANG.selectLanguage) {
+                                var lblLang = lh.querySelector(".collapsible-label");
+                                if (lblLang) lblLang.innerHTML = LANG.selectLanguage;
+                            }
                             var sp = document.getElementById("sitePackHint");
                             if (sp && LANG.sitePackHint) sp.innerHTML = LANG.sitePackHint;
                             var up = document.getElementById("uploadPackBtn");
@@ -1365,6 +1558,14 @@ html {
             var themeBtns = document.querySelectorAll(
                 ".theme-option[data-theme]",
             );
+            function updateThemeSelection() {
+                var sel = document.getElementById("themeSelection");
+                if (!sel) return;
+                var active = document.querySelector(
+                    ".theme-option[data-theme].active .theme-label",
+                );
+                sel.textContent = active ? active.textContent : "";
+            }
             themeBtns.forEach(function (btn) {
                 if (btn.getAttribute("data-theme") === currentTheme) {
                     btn.classList.add("active");
@@ -1375,18 +1576,43 @@ html {
                     });
                     this.classList.add("active");
                     setTheme(this.getAttribute("data-theme"));
+                    updateThemeSelection();
                 });
             });
+            updateThemeSelection();
 
             // ========== LANGUAGE SELECTOR ==========
             var currentLang = window.handiLang || "en";
             var langBtns = document.querySelectorAll(".lang-flag[data-lang]");
+            function updateLangSelection() {
+                var sel = document.getElementById("langSelection");
+                if (!sel) return;
+                var active = document.querySelector(
+                    ".lang-flag[data-lang].active .lang-name",
+                );
+                sel.textContent = active ? active.textContent : "";
+            }
             langBtns.forEach(function (btn) {
                 if (btn.getAttribute("data-lang") === currentLang) {
                     btn.classList.add("active");
                 }
                 btn.addEventListener("click", function () {
                     window.setHandiLang(this.getAttribute("data-lang"));
+                    updateLangSelection();
+                });
+            });
+            updateLangSelection();
+
+            // ========== COLLAPSIBLE SECTIONS ==========
+            // Language / Theme / Modules are collapsed by default; clicking the
+            // heading toggles the body. The heading shows the current selection.
+            document.querySelectorAll(".collapsible-section").forEach(function (
+                sec,
+            ) {
+                var heading = sec.querySelector(".collapsible-heading");
+                if (!heading) return;
+                heading.addEventListener("click", function () {
+                    sec.classList.toggle("open");
                 });
             });
         </script>

@@ -589,6 +589,7 @@ export function makeChannelModule(channelId, fallbackName, icon) {
     function scrollByCards(dir) {
       const amount = (scroller.clientWidth || 320) * 0.8;
       scroller.scrollBy({ left: dir * amount, behavior: "smooth" });
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
     const toolbar = document.createElement("div");

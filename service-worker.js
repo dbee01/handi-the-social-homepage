@@ -1,4 +1,4 @@
-const CACHE = "ple-v41";
+const CACHE = "ple-v42";
 
 // Manual bump per deploy (you deploy from your working copy, not git). Always
 // raise CACHE before deploying so browsers pick up a changed service worker.
@@ -30,7 +30,6 @@ const PRECACHE = [
   "/js/core/storage.js",
   "/js/core/layout.js",
   "/js/core/footer-controls.js",
-  "/js/core/first-popup.js",
   "/js/core/weather.js",
   "/js/core/message.js",
   "/js/core/admin-check.js",

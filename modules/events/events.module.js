@@ -343,6 +343,7 @@ export default async function initEvents(container) {
       currentIndex =
         (currentIndex + dir + events.length) % events.length;
       renderOne();
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
     leftBtn.addEventListener("click", function () {

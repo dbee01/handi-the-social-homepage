@@ -299,7 +299,7 @@ var LANG = {
     d_llmLoad: "Load",
     d_llmLoaded: "Loaded",
     d_llmClear: "Clear chat",
-    d_llmEmpty: "Load a model and start chatting.",
+    d_llmEmpty: "Enter your tech support queries below. Never enter personal details including passwords, pins etc.",
     d_llmPlaceholder: "Ask something...",
     d_llmSend: "Send",
     d_llmDownloading: "Downloading",

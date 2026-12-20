@@ -221,7 +221,9 @@ export default async function initFlip(container) {
     topicUrl = normalizeFlip((s.flip && s.flip.topicUrl) || "", "topic");
   } catch (e) {}
 
-  const feedUrl = profileUrl || topicUrl;
+  // Topic takes priority: when both a topic and a profile are configured,
+  // only the topic is shown.
+  const feedUrl = topicUrl || profileUrl;
 
   if (!feedUrl) {
     content.innerHTML =
@@ -430,6 +432,7 @@ export default async function initFlip(container) {
   function scrollByCards(dir) {
     const amount = (scroller.clientWidth || 320) * 0.8;
     scroller.scrollBy({ left: dir * amount, behavior: "smooth" });
+    if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   }
 
   const toolbar = document.createElement("div");

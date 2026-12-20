@@ -194,7 +194,8 @@
                 color: #1e293b;
             }
             /* Small '+' after each module name, indicating a dropdown.
-               Rendered via ::after so it applies uniformly to every card. */
+               Rendered via ::after so it applies uniformly to every card.
+               Flips to '-' when the card's config is open. */
             .module-title h3::after {
                 content: "+";
                 display: inline-block;
@@ -203,6 +204,9 @@
                 line-height: 1;
                 color: #94a3b8;
                 font-weight: 700;
+            }
+            .module-card.open .module-title h3::after {
+                content: "\2212";
             }
             .toggle-switch {
                 width: 52px;
@@ -677,7 +681,7 @@
                         ><input
                             type="text"
                             id="flipProfileUrl"
-                            placeholder="https://flipboard.com/@CoinDesk.rss or @CoinDesk"
+                            placeholder="@CoinDesk"
                         />
                         <small>A Flipboard profile, e.g. @CoinDesk.</small>
                     </div>
@@ -686,7 +690,7 @@
                         ><input
                             type="text"
                             id="flipTopicUrl"
-                            placeholder="https://flipboard.com/topic/corkcity.rss or #corkcity"
+                            placeholder="#corkcity"
                         />
                         <small>A Flipboard topic, e.g. #corkcity.</small>
                     </div>
@@ -3256,9 +3260,16 @@
                             if (config) {
                                 const isOpen = config.style.display === "block";
                                 document
-                                    .querySelectorAll(".module-config")
-                                    .forEach((c) => (c.style.display = "none"));
-                                if (!isOpen) config.style.display = "block";
+                                    .querySelectorAll(".module-card.open")
+                                    .forEach((c) => {
+                                        c.classList.remove("open");
+                                        const cc = c.querySelector(".module-config");
+                                        if (cc) cc.style.display = "none";
+                                    });
+                                if (!isOpen) {
+                                    config.style.display = "block";
+                                    card.classList.add("open");
+                                }
                             }
                         });
                     });
@@ -3280,8 +3291,14 @@
                     if (valid.includes(target)) {
                         setTimeout(() => {
                             document
-                                .querySelectorAll(".module-config")
-                                .forEach((c) => (c.style.display = "none"));
+                                .querySelectorAll(".module-card.open")
+                                .forEach((c) => {
+                                    c.classList.remove("open");
+                                    const cc = c.querySelector(
+                                        ".module-config",
+                                    );
+                                    if (cc) cc.style.display = "none";
+                                });
                             const card = document.querySelector(
                                 `.module-card[data-module="${target}"]`,
                             );
@@ -3290,7 +3307,10 @@
                                 if (target === "support") return;
                                 const config =
                                     card.querySelector(".module-config");
-                                if (config) config.style.display = "block";
+                                if (config) {
+                                    config.style.display = "block";
+                                    card.classList.add("open");
+                                }
                                 card.scrollIntoView({
                                     behavior: "smooth",
                                     block: "center",

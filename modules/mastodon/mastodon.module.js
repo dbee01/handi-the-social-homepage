@@ -349,6 +349,7 @@ export default async function initMastodon(container) {
         if (!posts.length) return;
         currentIndex = (currentIndex + dir + posts.length) % posts.length;
         renderPost();
+        if (window.refreshDashboardLayout) window.refreshDashboardLayout();
       }
 
       leftBtn.addEventListener("click", function () {

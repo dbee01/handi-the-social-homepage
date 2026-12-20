@@ -88,7 +88,7 @@
             } catch (e) {}
         </script>
         <link rel="stylesheet" href="/css/vendor/fa-7.2.0/css/all.min.css" />
-        <link rel="stylesheet" href="/css/main.css" />
+        <link rel="stylesheet" href="/css/main.css?v=2" />
         <script>
             // Load theme CSS based on saved preference
             (function () {
@@ -419,6 +419,7 @@
                     padding: 4px;
                     max-width: none;
                     flex: 0 0 auto;
+                    position: relative;
                 }
                 .handi-tabs__tab-logo {
                     width: 40px;
@@ -427,6 +428,23 @@
                 .handi-tabs__label,
                 .handi-tabs__close {
                     display: none;
+                }
+                /* Keep the close (×) button visible so tabs can still be
+                   deleted on mobile: overlay it on the logo's top-right. */
+                .handi-tabs__close {
+                    display: inline-flex;
+                    position: absolute;
+                    top: -2px;
+                    right: -2px;
+                    width: 16px;
+                    height: 16px;
+                    font-size: 10px;
+                    line-height: 1;
+                    color: #fff;
+                    background: var(--topbar-accent, #0047cc);
+                    border-radius: 50%;
+                    opacity: 0.9;
+                    box-shadow: 0 0 0 2px var(--surface, #fff);
                 }
             }
         </style>
@@ -1737,13 +1755,59 @@
                 });
             })();
 
-            // First visit redirect
+            // First-visit selector: show as an in-page popup overlay instead of
+            // redirecting to /selector.html. The selector body loads in an iframe
+            // on a dimmed backdrop; the user must tick the terms/privacy consent
+            // and press Submit (handled inside selector.html) before the popup
+            // closes and the dashboard is revealed. Consent acceptance is stored
+            // (handiTermsAccepted) so the popup only appears once — including for
+            // ?handi-pack= links.
             (function () {
-                if (window.HANDI_BOT) return;
-                if (localStorage.getItem("handiPopupShown") === "true") return;
-                if (window.location.pathname.includes("/selector.html")) return;
-                localStorage.setItem("handiPopupShown", "true");
-                window.location.href = "/selector.html";
+                function shouldShow() {
+                    if (window.HANDI_BOT) return false;
+                    if (localStorage.getItem("handiTermsAccepted") === "true") return false;
+                    if (window.location.pathname.includes("/selector.html")) return false;
+                    if (window.location.pathname.includes("/settings.html")) return false;
+                    return !document.getElementById("selector-overlay");
+                }
+
+                function showPopup() {
+                    if (!shouldShow()) return;
+                    if (!document.body) return;
+
+                    // Don't mark accepted yet — the popup must be dismissed by the user
+                    // via the selector's Submit (consent-gated) button.
+                    var overlay = document.createElement("div");
+                    overlay.id = "selector-overlay";
+                    overlay.style.cssText =
+                        "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.65);" +
+                        "display:flex;align-items:center;justify-content:center;padding:16px;";
+
+                    var frame = document.createElement("iframe");
+                    frame.id = "selector-frame";
+                    frame.src = "/selector.html" + (window.location.search || "");
+                    frame.style.cssText =
+                        "width:100%;max-width:760px;height:92vh;border:0;border-radius:16px;" +
+                        "box-shadow:0 20px 60px rgba(0,0,0,0.5);background:#fff;";
+                    frame.setAttribute("allow", "clipboard-write");
+
+                    overlay.appendChild(frame);
+                    document.body.appendChild(overlay);
+
+                    // The selector (inside the iframe) closes this overlay after a
+                    // successful, consent-gated submit, then reveals the dashboard.
+                    window.__dismissSelectorOverlay = function () {
+                        overlay.remove();
+                    };
+                }
+
+                // Show immediately, and re-check once the page has fully loaded
+                // (guards against a service-worker update reload racing the popup).
+                showPopup();
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", showPopup);
+                }
+                window.addEventListener("load", showPopup);
             })();
         </script>
         <!-- ========== THEME SWITCHER (paint icon in header) ========== -->

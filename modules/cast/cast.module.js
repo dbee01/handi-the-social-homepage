@@ -810,6 +810,7 @@ export default async function initCast(container) {
     if (castStart > 0) {
       castStart = Math.max(0, castStart - CAST_STEP);
       updateCastVisibility();
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
   });
   down.addEventListener("click", function () {
@@ -819,6 +820,7 @@ export default async function initCast(container) {
         castStart + CAST_STEP,
       );
       updateCastVisibility();
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
   });
 

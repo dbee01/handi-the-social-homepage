@@ -675,8 +675,6 @@
       // params — the normalized settings above are not reversible. Stored via
       // handiNs (namespaced per pack) so each homepage keeps its own copy.
       window.handiNs.set("handiPackQuery", window.location.search || "");
-      // Prevent the first-visit redirect to /selector.html from hijacking a pack link.
-      localStorage.setItem("handiPopupShown", "true");
       // Display metadata (logo / description / id / homepage) is stored per
       // pack via handiNs, so each open homepage keeps its own branding. The
       // pack NAME is also kept as a NON-namespaced global because

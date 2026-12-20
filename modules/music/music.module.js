@@ -896,9 +896,11 @@ export default async function initMusic(container) {
   playPauseBtn.addEventListener("click", togglePlayPause);
   up.addEventListener("click", function () {
     playlist.scrollBy({ top: -300, behavior: "smooth" });
+    if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   });
   down.addEventListener("click", function () {
     playlist.scrollBy({ top: 300, behavior: "smooth" });
+    if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   });
 
   var loadMoreBtn = content.querySelector("#musicLoadMoreBtn");

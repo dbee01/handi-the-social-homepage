@@ -1004,9 +1004,11 @@ export default async function initRadio(container) {
   });
   up.addEventListener("click", function () {
     list.scrollBy({ top: -300, behavior: "smooth" });
+    if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   });
   down.addEventListener("click", function () {
     list.scrollBy({ top: 300, behavior: "smooth" });
+    if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   });
   applyLockState();
 

@@ -109,29 +109,22 @@
         }
         deferredPrompt = null;
       } else {
-        // Fallback: show instructions
-        const ua = navigator.userAgent;
-        let instructions = "";
-        if (ua.indexOf("Chrome") > -1 && ua.indexOf("Edge") === -1) {
-          instructions = "Chrome: Tap the ⋮ menu → Add to Home screen";
-        } else if (ua.indexOf("Firefox") > -1) {
-          instructions = "Firefox: Tap the ☰ menu → Install";
-        } else if (ua.indexOf("Edg") > -1) {
-          instructions = "Edge: Tap the ⋯ menu → Add to phone";
-        } else if (ua.indexOf("Safari") > -1 && ua.indexOf("Chrome") === -1) {
-          instructions = "Safari: Tap the Share icon → Add to Home Screen";
-        } else if (ua.indexOf("Samsung") > -1) {
-          instructions = "Samsung Internet: Tap the ☰ menu → Add page to";
-        } else {
-          instructions =
-            'Look for "Add to Home Screen" or "Install" in your browser menu';
-        }
+        // Fallback: show step-by-step install instructions grouped by platform.
         installBtn.textContent = "✓ Installed?";
         installBtn.classList.add("notice-box__btn--done");
         bannerText.innerHTML = `
-                        <strong>📲 Install HandiHomepage on your device</strong><br>
-                        <span class="notice-box__sub">${instructions}</span>
-                    `;
+          <strong>📲 Install HandiHomepage on your device</strong>
+        `;
+
+        const instructionsEl = document.createElement("div");
+        instructionsEl.className = "notice-box__instructions";
+        instructionsEl.innerHTML = `
+          <strong>Android Chrome:</strong> Tap the three-dot menu (top&nbsp;right). Tap Install app (or Add to Home&nbsp;Screen on older Chrome). Confirm — the icon appears in the app drawer and home screen.<br>
+          <strong>Android Firefox:</strong> The flow is the same — open the browser menu and look for Install or Add to Home&nbsp;Screen. The icon shows up in the app drawer just like Chrome.<br>
+          <strong>Safari:</strong> Tap the share button (the square with an arrow pointing up). Scroll down and tap Add to Home&nbsp;Screen. Confirm the name, then tap Add in the top right.<br>
+          <strong>Desktop — Chrome, Edge, Brave:</strong> On macOS, Windows, and Linux the install path is in the address bar. Look for the install icon (a small monitor with a downward arrow). Click it and confirm the install in the popup. The app then opens in its own window — like a standalone application.
+        `;
+        btnGroup.appendChild(instructionsEl);
       }
     };
 

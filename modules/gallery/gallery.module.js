@@ -303,6 +303,7 @@ export default async function initGallery(container) {
       if (!items.length) return;
       currentIndex = (currentIndex + dir + items.length) % items.length;
       renderItem();
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
     leftBtn.addEventListener("click", function () {

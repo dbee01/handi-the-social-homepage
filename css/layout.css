@@ -307,6 +307,21 @@ header {
     user-select: none;
 }
 
+/* Collapse indicator: '+' when the panel is closed (collapsed), '-' when
+   open (expanded). Rendered via ::after so it applies to every module title. */
+.panel-title::after {
+    content: "+";
+    margin-right: auto;
+    font-size: 0.8em;
+    line-height: 1;
+    font-weight: 700;
+    opacity: 0.7;
+    vertical-align: super;
+}
+.dashboard-item:not(.collapsed) .panel-title::after {
+    content: "\2212";
+}
+
 .support-content {
     padding: 16px;
     text-align: center;
@@ -2592,8 +2607,23 @@ footer {
 
 .notice-box__actions {
     display: flex;
+    align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    text-align: right;
+}
+
+/* Install fallback instructions: right-aligned, next to the "Installed"
+   button. Sits on its own row within the actions group so the long text
+   doesn't squeeze the buttons. */
+.notice-box__instructions {
+    flex-basis: 100%;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--notice-muted);
+    text-align: right;
 }
 
 .notice-box__btn {
