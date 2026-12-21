@@ -481,7 +481,7 @@ var LANG = {
 
   // Module help texts
   h_gallery:
-    "<strong>Gallery</strong><br><br>• Upload images in <strong>Settings → Gallery</strong>.<br>• Use <strong>Prev / Next</strong> to browse, <strong>Play/Pause</strong> for slideshow.<br>• Click <strong>Full Screen Gallery</strong> to open the lightbox.<br>• Image filenames appear as captions – use names like <code>my+lovely+horse.jpg</code> for readability.",
+    "<strong>Gallery</strong><br><br>• Create a Pixelfed account by clicking <a href='https://pixelfed.social' target='_blank'>pixelfed</a>. <br>• Add your pixelfed album URL to <strong>Settings -> Gallery</strong>. <br>• Use <strong>Prev / Next</strong> to browse, <strong>Play/Pause</strong> for slideshow.<br>• Click <strong>Full Screen Gallery</strong> to open the lightbox.",
   h_live_bus:
     "<strong>Live Bus</strong><br><br>• Shows real‑time arrival times for your chosen stop.<br>• Configure routes and stops in <strong>Settings → Live Bus Tracker</strong>.<br>• Click <strong>Refresh Times</strong> to update manually.<br>• Use <strong>Switch Direction</strong> to toggle between stops.",
   h_music:
@@ -508,6 +508,8 @@ var LANG = {
     "<strong>Fitness</strong><br><br>• Update your Wger.de fitness acitvity app and paste your token on the settings page to monitor your own fitness activity.<br>• Your data goes from Wger to your browser. We do not see it.",
   h_chat:
     "<strong>Chat (Matrix)</strong><br><br>• Create your own Matrix account at <a href='https://app.element.io' target='_blank' rel='noopener'>Element Matrix</a> to start private family or friend chat rooms.<br>• Add room URLs, access token, user ID in <strong>Settings → Chat</strong>.<br>• The module checks for new messages every 30 seconds.<br>• Click the room header to expand and view messages.<br>• New message notifications appear as a red badge.",
+  h_events:
+      "<strong>Events</strong><br><br>• Events get drawn from Meetup.com. <br>• Add your location and choose your preferred event types. <br>• Add your distance to travel settings. <br>• Click the scroll bars left and right to choose your event. <br>• Click on the event for more info.",
   h_calendar:
       "<strong>Calendar (Proton ICS)</strong><br><br>• Shows today's events from your Proton Calendar.<br>• Get your ICS link from Proton Calendar → Settings → Calendars → 'Share with anyone' → 'Create link'.<br>• Paste the ICS link in <strong>Settings → Calendar</strong>.<br><br><strong>🔔 Alerts:</strong><br>• Notifications are set in your calendar app — e.g. 2 notifications on a calendar event = two alerts on this dashboard.<br>• Toggle alerts On/Off using the button at the top of the calendar.<br><br><strong>⚠️ Important limitations (Proton, not this module):</strong><br>• The ICS feed updates <strong>every 4–16 hours</strong> – new events take time to appear.<br>• Recurring events may not appear correctly.<br><br><strong>💡 Tips:</strong><br>• If an event doesn't appear, wait a few hours and try again.",
   h_channel1:

@@ -882,14 +882,14 @@ html {
 
                     <div class="welcome-instructions" style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 14px; padding: 20px 24px; margin: 0 0 20px; text-align: center; font-size: 1rem; line-height: 1.6; color: #1a1a2e;">
                         <p style="margin: 0 0 10px; text-align: center;">Welcome to your Handi Homepage. Your safe and private window to the Web. Choose your options here and press <strong>Submit</strong>.</p>
-                        <ul style="margin: 20px auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(1, max-content); gap: 12px 40px; justify-content: center; align-items: start; margin-top: 12px; margin-bottom: 12px;">
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-plus" style="color: #0047cc; width: 18px;"></i> Click on an element to open</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-circle-info" style="color: #0047cc; width: 18px;"></i> Click on the info box to learn about the element</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-user-nurse" style="color: #cc0000; width: 18px;"></i> Click the caregiver icon in the footer to contact your caregiver (senior version only)</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-sun" style="color: #0047cc; width: 18px;"></i> The sun icon keeps the screen always-on</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-volume-high" style="color: #0047cc; width: 18px;"></i> The speaker icon mutes all homepage volume quickly</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-thumbtack" style="color: #0047cc; width: 18px;"></i> The pin icon pins the element to position 1 on the screen</li>
-                            <li style="display: block; text-align: left; white-space: nowrap;"><i class="fa-solid fa-book" style="color: #0047cc; width: 18px;"></i> For documentation and support, click on the links at the bottom of the screen</li>
+                        <ul style="margin: 20px; padding: 0; list-style: none; align-items: start; margin-top: 12px; margin-bottom: 12px;">
+                            <li style="text-align: left;"><i class="fa-solid fa-plus" style="color: #0047cc; width: 18px;"></i> Click on an element to open</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-circle-info" style="color: #0047cc; width: 18px;"></i> Click on the info box to learn about the element</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-user-nurse" style="color: #cc0000; width: 18px;"></i> Click the caregiver icon in the footer to contact your caregiver (senior version only)</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-sun" style="color: #0047cc; width: 18px;"></i> The sun icon keeps the screen always-on</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-volume-high" style="color: #0047cc; width: 18px;"></i> The speaker icon mutes all homepage volume quickly</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-thumbtack" style="color: #0047cc; width: 18px;"></i> The pin icon pins the element to position 1 on the screen</li>
+                            <li style="text-align: left;"><i class="fa-solid fa-book" style="color: #0047cc; width: 18px;"></i> For documentation and support, click on the links at the bottom of the screen</li>
                         </ul>
                         <p style="margin: 10px 0 0; text-align: center;">Finally, build your own handi homepage by clicking on the 'handi builder' link in the documentation. Enjoy and thanks.</p>
                     </div>
@@ -1604,6 +1604,22 @@ html {
             updateLangSelection();
 
             // ========== COLLAPSIBLE SECTIONS ==========
+            // When the URL carries a `handi-pack=` parameter, the language,
+            // theme and elements have already been chosen by the pack — so the
+            // selector sections are hidden rather than left selectable.
+            (function () {
+                try {
+                    var qp = new URLSearchParams(window.location.search);
+                    if (qp.has("handi-pack") && qp.get("handi-pack")) {
+                        document
+                            .querySelectorAll(".collapsible-section")
+                            .forEach(function (sec) {
+                                sec.style.display = "none";
+                            });
+                    }
+                } catch (e) {}
+            })();
+
             // Language / Theme / Modules are collapsed by default; clicking the
             // heading toggles the body. The heading shows the current selection.
             document.querySelectorAll(".collapsible-section").forEach(function (

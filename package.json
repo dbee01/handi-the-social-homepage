@@ -7,7 +7,11 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "check:radio": "node scripts/check-radio.js",
+    "check:mastodon": "node scripts/check-mastodon.js",
+    "check:news": "node scripts/check-news.js",
+    "check": "npm run check:radio && npm run check:mastodon && npm run check:news"
   },
   "repository": {
     "type": "git",

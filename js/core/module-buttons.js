@@ -24,6 +24,7 @@
     phone: "h_phone",
     chat: "h_chat",
     calendar: "h_calendar",
+    events: "h_events",
     fitness: "h_fitness",
     "github-user": "h_github_user",
     "github-repo": "h_github_repo",
