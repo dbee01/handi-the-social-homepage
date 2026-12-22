@@ -42,9 +42,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> Cuir Préimh leis (triail 7 lá)",
   btnSubmit: "\u2713 Cuir isteach",
   btnSitePack: "📦 Lódáil Pacáiste Suímh",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "PRÉIMH",
 
   alertConsentModules:

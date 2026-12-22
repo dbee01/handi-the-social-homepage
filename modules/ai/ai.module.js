@@ -134,14 +134,17 @@ export default async function initAi(container) {
         const j = await res.json();
         if (j && j.message) msg = j.message;
       } catch (e) {}
+      if (window.logEvent) window.logEvent(1, "ai_ocr_error", { status: res.status });
       throw new Error(msg);
     }
     const data = await res.json();
+    if (window.logEvent) window.logEvent(2, "ai_ocr_success", {});
     return data.reply || data.text || "";
   }
 
   // Send conversation history to the server chat endpoint (OpenAI) and return
-  // the assistant reply text.
+  // the assistant reply text. Logs only anonymized metadata (message count),
+  // never the conversation content, to preserve privacy.
   async function serverChat(messages) {
     const res = await fetch("/api/ai/chat", {
       method: "POST",
@@ -154,9 +157,11 @@ export default async function initAi(container) {
         const j = await res.json();
         if (j && j.message) msg = j.message;
       } catch (e) {}
+      if (window.logEvent) window.logEvent(1, "ai_chat_error", { status: res.status });
       throw new Error(msg);
     }
     const data = await res.json();
+    if (window.logEvent) window.logEvent(2, "ai_chat_reply", { messages: messages.length });
     return data.reply || "";
   }
 
@@ -189,6 +194,7 @@ export default async function initAi(container) {
         : faq.answer || "";
     chatHistory.push({ role: "assistant", content: firstLine });
     saveHistory(chatHistory);
+    if (window.logEvent) window.logEvent(2, "ai_faq_hit", { id: faq.id || null });
     render();
     requestAnimationFrame(() => window.refreshDashboardLayout());
   }

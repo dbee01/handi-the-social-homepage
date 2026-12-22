@@ -35,9 +35,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> Premium (7 gg)",
   btnSubmit: "\u2713 Invia",
   btnSitePack: "📦 Carica Pacchetto Sito",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "PREMIUM",
   alertConsentModules:
     "\u26A0\uFE0F Accetta la Privacy per gestire i moduli Premium.",

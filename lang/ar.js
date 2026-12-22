@@ -35,9 +35,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> النسخة المميزة (7 أيام)",
   btnSubmit: "\u2713 إرسال",
   btnSitePack: "📦 تحميل حزمة الموقع",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "مميز",
   alertConsentModules:
     "\u26A0\uFE0F اقبل سياسة الخصوصية لإدارة الوحدات المميزة.",

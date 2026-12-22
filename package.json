@@ -11,7 +11,14 @@
     "check:radio": "node scripts/check-radio.js",
     "check:mastodon": "node scripts/check-mastodon.js",
     "check:news": "node scripts/check-news.js",
-    "check": "npm run check:radio && npm run check:mastodon && npm run check:news"
+    "check:bus": "node scripts/check-bus.js",
+    "check:events": "node scripts/check-events.js",
+    "check:flip": "node scripts/check-flip.js",
+    "check": "npm run check:radio && npm run check:mastodon && npm run check:news",
+    "check:all": "npm run check:radio && npm run check:mastodon && npm run check:news && npm run check:bus && npm run check:events && npm run check:flip",
+    "report": "node scripts/report.js",
+    "report:senior": "node scripts/report.js --base https://senior.handihomepage.com",
+    "report:dry": "node scripts/report.js --dry-run"
   },
   "repository": {
     "type": "git",

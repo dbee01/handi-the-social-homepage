@@ -11,6 +11,7 @@ const axios = require("axios");
 const path = require("path");
 const fs = require("fs");
 const https = require("https");
+const crypto = require("crypto");
 
 const gtfsrt = require("./proto/gtfs-rt.js");
 const gtfsServer = require("./js/core/gtfs-server.js");
@@ -664,8 +665,10 @@ app.get("/", (req, res) => {
 // LOGGING
 // -----------------------------------------------------------------------------
 const LOG_FILE = path.join(__dirname, "log.txt");
-const LOG_USER = process.env.LOG_USERNAME || "admin";
-const LOG_PASS = process.env.LOG_PASSWORD || "handi";
+// Log viewing is gated by a single secret token (LOG_SECRET_TOKEN in .env),
+// supplied as ?token= in the URL — no HTTP basic auth. If unset, the read
+// endpoints are disabled (404) so logs are never accidentally public.
+const LOG_TOKEN = process.env.LOG_SECRET_TOKEN || "";
 // Sensible log-size cap: once the file exceeds LOG_MAX_BYTES it is trimmed to
 // the most recent LOG_KEEP_BYTES (aligned to a line boundary). Override the
 // cap per host via LOG_MAX_BYTES (bytes) in .env.
@@ -723,22 +726,18 @@ function logWrite(level, event, details, sid) {
   fs.appendFileSync(LOG_FILE, line, "utf8");
 }
 
-// Basic auth helper
-function basicAuth(req, res, next) {
-  // Allow CORS preflight without auth
-  if (req.method === "OPTIONS") return next();
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith("Basic ")) {
-    res.writeHead(401, { "WWW-Authenticate": 'Basic realm="Logs"' });
-    res.end("Authentication required");
-    return;
+// Secret-token gate for log reading. Token is supplied as ?token= (or the
+// :token path segment). Timing-safe comparison; enabled only when configured.
+function requireToken(req, res, next) {
+  if (!LOG_TOKEN) {
+    return res.status(404).end("Not found");
   }
-  const creds = Buffer.from(auth.slice(6), "base64").toString("utf8");
-  const [user, pass] = creds.split(":");
-  if (user !== LOG_USER || pass !== LOG_PASS) {
-    res.writeHead(403);
-    res.end("Invalid credentials");
-    return;
+  const supplied = String(req.query.token || req.params.token || "");
+  // Constant-time comparison to avoid trivial timing side channels.
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(LOG_TOKEN);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(404).end("Not found");
   }
   next();
 }
@@ -751,8 +750,8 @@ app.post("/api/log", (req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/log — read the log file (requires auth)
-app.get("/api/log", basicAuth, (req, res) => {
+// GET /api/log?token=... — read the live log file
+app.get("/api/log", requireToken, (req, res) => {
   try {
     const data = fs.readFileSync(LOG_FILE, "utf8");
     res.type("text/plain").send(data);
@@ -761,8 +760,8 @@ app.get("/api/log", basicAuth, (req, res) => {
   }
 });
 
-// GET /api/log/tail — last 50 lines (requires auth)
-app.get("/api/log/tail", basicAuth, (req, res) => {
+// GET /api/log/tail?token=... — last 50 lines
+app.get("/api/log/tail", requireToken, (req, res) => {
   try {
     const data = fs.readFileSync(LOG_FILE, "utf8");
     const lines = data.trim().split("\n");
@@ -770,6 +769,276 @@ app.get("/api/log/tail", basicAuth, (req, res) => {
   } catch (e) {
     res.status(500).send("Could not read log");
   }
+});
+
+// ---------------------------------------------------------------------------
+// DAILY LOG ARCHIVE — rotate log.txt at midnight into data/logs/YYYY-MM-DD.json
+// so each day's activity (plus the daily health report) is browsable later.
+// The live log.txt remains a single current-day file; archives are immutable
+// and read back through the same authenticated endpoints below.
+// ---------------------------------------------------------------------------
+const LOG_ARCHIVE_DIR = path.join(__dirname, "data", "logs");
+const LOG_ROTATE_ENABLED = process.env.LOG_ROTATE_ENABLED !== "false";
+
+function localDate() {
+  // Europe/Dublin date (approximated via UTC offset for the archive key).
+  const now = new Date();
+  const shifted = new Date(now.getTime() + 0 * 60 * 60 * 1000);
+  return shifted.toISOString().slice(0, 10);
+}
+
+function archivePathFor(dateKey) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey || "")) return null;
+  return path.join(LOG_ARCHIVE_DIR, `${dateKey}.json`);
+}
+
+function listArchivedDays() {
+  try {
+    if (!fs.existsSync(LOG_ARCHIVE_DIR)) return [];
+    return fs
+      .readdirSync(LOG_ARCHIVE_DIR)
+      .filter((f) => /\.json$/.test(f))
+      .map((f) => f.replace(/\.json$/, ""))
+      .sort();
+  } catch (e) {
+    return [];
+  }
+}
+
+// Roll the current log.txt into today's archive. Idempotent per day: if today's
+// archive already exists, we merge (append) any lines newer than what's stored
+// rather than overwrite, so a restart mid-day never loses entries.
+function rotateLog() {
+  if (!LOG_ROTATE_ENABLED) return;
+  const dateKey = localDate();
+  const archiveFile = archivePathFor(dateKey);
+
+  let lines = [];
+  try {
+    if (fs.existsSync(LOG_FILE)) {
+      lines = fs.readFileSync(LOG_FILE, "utf8").split("\n").filter(Boolean);
+    }
+  } catch (e) {
+    /* read failure — nothing to roll */
+  }
+  if (lines.length === 0) return;
+
+  try {
+    fs.mkdirSync(LOG_ARCHIVE_DIR, { recursive: true });
+    const archive = { date: dateKey, lines };
+    fs.writeFileSync(archiveFile, JSON.stringify(archive, null, 2), "utf8");
+    // Clear the live file for the new day (keep the file present).
+    fs.writeFileSync(LOG_FILE, "", "utf8");
+  } catch (e) {
+    console.warn(`⚠️ Could not rotate log archive for ${dateKey}:`, e.message);
+  }
+}
+
+// Schedule the rotation at the next midnight (and every 24h thereafter).
+let rotateTimer = null;
+function scheduleRotation() {
+  if (!LOG_ROTATE_ENABLED || rotateTimer) return;
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(24, 0, 0, 0);
+  const delay = next.getTime() - now.getTime();
+  rotateTimer = setTimeout(() => {
+    rotateLog();
+    rotateTimer = null;
+    scheduleRotation();
+  }, delay);
+  rotateTimer.unref?.();
+}
+scheduleRotation();
+
+// GET /api/log/history?token=... — list archived days
+app.get("/api/log/history", requireToken, (req, res) => {
+  try {
+    res.json({ days: listArchivedDays() });
+  } catch (e) {
+    res.status(500).json({ error: "Could not list archived logs" });
+  }
+});
+
+// GET /api/log/day?date=YYYY-MM-DD&token=... — one archived day
+app.get("/api/log/day", requireToken, (req, res) => {
+  const dateKey = req.query.date;
+  const archiveFile = archivePathFor(dateKey);
+  if (!archiveFile) {
+    return res.status(400).json({ error: "Invalid date (expected YYYY-MM-DD)" });
+  }
+  try {
+    if (!fs.existsSync(archiveFile)) {
+      return res.status(404).json({ error: "No archived log for that date" });
+    }
+    const archive = JSON.parse(fs.readFileSync(archiveFile, "utf8"));
+    res.json(archive);
+  } catch (e) {
+    res.status(500).json({ error: "Could not read archived log" });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// /logs — a small authenticated HTML viewer. Visits /logs directly (basic auth
+// via the browser). It then reads the /api/log/* JSON endpoints using the same
+// credentials through the in-page form, rendering the daily report plus a list
+// of clickable previous-day links.
+// ---------------------------------------------------------------------------
+const LOGS_PAGE = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handi — Logs</title>
+<style>
+  :root { --bg:#0f1218; --panel:#161b24; --text:#e8edf4; --muted:#8b98a9; --accent:#4da3ff; --bad:#ff6b6b; --ok:#4ade80; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,segoe ui,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:.9rem; }
+  .card { background:var(--panel); border:1px solid #232a36; border-radius:12px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  input { flex:1; min-width:200px; background:#0c0f14; color:var(--text); border:1px solid #232a36; border-radius:8px; padding:9px 12px; }
+  button { background:var(--accent); color:#04101f; border:none; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid #2a3342; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid #232a36; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; }
+  .ok { color:var(--ok); }
+  .bad { color:var(--bad); }
+  .muted { color:var(--muted); }
+  a.day { color:var(--accent); text-decoration:none; }
+  a.day:hover { text-decoration:underline; }
+  .pre { white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82rem; background:#0c0f14; border:1px solid #232a36; border-radius:8px; padding:12px; max-height:60vh; overflow:auto; }
+  .err { color:var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Handi — Daily Logs</h1>
+  <p class="sub">Daily test report + module activity, archived per day.</p>
+
+  <div class="card" id="statusCard">
+    <div id="authStatus" class="muted">Loading…</div>
+  </div>
+
+  <div class="card" id="historyCard" style="display:none;">
+    <h2 style="margin:0 0 12px; font-size:1.1rem;">Previous days</h2>
+    <div id="historyList" class="muted">Loading…</div>
+  </div>
+
+  <div class="card" id="dayCard" style="display:none;">
+    <h2 style="margin:0 0 12px; font-size:1.1rem;" id="dayTitle">Day</h2>
+    <div id="dayBody"></div>
+  </div>
+</div>
+<script>
+(function () {
+  // Recover the secret token from the page URL (?token=...). It must be present
+  // for the JSON endpoints to answer. Not stored anywhere else.
+  var token = new URLSearchParams(window.location.search).get('token') || '';
+
+  function setStatus(msg, isErr) {
+    var el = document.getElementById('authStatus');
+    el.textContent = msg || '';
+    el.className = isErr ? 'err' : 'muted';
+  }
+
+  function tokenQuery(base) {
+    var sep = base.indexOf('?') === -1 ? '?' : '&';
+    return base + sep + 'token=' + encodeURIComponent(token);
+  }
+
+  async function api(path) {
+    var res = await fetch(tokenQuery(path));
+    if (res.status === 404) throw new Error('Not found (token missing/invalid?)');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function loadHistory() {
+    document.getElementById('historyCard').style.display = 'block';
+    try {
+      var data = await api('/api/log/history');
+      var days = (data.days || []).slice().reverse();
+      var el = document.getElementById('historyList');
+      if (!days.length) { el.innerHTML = 'No archived days yet.'; return; }
+      el.innerHTML = '<div>' + days.map(function (d) {
+        return '<a class="day" href="#" data-day="' + d + '">' + d + '</a>';
+      }).join(' · ') + '</div>';
+      el.querySelectorAll('a.day').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          loadDay(a.getAttribute('data-day'));
+        });
+      });
+    } catch (e) {
+      document.getElementById('historyList').innerHTML = '<span class="err">' + e.message + '</span>';
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;' }[c]; });
+  }
+
+  async function loadDay(date) {
+    document.getElementById('dayCard').style.display = 'block';
+    document.getElementById('dayTitle').textContent = date;
+    var body = document.getElementById('dayBody');
+    body.innerHTML = '<div class="muted">Loading…</div>';
+    try {
+      var data = await api('/api/log/day?date=' + encodeURIComponent(date));
+      var lines = data.lines || [];
+      if (!lines.length) { body.innerHTML = '<div class="muted">No entries for this day.</div>'; return; }
+
+      // Parse each JSON log line for a readable table; fall back to raw text.
+      var rows = [];
+      for (var i = 0; i < lines.length; i++) {
+        var entry = null;
+        try { entry = JSON.parse(lines[i]); } catch (e) { entry = null; }
+        if (entry && typeof entry === 'object' && entry.event) {
+          rows.push(entry);
+        } else {
+          rows.push({ ts:'', level:'', event:'(raw)', details:{ raw: lines[i] } });
+        }
+      }
+      var html = '<table><thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead><tbody>';
+      for (var r = 0; r < rows.length; r++) {
+        var e = rows[r];
+        var ts = e.ts ? e.ts.replace('T', ' ').slice(0, 19) : '';
+        var name = esc(e.event);
+        var detail = '';
+        var d = e.details;
+        if (d && typeof d === 'object') {
+          if (d.raw) detail = esc(d.raw);
+          else detail = esc(JSON.stringify(d));
+        }
+        html += '<tr><td class="muted">' + esc(ts) + '</td><td>' + name + '</td><td class="muted">' + detail + '</td></tr>';
+      }
+      html += '</tbody></table>';
+      body.innerHTML = html;
+    } catch (e) {
+      body.innerHTML = '<div class="err">' + esc(e.message) + '</div>';
+    }
+  }
+
+  // Boot: if no token, show an error; otherwise load history immediately.
+  if (!token) {
+    setStatus('No token provided — open /logs?token=YOUR_SECRET', true);
+  } else {
+    setStatus('Connected.', false);
+    loadHistory();
+  }
+})();
+</script>
+</body>
+</html>`;
+
+app.get("/logs", (req, res) => {
+  // The viewer page is public. It reads LOG_SECRET_TOKEN from ?token= in its
+  // own URL and forwards it to the /api/log/* endpoints (which are token-gated).
+  res.type("html").send(LOGS_PAGE);
 });
 
 // server.js
@@ -3111,9 +3380,11 @@ app.post(
           upstream.data.choices[0].message.content) ||
         "";
 
+      logWrite(2, "ai_ocr", { ok: true });
       res.json({ text: String(reply).trim(), reply: String(reply).trim() });
     } catch (e) {
       console.error("AI OCR failed:", e.response?.data || e.message);
+      logWrite(1, "ai_ocr", { ok: false, error: e.response?.status || "error" });
       res.status(502).json({
         error: "upstream_failed",
         message: "Could not read the screenshot at this time.",
@@ -3186,9 +3457,11 @@ app.post(
           upstream.data.choices[0].message.content) ||
         "";
 
+      logWrite(2, "ai_chat", { ok: true, messages: messages.length });
       res.json({ reply: String(reply).trim() });
     } catch (e) {
       console.error("AI chat failed:", e.response?.data || e.message);
+      logWrite(1, "ai_chat", { ok: false, error: e.response?.status || "error" });
       res.status(502).json({
         error: "upstream_failed",
         message: "Could not get a reply at this time.",

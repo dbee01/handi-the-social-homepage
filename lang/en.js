@@ -47,9 +47,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> Add Premium (7 day trial)",
   btnSubmit: "\u2713 Submit",
   btnSitePack: "\uD83D\uDCE6 Load Site Pack",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "PREMIUM",
 
   // Alerts

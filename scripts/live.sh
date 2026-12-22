@@ -83,3 +83,53 @@ live() {
 "
   fi
 }
+
+# install-cron — install a daily 8am crontab entry on the server that runs the
+# health report (scripts/report.js) and appends its output to report.log.
+#
+#   source scripts/live.sh && install-cron senior
+#
+# The cron line resolves the live app dir through the `current` symlink so it
+# keeps working across `hbuilds/current` swaps. Safe to re-run (idempotent):
+# any existing `scripts/report.js` line is removed before the new one is added.
+install-cron() {
+  local site="$1"
+  local dir cmd
+  dir="domains/${site}.handihomepage.com/hbuilds/current/nodejs"
+  cmd="0 8 * * * cd /home/u247564401/${dir} && /usr/bin/node scripts/report.js >> report.log 2>&1"
+
+  ssh ${SSH_OPTS[*]} -p 65002 u247564401@82.29.191.118 "
+    ( crontab -l 2>/dev/null | grep -v 'scripts/report.js' ; echo '${cmd}' ) | crontab -
+    echo 'Installed crontab entry:'
+    crontab -l | grep 'scripts/report.js'
+  "
+}
+
+# set-log-token — set the secret log-viewer token (LOG_SECRET_TOKEN) in the
+# target host's STABLE .env that server.js actually loads. The loader reads
+# (1) HANDI_ENV_FILE, (2) .env next to server.js, (3) hbuilds/.env (ONE level
+# above hbuilds/versions/<uuid>/nodejs). It does NOT read hbuilds/config/.env.
+#
+#   source scripts/live.sh && set-log-token senior 'a-long-random-token'
+#
+# Idempotent: any existing LOG_SECRET_TOKEN line is replaced in place.
+set-log-token() {
+  local site="$1" token="$2"
+  local env_file
+  env_file="domains/${site}.handihomepage.com/hbuilds/.env"
+
+  if [ -z "$token" ]; then
+    echo "Usage: set-log-token <site> <token>" >&2
+    return 1
+  fi
+
+  ssh ${SSH_OPTS[*]} -p 65002 u247564401@82.29.191.118 -- bash -s "$env_file" "$token" <<'REMOTE'
+    set -e
+    env_file="$1" token="$2"
+    touch "$env_file"
+    sed -i -E '/^[[:space:]]*LOG_SECRET_TOKEN=/Id' "$env_file"
+    printf 'LOG_SECRET_TOKEN=%s\n' "$token" >> "$env_file"
+    echo "Updated $env_file:"
+    grep -E '^LOG_SECRET_TOKEN=' "$env_file"
+REMOTE
+}

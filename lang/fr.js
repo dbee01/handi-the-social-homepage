@@ -35,9 +35,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> Premium (7 jours)",
   btnSubmit: "\u2713 Valider",
   btnSitePack: "📦 Charger le Pack de Site",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "PREMIUM",
   alertConsentModules:
     "\u26A0\uFE0F Acceptez la politique pour gérer les elements Premium.",
