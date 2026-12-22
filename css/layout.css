@@ -2626,6 +2626,21 @@ footer {
     text-align: right;
 }
 
+/* Numbered step list inside the install fallback: each step on its own
+   line, right-aligned with the marker to the left of the text. */
+.notice-box__steps {
+    margin: 0;
+    padding-right: 1.4em;
+    list-style-position: inside;
+    direction: rtl;
+}
+
+.notice-box__steps li {
+    direction: ltr;
+    text-align: right;
+    margin-bottom: 0.2em;
+}
+
 .notice-box__btn {
     min-width: 100px;
     min-height: 40px;

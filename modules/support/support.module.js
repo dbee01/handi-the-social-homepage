@@ -186,7 +186,7 @@ export default async function initSupport(container) {
       // same destination as the Link URL configured in Settings.
       const media =
         cfg.mediaType === "video"
-          ? '<video class="support-media" controls playsinline src="' +
+          ? '<video class="support-media" autoplay muted loop controls playsinline src="' +
             esc(cfg.imageUrl) +
             '"></video>'
           : '<img class="support-media" src="' +

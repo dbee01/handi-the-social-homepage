@@ -238,6 +238,45 @@
                     try { localStorage.setItem(STORE_KEY, JSON.stringify(tabs)); } catch (e) {}
                 }
 
+                // If the page was opened with a `handi-open` batch parameter in
+                // the URL *fragment* (`#...`, a JSON array of pack URLs), merge
+                // every one of them into the stored tabs so they all appear in
+                // the tab bar. The current URL (first in the batch) is handled by
+                // the normal "always first tab" logic in render(), so this only
+                // needs to ensure the *other* URLs are also present. The fragment
+                // is used (instead of a query string) because it is never sent to
+                // the server, so it cannot trigger a 414 URI-too-long error.
+                (function mergeHandiOpen() {
+                    var raw;
+                    try {
+                        var frag = window.location.hash || "";
+                        var params = new URLSearchParams(frag.replace(/^#/, ""));
+                        raw = params.get("handi-open");
+                    } catch (e) { return; }
+                    if (!raw) return;
+                    var list;
+                    try { list = JSON.parse(raw); } catch (e) { return; }
+                    if (!Array.isArray(list)) return;
+
+                    var tabs = readTabs();
+                    var changed = false;
+                    list.forEach(function (u) {
+                        if (isValidPackUrl(u) && !tabs.some(function (x) { return keyFor(x) === keyFor(u); })) {
+                            tabs.push(u);
+                            changed = true;
+                        }
+                    });
+                    if (changed) writeTabs(tabs);
+
+                    // Clear the transient fragment so it is not re-processed on
+                    // a later reload and never shows in the address bar.
+                    try {
+                        if (window.history && window.history.replaceState) {
+                            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+                        }
+                    } catch (e) {}
+                })();
+
                 // The pack label is the ?handi-pack= value if present, else the
                 // URL's host/path, else the raw URL. Never blank.
                 function labelFor(u) {

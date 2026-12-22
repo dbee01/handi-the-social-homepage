@@ -6,11 +6,16 @@
 
 // js/core/message.js
 (function () {
-  // Detect browser type
+  // Detect browser type and platform
   function getBrowserInfo() {
     const ua = navigator.userAgent;
     let browser = "unknown";
     let instructions = "";
+
+    // Platform detection: Android vs iOS vs desktop.
+    const isAndroid = ua.indexOf("Android") > -1;
+    const isIOS = /\(iPad|iPhone|iPod/.test(ua);
+    const isDesktop = !isAndroid && !isIOS;
 
     if (
       ua.indexOf("Chrome") > -1 &&
@@ -46,7 +51,7 @@
         "Click the hamburger menu ☰ → Settings → Get started → On startup → Open a specific page → Add a new page → Enter: https://senior.handihomepage.com";
     }
 
-    return { browser, instructions };
+    return { browser, instructions, isAndroid, isIOS, isDesktop };
   }
 
   const browserInfo = getBrowserInfo();
@@ -109,7 +114,7 @@
         }
         deferredPrompt = null;
       } else {
-        // Fallback: show step-by-step install instructions grouped by platform.
+        // Fallback: show the single install instruction for the detected browser/platform.
         installBtn.textContent = "✓ Installed?";
         installBtn.classList.add("notice-box__btn--done");
         bannerText.innerHTML = `
@@ -118,12 +123,35 @@
 
         const instructionsEl = document.createElement("div");
         instructionsEl.className = "notice-box__instructions";
-        instructionsEl.innerHTML = `
-          <strong>Android Chrome:</strong> Tap the three-dot menu (top&nbsp;right). Tap Install app (or Add to Home&nbsp;Screen on older Chrome). Confirm — the icon appears in the app drawer and home screen.<br>
-          <strong>Android Firefox:</strong> The flow is the same — open the browser menu and look for Install or Add to Home&nbsp;Screen. The icon shows up in the app drawer just like Chrome.<br>
-          <strong>Safari:</strong> Tap the share button (the square with an arrow pointing up). Scroll down and tap Add to Home&nbsp;Screen. Confirm the name, then tap Add in the top right.<br>
-          <strong>Desktop — Chrome, Edge, Brave:</strong> On macOS, Windows, and Linux the install path is in the address bar. Look for the install icon (a small monitor with a downward arrow). Click it and confirm the install in the popup. The app then opens in its own window — like a standalone application.
-        `;
+
+        // One step per line, shown based on the detected browser/platform.
+        const steps = [];
+        if (browserInfo.isAndroid && browserInfo.browser === "Firefox") {
+          steps.push("Tap the three-dot menu (top&nbsp;right).");
+          steps.push("Look for <strong>Install</strong> or <strong>Add to Home&nbsp;Screen</strong>.");
+          steps.push("Confirm — the icon shows up in the app drawer just like Chrome.");
+        } else if (browserInfo.isAndroid) {
+          steps.push("Tap the three-dot menu (top&nbsp;right).");
+          steps.push("Tap <strong>Install app</strong> (or <strong>Add to Home&nbsp;Screen</strong> on older Chrome).");
+          steps.push("Confirm — the icon appears in the app drawer and home screen.");
+        } else if (browserInfo.isIOS || browserInfo.browser === "Safari") {
+          steps.push("Tap the share button (the square with an arrow pointing up).");
+          steps.push("Scroll down and tap <strong>Add to Home&nbsp;Screen</strong>.");
+          steps.push("Confirm the name, then tap <strong>Add</strong> in the top right.");
+        } else if (browserInfo.isDesktop) {
+          steps.push("Look for the install icon (a small monitor with a downward arrow) in the address bar.");
+          steps.push("Click it and confirm the install in the popup.");
+          steps.push("The app then opens in its own window — like a standalone application.");
+        }
+
+        const ol = document.createElement("ol");
+        ol.className = "notice-box__steps";
+        steps.forEach((step) => {
+          const li = document.createElement("li");
+          li.innerHTML = step;
+          ol.appendChild(li);
+        });
+        instructionsEl.appendChild(ol);
         btnGroup.appendChild(instructionsEl);
       }
     };
