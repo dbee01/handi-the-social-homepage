@@ -86,7 +86,7 @@
     }
   ],
   "downloadTimeout": 120000,
-  "gtfsRealtimeExpirationSeconds": false,
+  "gtfsRealtimeExpirationSeconds": 0,
   "ignoreDuplicates": true,
   "ignoreErrors": true,
   "sqlitePath": "data/gtfs.sqlite",
