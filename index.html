@@ -410,39 +410,36 @@
                     position: relative;
                 }
                 .handi-tabs__tab-logo {
-                    width: 40px;
+                    width: 50px;
                     height: 40px;
                 }
-                .handi-tabs__label,
-                .handi-tabs__close {
+                .handi-tabs__label {
                     display: none;
                 }
-                /* Keep the close (×) button visible so tabs can still be
-                   deleted on mobile: overlay it on the logo's top-right,
-                   sized as a proper ~28px touch target with a clear,
-                   accent-tinted badge so it reads as "remove this tab". */
+                /* Show the close (×) on each tab with no background, placed in
+                   its own space beside the logo so it is easy to see and tap. */
                 .handi-tabs__close {
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    position: absolute;
-                    top: -8px;
-                    right: -8px;
+                    flex: 0 0 auto;
                     width: 28px;
                     height: 28px;
                     padding: 0;
                     border: none;
                     border-radius: 50%;
-                    font-size: 18px;
+                    font-size: 22px;
                     font-weight: 700;
                     line-height: 1;
-                    color: #fff;
-                    background: var(--topbar-accent, #0047cc);
-                    opacity: 0.95;
+                    color: var(--topbar-accent, #0047cc);
+                    background: transparent;
+                    opacity: 0.85;
                     cursor: pointer;
-                    box-shadow: 0 0 0 2px var(--surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.35);
                 }
-                .handi-tabs__close:hover { opacity: 1; background: var(--topbar-accent, #0047cc); }
+                .handi-tabs__close:hover {
+                    opacity: 1;
+                    background: color-mix(in srgb, var(--topbar-accent, #0047cc) 16%, transparent);
+                }
             }
         </style>
         <script>
