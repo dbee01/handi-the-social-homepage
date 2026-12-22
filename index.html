@@ -418,22 +418,31 @@
                     display: none;
                 }
                 /* Keep the close (×) button visible so tabs can still be
-                   deleted on mobile: overlay it on the logo's top-right. */
+                   deleted on mobile: overlay it on the logo's top-right,
+                   sized as a proper ~28px touch target with a clear,
+                   accent-tinted badge so it reads as "remove this tab". */
                 .handi-tabs__close {
                     display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
                     position: absolute;
-                    top: -2px;
-                    right: -2px;
-                    width: 16px;
-                    height: 16px;
-                    font-size: 10px;
+                    top: -8px;
+                    right: -8px;
+                    width: 28px;
+                    height: 28px;
+                    padding: 0;
+                    border: none;
+                    border-radius: 50%;
+                    font-size: 18px;
+                    font-weight: 700;
                     line-height: 1;
                     color: #fff;
                     background: var(--topbar-accent, #0047cc);
-                    border-radius: 50%;
-                    opacity: 0.9;
-                    box-shadow: 0 0 0 2px var(--surface, #fff);
+                    opacity: 0.95;
+                    cursor: pointer;
+                    box-shadow: 0 0 0 2px var(--surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.35);
                 }
+                .handi-tabs__close:hover { opacity: 1; background: var(--topbar-accent, #0047cc); }
             }
         </style>
         <script>
