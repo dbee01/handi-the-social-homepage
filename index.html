@@ -205,9 +205,13 @@
                     __ogSet("property", "og:title", packName + " – Handi Homepage");
                 if (packDesc)
                     __ogSet("property", "og:description", packDesc);
-                if (packLogo && /^https?:\/\//i.test(packLogo)) {
-                    __ogSet("property", "og:image", packLogo);
-                    __ogSet("name", "twitter:image", packLogo);
+                if (packLogo) {
+                    var packLogoUrl = null;
+                    try { packLogoUrl = new URL(packLogo, window.location.href).href; } catch (e) {}
+                    if (packLogoUrl) {
+                        __ogSet("property", "og:image", packLogoUrl);
+                        __ogSet("name", "twitter:image", packLogoUrl);
+                    }
                 }
                 __ogSet("property", "og:url", window.location.href);
                 var canonical = document.querySelector('link[rel="canonical"]');
@@ -850,6 +854,27 @@
                         document.title = name + " – Handi Homepage";
                     }
 
+                    // Banner image: rendered as a background layer behind the
+                    // header at opacity 0.6. No layer (and no empty <img>) is
+                    // added when a banner image isn't supplied. Accepts
+                    // absolute (http/https) or root-relative URLs —
+                    // root-relative resolves against the current origin.
+                    var banner = window.handiNs.get("handiPackBanner");
+                    var bannerUrl = null;
+                    if (banner) {
+                        try { bannerUrl = new URL(banner, window.location.href).href; } catch (err) {}
+                    }
+                    if (bannerUrl) {
+                        var hdr = document.querySelector("body > header");
+                        if (hdr) {
+                            var layer = document.createElement("div");
+                            layer.className = "header-banner-bg";
+                            layer.setAttribute("aria-hidden", "true");
+                            layer.style.backgroundImage = 'url("' + bannerUrl + '")';
+                            hdr.insertBefore(layer, hdr.firstChild);
+                        }
+                    }
+
                 } catch (e) {}
             })();
         </script>
@@ -1161,13 +1186,42 @@
 
             navigator.serviceWorker?.addEventListener("message", (e) => {
                 if (e.data?.type === "update") {
-                    // Auto-reload so open tabs never keep running old code.
+                    // Auto-reload so open tabs never keep running old code,
+                    // while preserving the user's scroll position across the
+                    // reload (a reload otherwise resets to the top).
+                    try {
+                        sessionStorage.setItem(
+                            "handiReloadScroll",
+                            String(window.scrollY || 0),
+                        );
+                    } catch (err) {}
                     window.location.reload();
                 }
                 if (e.data?.type === "queue-count") {
                     showQueueCount(e.data.count);
                 }
             });
+
+            // Restore the scroll position saved before a service-worker-triggered
+            // reload, then clear it so a later manual load starts at the top.
+            // Ran on a rAF so layout is ready; falls back to a microtask for
+            // very early render.
+            (function restoreScroll() {
+                var saved = null;
+                try {
+                    saved = sessionStorage.getItem("handiReloadScroll");
+                    if (saved !== null) sessionStorage.removeItem("handiReloadScroll");
+                } catch (err) {}
+                if (saved === null) return;
+                var y = parseInt(saved, 10);
+                if (!isFinite(y)) return;
+                var apply = function () { window.scrollTo(0, y); };
+                if (typeof requestAnimationFrame === "function") {
+                    requestAnimationFrame(apply);
+                } else {
+                    setTimeout(apply, 0);
+                }
+            })();
 
             // Tell the service worker which icon/badge the current page brand
             // uses (server picks it per pack: Gaeilge gets its cyan icons,

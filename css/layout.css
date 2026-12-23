@@ -45,6 +45,27 @@ header {
     flex-wrap: wrap !important;
     gap: 16px !important;
     padding: 12px 20px !important;
+    position: relative !important;
+    min-height: 280px !important;
+}
+
+/* Banner image layer behind the header (added only when a handi-pack supplies
+   a banner-image URL). Sits at opacity 0.6 without fading the header's own
+   controls, which stay above it. */
+.header-banner-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+}
+
+header > *:not(.header-banner-bg) {
+    position: relative;
+    z-index: 1;
 }
 
 .site-branding {
