@@ -89,6 +89,19 @@
         .filter(Boolean);
     }
 
+    // A feed/stream param may arrive as "Label: https://…" (e.g. the builder's
+    // "Name: URL" textareas) or as a bare URL. The label is not part of the
+    // address, so drop everything before the http(s):// scheme and return just
+    // the URL. Also tolerates a stray leading colon (":https://…") left behind
+    // by older pack builders that joined "name:url" without a space.
+    function extractUrl(v) {
+      v = String(v || "").trim();
+      if (!v) return "";
+      var m = v.match(/https?:\/\/\S+/);
+      if (m) return m[0];
+      return v.replace(/^:\s*/, "").trim();
+    }
+
     // Verify the pack id stamp: recompute the HMAC over the sorted query
     // (minus id) with both secrets. An admin-secret match proves the link
     // came from builder-admin.html and premium modules may be unlocked.
@@ -175,20 +188,11 @@
     if ((v = qs.get("news"))) {
       // The builder sends "Feed Name: URL" (one or more lines); the News
       // module shows a single feed, so take the first URL and drop any label.
-      var newsUrl = String(v).trim();
-      var newsLines = newsUrl
-        .split(/\r?\n/)
-        .map(function (s) { return s.trim(); })
-        .filter(Boolean);
-      if (newsLines.length) {
-        var first = newsLines[0];
-        var schemeColon = first.indexOf("://");
-        var sep =
-          schemeColon > 0 ? first.lastIndexOf(":", schemeColon - 1) : -1;
-        newsUrl = sep > 0 ? first.slice(sep + 1).trim() : first;
+      var newsUrl = extractUrl(v);
+      if (newsUrl) {
+        ensure("news").rssUrl = newsUrl;
+        try { window.handiNs.set("handiNewsFeed", newsUrl); } catch (e) {}
       }
-      ensure("news").rssUrl = newsUrl;
-      try { window.handiNs.set("handiNewsFeed", newsUrl); } catch (e) {}
     }
 
     // Flipboard: accept both the original flipboard-* names and the shorter
@@ -289,7 +293,9 @@
     // Gallery (Pixelfed), music / podcasts / radio streams
     if ((v = qs.get("gallery"))) ensure("gallery").pixelfedUrl = v;
     if ((v = qs.get("music"))) ensure("music").streamUrl = v;
-    if ((v = qs.get("podcasts") || qs.get("cast"))) ensure("cast").streamUrl = v;
+    if ((v = qs.get("podcasts") || qs.get("cast"))) {
+      ensure("cast").streamUrl = extractUrl(v);
+    }
 
     // Newsletter — RSS feed URL for the newsletter module (no default feed;
     // the module shows a configure prompt until one is set). Enables the
@@ -313,25 +319,14 @@
       ensure("github-repo").feed = v;
     }
 
-    // Radio stream or feed URL, optionally labelled "Station Name:url". The
-    // name is kept in settings.radio.streamName so the Radio module can label
-    // the row instead of the generic "Live Stream". The raw URL is also kept
-    // in its own key so the Radio module knows this URL came from a handi-pack
-    // link (only those are parsed as station feeds — see
-    // modules/radio/radio.module.js).
+    // Radio stream or feed URL. May arrive as "Station Name: URL" or a bare
+    // URL — extract just the address (the label is informational and dropped).
+    // The raw URL is also kept in its own key so the Radio module knows this
+    // URL came from a handi-pack link (only those are parsed as station feeds
+    // — see modules/radio/radio.module.js).
     if ((v = qs.get("radio"))) {
-      var radioUrl = v;
-      var radioName = "";
-      // Split "Name:https://…" at the last colon before the scheme so names
-      // containing colons still work and bare URLs pass through untouched.
-      var schemeColon = v.indexOf("://");
-      var sep = schemeColon > 0 ? v.lastIndexOf(":", schemeColon - 1) : -1;
-      if (sep > 0) {
-        radioName = v.slice(0, sep).trim();
-        radioUrl = v.slice(sep + 1).trim();
-      }
+      var radioUrl = extractUrl(v);
       ensure("radio").streamUrl = radioUrl;
-      if (radioName) ensure("radio").streamName = radioName;
       try { window.handiNs.set("handiRadioPackFeed", radioUrl); } catch (e) {}
     }
 
@@ -663,6 +658,14 @@
     var bgImage = qs.get("background-image");
     if (bgImage) {
       try { window.handiNs.set("handiBgDataUrl", bgImage); } catch (e) {}
+    }
+
+    // The header banner accepts `banner-image` (builder), the short `banner`
+    // (older/ChatGPT-generated links), or `background-image` (pre-rename packs).
+    var bannerImage =
+      qs.get("banner-image") || qs.get("banner") || qs.get("background-image");
+    if (bannerImage) {
+      try { window.handiNs.set("handiPackBanner", bannerImage); } catch (e) {}
     }
 
     // ---------------------------------------------------------------------
