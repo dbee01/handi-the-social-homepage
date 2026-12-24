@@ -80,6 +80,9 @@
             html[data-theme="woman"] {
                 background: #fef9fb;
             }
+            html[data-theme="crypto"] {
+                background: #111111;
+            }
         </style>
         <script>
             try {
@@ -95,19 +98,31 @@
                 try {
                     var theme = window.handiNs.get("handiTheme") || "senior";
                     var customCss = window.handiNs.get("handiCustomTheme");
+                    var themeExplicit = window.handiNs.get("handiThemeExplicit") === "1";
 
-                    // If a custom dashboard pack theme exists, use site-pack.css which respects CSS variables
+                    // Built-in theme stylesheets (selected via ?theme= or the
+                    // header switcher).
+                    var themes = {
+                        senior: "/css/elderly.css",
+                        techie: "/css/techie.css",
+                        woman: "/css/woman.css",
+                        student: "/css/student.css",
+                        crypto: "/css/crypto.css",
+                    };
+
                     var cssUrl;
-                    if (customCss) {
+                    if (themes[theme] && (themeExplicit || !customCss)) {
+                        // An explicitly requested built-in theme wins over the
+                        // colour-generated pack theme (e.g. theme=crypto plus
+                        // colors=...). Without colours, the default/saved theme
+                        // is used as before.
+                        cssUrl = themes[theme];
+                    } else if (customCss) {
+                        // Colour-generated packs use site-pack.css, which honours
+                        // the CSS variables injected below.
                         cssUrl = "/css/site-pack.css?v=2";
                     } else {
-                        var themes = {
-                            senior: "/css/elderly.css",
-                            techie: "/css/techie.css",
-                            woman: "/css/woman.css",
-                            student: "/css/student.css",
-                        };
-                        cssUrl = themes[theme] || themes.senior;
+                        cssUrl = themes.senior;
                     }
 
                     var link = document.createElement("link");
@@ -1904,12 +1919,13 @@
                 var link = document.getElementById("theme-link");
                 if (!btn || !link) return;
 
-                var order = ["senior", "techie", "woman", "student"];
+                var order = ["senior", "techie", "woman", "student", "crypto"];
                 var urls = {
                     senior: "/css/elderly.css",
                     techie: "/css/techie.css",
                     woman: "/css/woman.css",
                     student: "/css/student.css",
+                    crypto: "/css/crypto.css",
                 };
 
                 btn.addEventListener("click", function () {

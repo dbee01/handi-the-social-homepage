@@ -354,7 +354,7 @@ export default async function initFlip(container) {
     card.className = "flip-card";
     card.style.cssText =
       "flex:0 0 100%;display:flex;flex-direction:column;border-radius:12px;" +
-      "overflow:hidden;border:1px solid #e5e7eb;background:transparent;" +
+      "overflow:hidden;background:transparent;" +
       "color:inherit;scroll-snap-align:start;padding:16px;text-align:center;";
 
     const img = document.createElement("img");

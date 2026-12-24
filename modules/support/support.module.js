@@ -9,6 +9,7 @@
 // support image/title/description/link from Settings. With nothing
 // configured the element stays empty.
 import { loadSettings } from "../../js/core/settings.js";
+import { initCryptoTracker } from "./crypto.module.js";
 
 const PREMIUM_URL = "https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00";
 
@@ -164,6 +165,21 @@ export default async function initSupport(container) {
 
   const parentItem = container.closest(".dashboard-item");
   if (parentItem) parentItem.dataset.module = "support";
+
+  // Crypto market tracker widget — rendered into its own sibling element under
+  // `container` so the `content.innerHTML = …` reassignments below can't wipe
+  // it out. The tracker keeps its own refresh timer (torn down via cleanup).
+  // Only active when the crypto theme is selected (e.g. &theme=crypto).
+  let theme = "";
+  try {
+    theme = String(window.handiNs.get("handiTheme") || "").toLowerCase();
+  } catch (e) {}
+  if (theme === "crypto") {
+    const trackerHost = document.createElement("div");
+    trackerHost.className = "support-widget";
+    container.appendChild(trackerHost);
+    initCryptoTracker(trackerHost);
+  }
 
   const cfg = loadSettings().support || {};
   const customHtml = (cfg.html || "").trim();

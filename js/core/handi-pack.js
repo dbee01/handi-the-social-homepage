@@ -175,6 +175,23 @@
       }
     }
 
+    // Built-in theme pre-selection (e.g. theme=crypto). Accepts one of the
+    // named dashboard themes; an unknown value is ignored so the saved (or
+    // default senior) theme wins. This mirrors the theme-switcher keys in
+    // index.html and maps to the bundled /css/*.css stylesheets.
+    if ((v = qs.get("theme") || qs.get("style"))) {
+      v = v.trim().toLowerCase().replace(/\.css$/i, "");
+      var themeKeys = ["senior", "techie", "woman", "student", "crypto"];
+      if (themeKeys.indexOf(v) !== -1) {
+        try {
+          window.handiNs.set("handiTheme", v);
+          // Mark that the theme came from the URL so the theme loader knows to
+          // prefer the built-in stylesheet over a colour-generated pack theme.
+          window.handiNs.set("handiThemeExplicit", "1");
+        } catch (e) {}
+      }
+    }
+
     if ((v = qs.get("weather-location"))) {
       ensure("weather").location = v;
     }
