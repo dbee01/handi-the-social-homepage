@@ -27,5 +27,6 @@ cork-webview/
 pitch/*
 !pitch/handi-homepage-leave-behind.pdf
 
-# Image host deploy artifact (uploaded to Hostinger, not source)
+# Deploy artifacts (uploaded to Hostinger, not source)
 img-server.zip
+validator-server.zip

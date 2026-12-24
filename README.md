@@ -290,6 +290,46 @@ See `img-server/README.md` for endpoints and ChatGPT-side notes.
 
 ---
 
+## Feed validator (`validator.handihomepage.com`)
+
+A standalone HTTP API that validates arbitrary feeds (RSS 2.0, Atom, RSS 1.0/RDF,
+and JSON Feed), so ChatGPT (or any client) can pass a URL and get back a
+machine-readable verdict.
+
+### Flow
+
+```
+POST https://validator.handihomepage.com/api/validate
+     Header:  X-Shared-Token: <secret>
+     Body:    { "url": "https://example.com/feed.xml" }
+  → { ok, count, valid, results: [ { valid, format, items, title, status, reason, url } ] }
+```
+
+Batch: `{ "urls": [ "…", "…" ] }`. Health: `GET /health`.
+
+### Configuration
+
+Set via the host's environment (Hostinger env editor). All variables are optional:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VALIDATOR_SHARED_SECRET` | *(unset)* | Optional token clients must present (`X-Shared-Token`). When unset, the endpoint is open. |
+| `VALIDATOR_PORT` | `8082` | Port this host listens on. |
+| `VALIDATOR_MAX_BYTES` | `5 MB` | Max feed size to download. |
+| `VALIDATOR_TIMEOUT_MS` | `10000` | Upstream fetch timeout. |
+| `ALLOW_ANY_HOST` | `false` | Set `"true"` to disable SSRF host filtering (not recommended). |
+
+SSRF protection is on by default: only public hostnames resolving to public
+addresses are fetched (no IP literals, localhost, or private ranges).
+
+### Deploy
+
+Like the image host — a standalone Hostinger Node.js app. Zip the folder and
+upload it (`zip -r validator-server.zip index.js package.json`). See
+`validator-server/README.md` for details.
+
+---
+
 ## File Index
 
 ```
@@ -298,6 +338,10 @@ ple/
 ├── start.js                   # Boots server.js + img-server together (npm start)
 ├── img-server/                # Standalone image host (img.handihomepage.com)
 │   ├── index.js               #   image upload/store endpoint
+│   └── README.md
+├── validator-server/          # Standalone feed validator (validator.handihomepage.com)
+│   ├── index.js               #   /api/validate endpoint
+│   ├── package.json
 │   └── README.md
 ├── app.js                     # App entry
 ├── vite.config.js             # Vite dev server + /api proxy
