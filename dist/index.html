@@ -31,7 +31,7 @@
 
         <!-- Social graph (Open Graph / Twitter card) — the preview image is the
              uploaded handi-pack logo when present, otherwise the Handi homepage
-             logo. The script before   <script type="module" crossorigin src="/assets/index-BjdrVF7u.js"></script>
+             logo. The script before   <script type="module" crossorigin src="/assets/index-Cjqkgex8.js"></script>
    <link rel="stylesheet" crossorigin href="/assets/index-BWHA7tAK.css">
  </head> fills in pack-specific values. -->
         <meta property="og:type" content="website" />
@@ -68,7 +68,7 @@
         <script src="/js/core/log.js"></script>
         <script src="/js/core/load.js"></script>
         <script src="/js/core/ring-alert.js"></script>
-        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}html[data-theme=crypto]{background:#111}</style>
+        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}html[data-theme=crypto]{background:#111}html[data-theme=f1]{background:#0d0d0d}</style>
         <script>
             try {
                 var _t = window.handiNs.get("handiTheme") || "senior";
@@ -91,6 +91,7 @@
                         woman: "/css/woman.css",
                         student: "/css/student.css",
                         crypto: "/css/crypto.css",
+                        f1: "/css/f1.css",
                     };
 
                     var cssUrl;
@@ -598,7 +599,7 @@
                         logoLink.innerHTML =
                             '<img src="' +
                             logo +
-                            '" alt="" style="height:100px;width:auto;" />';
+                            '" alt="" style="height:180px;width:auto;" />';
                     } else if (name) {
                         var txt = logoLink.querySelector(".logo-text");
                         if (txt) txt.textContent = name;
@@ -1386,13 +1387,14 @@
                 var link = document.getElementById("theme-link");
                 if (!btn || !link) return;
 
-                var order = ["senior", "techie", "woman", "student", "crypto"];
+                var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
                     senior: "/css/elderly.css",
                     techie: "/css/techie.css",
                     woman: "/css/woman.css",
                     student: "/css/student.css",
                     crypto: "/css/crypto.css",
+                    f1: "/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {

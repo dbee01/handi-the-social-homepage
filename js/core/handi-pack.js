@@ -181,7 +181,7 @@
     // index.html and maps to the bundled /css/*.css stylesheets.
     if ((v = qs.get("theme") || qs.get("style"))) {
       v = v.trim().toLowerCase().replace(/\.css$/i, "");
-      var themeKeys = ["senior", "techie", "woman", "student", "crypto"];
+      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1"];
       if (themeKeys.indexOf(v) !== -1) {
         try {
           window.handiNs.set("handiTheme", v);
@@ -278,6 +278,14 @@
     // welcome block when present). A bare `support=1` is just the enable flag
     // and must never be rendered as HTML.
     if ((v = qs.get("support")) && v !== "1") ensure("support").html = v;
+    // A bare `support=1` enable flag must also clear any stale raw-HTML/
+    // widget overrides left behind by a previous (pre-fix) pack visit, so the
+    // support element renders empty instead of a stray leftover value.
+    if (qs.get("support") === "1") {
+      var s1 = ensure("support");
+      delete s1.html;
+      delete s1.widget;
+    }
     if (supportImage || supportTitle || supportDesc || supportLink || supportLinkText || supportCaregiver) {
       var support = ensure("support");
       // Drop any stale raw-HTML override (e.g. a pre-fix visit stored the
@@ -304,6 +312,28 @@
         } else {
           support.linkUrl = supportLink;
         }
+      }
+    }
+
+    // Built-in support widgets, selected by a dedicated `support-widget` param
+    // (or a `support=<name>` shorthand). Recognized names render a bundled JS
+    // widget inside the support element; anything else keeps its old meaning
+    // (`support=1` = enable flag, `support=<html>` = raw HTML override).
+    var supportWidget = qs.get("support-widget") || qs.get("support");
+    if (supportWidget) {
+      var widgetName = String(supportWidget).trim().toLowerCase();
+      var WIDGET_ALIASES = {
+        crypto: "crypto",
+        "crypto-tracker": "crypto",
+        f1: "f1",
+        countdown: "f1",
+        "f1-countdown": "f1",
+      };
+      if (WIDGET_ALIASES[widgetName]) {
+        var sw = ensure("support");
+        sw.widget = WIDGET_ALIASES[widgetName];
+        // A widget selection must not also be treated as raw HTML.
+        delete sw.html;
       }
     }
 
@@ -512,7 +542,8 @@
       qs.get("support-link-url") ||
       qs.get("support-link-text") ||
       qs.get("support-caregiver") ||
-      qs.get("support")
+      qs.get("support") ||
+      qs.get("support-widget")
     )
       autoModules.push("support");
     if (qs.get("gallery")) autoModules.push("gallery");

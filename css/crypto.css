@@ -1,5 +1,5 @@
 /* Premium dark theme — load after existing styles */
-:root {--primary:#F7931A;--secondary:#FFB347;--tertiary:#252525;--text:#FAFAFA;--background:#111111;--text-muted:#b8b8b8;--muted:#b8b8b8;--topbar-accent:#F7931A;color-scheme:dark;}
+:root {--primary:#F7931A;--secondary:#FFB347;--tertiary:#252525;--text:#FAFAFA;--background:#111111;--surface:#1d1d1d;--surface-alt:#171717;--text-muted:#b8b8b8;--muted:#b8b8b8;--topbar-accent:#F7931A;color-scheme:dark;}
 body {background-color:#111!important;color:#fafafa!important;font-family:Inter,system-ui,sans-serif!important;}
 header {background:#151515!important;border-bottom:1px solid #F7931A!important;min-height:320px!important;}
 .header-banner-bg {opacity:.95!important;mask-image:linear-gradient(#000 65%,transparent);}

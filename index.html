@@ -83,6 +83,9 @@
             html[data-theme="crypto"] {
                 background: #111111;
             }
+            html[data-theme="f1"] {
+                background: #0d0d0d;
+            }
         </style>
         <script>
             try {
@@ -108,6 +111,7 @@
                         woman: "/css/woman.css",
                         student: "/css/student.css",
                         crypto: "/css/crypto.css",
+                        f1: "/css/f1.css",
                     };
 
                     var cssUrl;
@@ -860,7 +864,7 @@
                         logoLink.innerHTML =
                             '<img src="' +
                             logo +
-                            '" alt="" style="height:100px;width:auto;" />';
+                            '" alt="" style="height:180px;width:auto;" />';
                     } else if (name) {
                         var txt = logoLink.querySelector(".logo-text");
                         if (txt) txt.textContent = name;
@@ -1919,13 +1923,14 @@
                 var link = document.getElementById("theme-link");
                 if (!btn || !link) return;
 
-                var order = ["senior", "techie", "woman", "student", "crypto"];
+                var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
                     senior: "/css/elderly.css",
                     techie: "/css/techie.css",
                     woman: "/css/woman.css",
                     student: "/css/student.css",
                     crypto: "/css/crypto.css",
+                    f1: "/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {
