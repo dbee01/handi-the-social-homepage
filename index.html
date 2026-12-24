@@ -67,26 +67,31 @@
         <script src="/js/core/load.js"></script>
         <script src="/js/core/ring-alert.js"></script>
         <style id="theme-flash-fix">
-            /* Prevent FOUC — set background before theme CSS loads */
+            /* Prevent FOUC — base background; the exact pack background is set
+               inline below from the URL's `colors` param (5th value) before
+               the theme CSS loads. */
             html {
                 background: #f6f8fc;
             }
-            html[data-theme="techie"] {
-                background: #0a1a0c;
-            }
-            html[data-theme="student"] {
-                background: #0d0d0d;
-            }
-            html[data-theme="woman"] {
-                background: #fef9fb;
-            }
-            html[data-theme="crypto"] {
-                background: #111111;
-            }
-            html[data-theme="f1"] {
-                background: #0d0d0d;
-            }
         </style>
+        <script>
+            // Set the pre-theme background from the handi-pack URL's `colors`
+            // parameter (order: primary|secondary|tertiary|text|background) so
+            // there's no need to hardcode each theme's FOUC colour. Falls back
+            // to the default above when the param is missing.
+            (function () {
+                try {
+                    var _bg = null;
+                    var _qs = new URLSearchParams(window.location.search);
+                    var _colors = _qs.get("colors");
+                    if (_colors) {
+                        var _parts = _colors.split("|").map(function (x) { return x.trim(); });
+                        if (_parts.length >= 5 && _parts[4]) _bg = _parts[4];
+                    }
+                    if (_bg) document.documentElement.style.background = _bg;
+                } catch (e) {}
+            })();
+        </script>
         <script>
             try {
                 var _t = window.handiNs.get("handiTheme") || "senior";
@@ -112,6 +117,14 @@
                         student: "/css/student.css",
                         crypto: "/css/crypto.css",
                         f1: "/css/f1.css",
+                        seniors: "/css/seniors.css",
+                        opensource: "/css/opensource.css",
+                        liverpool: "/css/liverpool.css",
+                        privacy: "/css/privacy.css",
+                        gaa: "/css/gaa.css",
+                        linux: "/css/linux.css",
+                        cooking: "/css/cooking.css",
+                        rugby: "/css/rugby.css",
                     };
 
                     var cssUrl;
@@ -870,7 +883,7 @@
                         if (txt) txt.textContent = name;
                     }
                     if (name) {
-                        document.title = name + " – Handi Homepage";
+                        document.title = name + " - Handi Homepage";
                     }
 
                     // Banner image: rendered as a background layer behind the

@@ -440,6 +440,26 @@ var LANG = {
   d_msg_6: "📻 Teiwch sain y dudalen gartref hon trwy glicio eicon y siaradwr yn y droednodyn.",
   d_msg_close: "Cau’r neges",
 
+  // PWA install banner
+  d_installTitle: "Gosodwch Handi Homepage ar eich dyfais",
+  d_install: "Gosod",
+  d_close: "Cau",
+  d_installDismiss: "Cau’r faner gosod",
+  d_install_ios_1: "Tapiwch y botwm <strong>Rhannu</strong> (y sgwâr gyda saeth i fyny).",
+  d_install_ios_2: "Sgroliwch i lawr a thapiwch <strong>Ychwanegu i’r Sgrin&nbsp;Gartref</strong>.",
+  d_install_ios_3: "Cadarnhewch yr enw, yna tapiwch <strong>Ychwanegu</strong> yn y dde uchaf.",
+  d_install_android_firefox_1: "Tapiwch y ddewislen <strong>tri dot</strong> (dde uchaf).",
+  d_install_android_firefox_2: "Tapiwch <strong>Gosod</strong> neu <strong>Ychwanegu i’r Sgrin&nbsp;Gartref</strong>.",
+  d_install_android_firefox_3: "Cadarnhewch — bydd yr eicon yn ymddangos yn eich drôr apiau, fel unrhyw ap arall.",
+  d_install_android_1: "Tapiwch y ddewislen <strong>tri dot</strong> (dde uchaf).",
+  d_install_android_2: "Tapiwch <strong>Gosod ap</strong> (neu <strong>Ychwanegu i’r Sgrin&nbsp;Gartref</strong> ar Chrome hŷn).",
+  d_install_android_3: "Cadarnhewch — bydd yr eicon yn ymddangos yn eich drôr apiau a’ch sgrin gartref.",
+  d_install_firefox_1: "Nid yw Firefox yn gosod gwefannau fel ap annibynnol.",
+  d_install_firefox_2: "Gosodwch ef fel eich tudalen gartref yn lle: dewislen <strong>☰</strong> &rarr; Gosodiadau &rarr; Cartref &rarr; Tudalen gartref &amp; ffenestri newydd &rarr; URLau Custom, yna rhowch y cyfeiriad hwn.",
+  d_install_chromium_1: "Chwiliwch am yr <strong>eicon gosod</strong> (monitor bach gyda saeth i lawr) yn y bar cyfeiriad.",
+  d_install_chromium_2: "Cliciwch ef a dewiswch <strong>Gosod</strong> yn y ffenestr naid.",
+  d_install_chromium_3: "Bydd yr ap wedyn yn agor yn ei ffenestr ei hun &mdash; fel cymhwysiad annibynnol.",
+
   // Search placeholder
   d_searchPlaceholder: "Chwiliad preifat yma...",
 };

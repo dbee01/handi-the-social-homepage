@@ -460,6 +460,26 @@ var LANG = {
   d_msg_6: "📻 Balbhaigh fuaim an leathanach baile seo trí chliceáil ar dheilbhín an chainteora sa bhuntásc.",
   d_msg_close: "Dún an teachtaireacht",
 
+  // PWA install banner
+  d_installTitle: "Suiteáil Handi Homepage ar do ghléas",
+  d_install: "Suiteáil",
+  d_close: "Dún",
+  d_installDismiss: "Díbh an meirge suiteála",
+  d_install_ios_1: "Spreag an cnaipe <strong>Comhroinn</strong> (an chearnóg le saighead suas).",
+  d_install_ios_2: "Scrollaigh síos agus spreag <strong>Cuir leis an Scáileán&nbsp;Baile</strong>.",
+  d_install_ios_3: "Deimhnigh an t-ainm, ansin spreag <strong>Cuir leis</strong> ag an mbarr ar dheis.",
+  d_install_android_firefox_1: "Spreag an roghchlár <strong>trí phonc</strong> (ag an mbarr ar dheis).",
+  d_install_android_firefox_2: "Spreag <strong>Suiteáil</strong> nó <strong>Cuir leis an Scáileán&nbsp;Baile</strong>.",
+  d_install_android_firefox_3: "Deimhnigh — beidh an deilbhín le feiceáil i do tharraiceán aipeanna, díreach mar aon aip eile.",
+  d_install_android_1: "Spreag an roghchlár <strong>trí phonc</strong> (ag an mbarr ar dheis).",
+  d_install_android_2: "Spreag <strong>Suiteáil aip</strong> (nó <strong>Cuir leis an Scáileán&nbsp;Baile</strong> ar Chrome níos sine).",
+  d_install_android_3: "Deimhnigh — beidh an deilbhín le feiceáil i do tharraiceán aipeanna agus do scáileán baile.",
+  d_install_firefox_1: "Ní shuiteálann Firefox láithreáin ghréasáin mar aip neamhspleách.",
+  d_install_firefox_2: "Socraigh é mar do leathanach baile ina ionad: roghchlár <strong>☰</strong> &rarr; Socruithe &rarr; Baile &rarr; Leathanach baile &amp; fuinneoga nua &rarr; URLanna saincheaptha, ansin cuir isteach an seoladh seo.",
+  d_install_chromium_1: "Cuardaigh an <strong>deilbhín suiteála</strong> (monatóir beag le saighead síos) sa bharra seoltaí.",
+  d_install_chromium_2: "Cliceáil air agus roghnaigh <strong>Suiteáil</strong> san fhuinneog aníos.",
+  d_install_chromium_3: "Osclaíonn an aip ansin ina fuinneog féin &mdash; mar fheidhmchlár neamhspleách.",
+
   // Search placeholder
   d_searchPlaceholder: "Cuardach príobháideach anseo...",
 };

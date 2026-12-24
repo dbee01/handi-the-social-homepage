@@ -443,6 +443,26 @@ var LANG = {
   d_msg_6: "📻 Wycisz dźwięk na tej stronie głównej, klikając ikonę głośnika w stopce.",
   d_msg_close: "Zamknij komunikat",
 
+  // PWA install banner
+  d_installTitle: "Zainstaluj Handi Homepage na swoim urządzeniu",
+  d_install: "Zainstaluj",
+  d_close: "Zamknij",
+  d_installDismiss: "Odrzuć baner instalacji",
+  d_install_ios_1: "Dotknij przycisku <strong>Udostępnij</strong> (kwadrat ze strzałką w górę).",
+  d_install_ios_2: "Przewiń w dół i dotknij <strong>Dodaj do ekranu&nbsp;głównego</strong>.",
+  d_install_ios_3: "Potwierdź nazwę, a następnie dotknij <strong>Dodaj</strong> w prawym górnym rogu.",
+  d_install_android_firefox_1: "Dotknij menu <strong>trzech kropek</strong> (prawy górny róg).",
+  d_install_android_firefox_2: "Dotknij <strong>Zainstaluj</strong> lub <strong>Dodaj do ekranu&nbsp;głównego</strong>.",
+  d_install_android_firefox_3: "Potwierdź — ikona pojawi się w szufladzie aplikacji, jak każda inna aplikacja.",
+  d_install_android_1: "Dotknij menu <strong>trzech kropek</strong> (prawy górny róg).",
+  d_install_android_2: "Dotknij <strong>Zainstaluj aplikację</strong> (lub <strong>Dodaj do ekranu&nbsp;głównego</strong> w starszym Chrome).",
+  d_install_android_3: "Potwierdź — ikona pojawi się w szufladzie aplikacji i na ekranie głównym.",
+  d_install_firefox_1: "Firefox nie instaluje stron internetowych jako samodzielnej aplikacji.",
+  d_install_firefox_2: "Ustaw ją zamiast tego jako stronę główną: menu <strong>☰</strong> &rarr; Ustawienia &rarr; Start &rarr; Strona główna &amp; nowe okna &rarr; Niestandardowe adresy URL, a następnie wpisz ten adres.",
+  d_install_chromium_1: "Poszukaj <strong>ikony instalacji</strong> (mały monitor ze strzałką w dół) na pasku adresu.",
+  d_install_chromium_2: "Kliknij ją i wybierz <strong>Zainstaluj</strong> w wyskakującym okienku.",
+  d_install_chromium_3: "Aplikacja otworzy się we własnym oknie &mdash; jak samodzielna aplikacja.",
+
   // Search placeholder
   d_searchPlaceholder: "Prywatne wyszukiwanie tutaj...",
 };

@@ -2,9 +2,9 @@
 # live.sh
 # Deploy helper — rsync the matching repo to the server and restart the app.
 #
-#   live staging  -> PLE app (staging.handihomepage.com)
-#   live senior   -> PLE app (senior.handihomepage.com)
-#   live dazsolar -> WordPress site (dazsolar.com)
+#   live staging    -> PLE app (staging.handihomepage.com)
+#   live senior     -> PLE app (senior.handihomepage.com)
+#   live dazsolar   -> WordPress site (dazsolar.com)
 #
 # Source this and call the function:
 #     source scripts/live.sh && live staging

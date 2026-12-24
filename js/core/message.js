@@ -6,6 +6,13 @@
 
 // js/core/message.js
 (function () {
+  // Translation helper — falls back to the English string when a locale lacks
+  // the key (window.t is provided by lang/loader.js).
+  function tr(key, english) {
+    var t = window.t || function (k, f) { return f || k; };
+    return t(key, english);
+  }
+
   // Detect browser type and platform.
   function getBrowserInfo() {
     const ua = navigator.userAgent;
@@ -42,43 +49,43 @@
     // iOS: every browser routes installs through Share → Add to Home Screen.
     if (info.isIOS) {
       return [
-        "Tap the <strong>Share</strong> button (the square with an up arrow).",
-        "Scroll down and tap <strong>Add to Home&nbsp;Screen</strong>.",
-        "Confirm the name, then tap <strong>Add</strong> in the top right.",
+        tr("d_install_ios_1", "Tap the <strong>Share</strong> button (the square with an up arrow)."),
+        tr("d_install_ios_2", "Scroll down and tap <strong>Add to Home&nbsp;Screen</strong>."),
+        tr("d_install_ios_3", "Confirm the name, then tap <strong>Add</strong> in the top right."),
       ];
     }
 
     // Android Firefox uses its own menu wording.
     if (info.isAndroid && info.browser === "Firefox") {
       return [
-        "Tap the <strong>three-dot</strong> menu (top right).",
-        "Tap <strong>Install</strong> or <strong>Add to Home&nbsp;Screen</strong>.",
-        "Confirm — the icon appears in your app drawer, just like any other app.",
+        tr("d_install_android_firefox_1", "Tap the <strong>three-dot</strong> menu (top right)."),
+        tr("d_install_android_firefox_2", "Tap <strong>Install</strong> or <strong>Add to Home&nbsp;Screen</strong>."),
+        tr("d_install_android_firefox_3", "Confirm — the icon appears in your app drawer, just like any other app."),
       ];
     }
 
     // Android: Chrome, Edge, Brave, Opera, Vivaldi, Samsung Internet, etc.
     if (info.isAndroid) {
       return [
-        "Tap the <strong>three-dot</strong> menu (top right).",
-        "Tap <strong>Install app</strong> (or <strong>Add to Home&nbsp;Screen</strong> on older Chrome).",
-        "Confirm — the icon appears in your app drawer and home screen.",
+        tr("d_install_android_1", "Tap the <strong>three-dot</strong> menu (top right)."),
+        tr("d_install_android_2", "Tap <strong>Install app</strong> (or <strong>Add to Home&nbsp;Screen</strong> on older Chrome)."),
+        tr("d_install_android_3", "Confirm — the icon appears in your app drawer and home screen."),
       ];
     }
 
     // Desktop Firefox does not support installing a site as a standalone app.
     if (info.browser === "Firefox") {
       return [
-        "Firefox doesn't install websites as a standalone app.",
-        "Set it as your homepage instead: menu <strong>☰</strong> &rarr; Settings &rarr; Home &rarr; Homepage &amp; new windows &rarr; Custom URLs, then enter this address.",
+        tr("d_install_firefox_1", "Firefox doesn't install websites as a standalone app."),
+        tr("d_install_firefox_2", "Set it as your homepage instead: menu <strong>☰</strong> &rarr; Settings &rarr; Home &rarr; Homepage &amp; new windows &rarr; Custom URLs, then enter this address."),
       ];
     }
 
     // Desktop Chromium-based browsers (Chrome, Edge, Brave, Opera, Vivaldi).
     return [
-      "Look for the <strong>install icon</strong> (a small monitor with a downward arrow) in the address bar.",
-      "Click it and choose <strong>Install</strong> in the popup.",
-      "The app then opens in its own window &mdash; like a standalone application.",
+      tr("d_install_chromium_1", "Look for the <strong>install icon</strong> (a small monitor with a downward arrow) in the address bar."),
+      tr("d_install_chromium_2", "Click it and choose <strong>Install</strong> in the popup."),
+      tr("d_install_chromium_3", "The app then opens in its own window &mdash; like a standalone application."),
     ];
   }
 
@@ -101,7 +108,7 @@
     const bannerText = document.createElement("span");
     bannerText.className = "notice-box__text";
     bannerText.innerHTML =
-      "<strong>&#x1F4F2; Install HandiHomepage on your device</strong>";
+      "<strong>&#x1F4F2; " + tr("d_installTitle", "Install HandiHomepage on your device") + "</strong>";
 
     const btnGroup = document.createElement("span");
     btnGroup.className = "notice-box__actions";
@@ -109,13 +116,13 @@
     // Single button that flips between "Install" and "Close".
     const toggleBtn = document.createElement("button");
     toggleBtn.className = "notice-box__btn";
-    toggleBtn.textContent = "\u{1F4F2} Install";
+    toggleBtn.textContent = "\u{1F4F2} " + tr("d_install", "Install");
 
     // Small "✕" to permanently dismiss the banner.
     const closeBtn = document.createElement("button");
     closeBtn.className = "notice-box__close";
     closeBtn.textContent = "\u2715";
-    closeBtn.setAttribute("aria-label", "Dismiss install banner");
+    closeBtn.setAttribute("aria-label", tr("d_installDismiss", "Dismiss install banner"));
 
     // The step-by-step instructions live as a direct child of the banner (a
     // flex-wrap container), so `.notice-box__instructions` (flex-basis:100%)
@@ -143,10 +150,10 @@
         });
         instructionsEl.hidden = false;
         // 4. Flip the button to "Close".
-        toggleBtn.textContent = "Close";
+        toggleBtn.textContent = tr("d_close", "Close");
       } else {
         instructionsEl.hidden = true;
-        toggleBtn.textContent = "\u{1F4F2} Install";
+        toggleBtn.textContent = "\u{1F4F2} " + tr("d_install", "Install");
       }
     };
 

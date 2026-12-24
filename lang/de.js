@@ -447,6 +447,26 @@ var LANG = {
   d_msg_6: "📻 Schalten Sie den Ton dieser Startseite stumm, indem Sie das Lautsprechersymbol in der Fußzeile anklicken.",
   d_msg_close: "Nachricht schließen",
 
+  // PWA install banner
+  d_installTitle: "Handi Homepage auf deinem Gerät installieren",
+  d_install: "Installieren",
+  d_close: "Schließen",
+  d_installDismiss: "Installationsbanner verwerfen",
+  d_install_ios_1: "Tippe auf den <strong>Teilen</strong>-Button (das Quadrat mit einem Pfeil nach oben).",
+  d_install_ios_2: "Scrolle nach unten und tippe auf <strong>Zum Home-Bildschirm&nbsp;hinzufügen</strong>.",
+  d_install_ios_3: "Bestätige den Namen und tippe oben rechts auf <strong>Hinzufügen</strong>.",
+  d_install_android_firefox_1: "Tippe auf das <strong>Drei-Punkte</strong>-Menü (oben rechts).",
+  d_install_android_firefox_2: "Tippe auf <strong>Installieren</strong> oder <strong>Zum Home-Bildschirm&nbsp;hinzufügen</strong>.",
+  d_install_android_firefox_3: "Bestätige — das Symbol erscheint in deiner App-Liste, wie jede andere App.",
+  d_install_android_1: "Tippe auf das <strong>Drei-Punkte</strong>-Menü (oben rechts).",
+  d_install_android_2: "Tippe auf <strong>App installieren</strong> (oder <strong>Zum Home-Bildschirm&nbsp;hinzufügen</strong> bei älterem Chrome).",
+  d_install_android_3: "Bestätige — das Symbol erscheint in deiner App-Liste und auf dem Home-Bildschirm.",
+  d_install_firefox_1: "Firefox installiert Websites nicht als eigenständige App.",
+  d_install_firefox_2: "Lege es stattdessen als Startseite fest: Menü <strong>☰</strong> &rarr; Einstellungen &rarr; Start &rarr; Startseite &amp; neue Fenster &rarr; Eigene URLs und gib diese Adresse ein.",
+  d_install_chromium_1: "Achte auf das <strong>Installations-Symbol</strong> (ein kleiner Monitor mit einem Pfeil nach unten) in der Adressleiste.",
+  d_install_chromium_2: "Klicke darauf und wähle <strong>Installieren</strong> im Popup.",
+  d_install_chromium_3: "Die App öffnet sich dann in einem eigenen Fenster &mdash; wie eine eigenständige Anwendung.",
+
   // Search placeholder
   d_searchPlaceholder: "Private Suche hier...",
 };

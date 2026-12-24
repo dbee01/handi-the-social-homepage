@@ -240,11 +240,65 @@ Copy `.env.example` to `.env`. The `.env` file is gitignored — never commit re
 
 ---
 
+## ChatGPT image host (`img.handihomepage.com`)
+
+A small, **standalone** HTTP layer that lets ChatGPT hand us a generated image and get back a public URL we host.
+
+### Flow
+
+```
+ChatGPT creates an image (OpenAI returns a hosted URL)
+  → POST https://img.handihomepage.com/api/chatgpt/upload
+        Header:  X-Shared-Token: <secret>
+        Body:    { "image_url": "<OpenAI image url>" }
+  → server stores it under <IMAGE_ROOT>/chatgpt/<file>
+  → 201 { "url": "https://img.handihomepage.com/api/file?name=<file>" }
+```
+
+### Run
+
+`npm start` boots both the main app **and** the image host (via `start.js`), so nothing extra is needed locally:
+
+```bash
+npm start                 # server.js on :8080 + img-server on :8081
+```
+
+Or run the image host on its own:
+
+```bash
+npm run img-server        # img-server/index.js only
+```
+
+### Configuration
+
+Set via the host's environment (e.g. Hostinger's env editor) — no on-disk `.env` is read:
+
+| Variable | Purpose |
+|---|---|
+| `CHATGPT_SHARED_SECRET` | Shared secret ChatGPT must present (required). |
+| `IMAGE_ROOT` | Dir holding `chatgpt/`; on Hostinger, the site's `public_html`. |
+| `PUBLIC_BASE_URL` | Origin used for returned URLs (default `https://img.handihomepage.com`). |
+| `IMG_PORT` | Image-host port (default `8081`; independent of `PORT`). |
+| `CHATGPT_IMAGE_MAX_BYTES` | Max accepted image size (default `25 MB`). |
+
+### Deploy
+
+The image host is its own Hostinger Node.js app. Zip `img-server/` and upload it
+via Hostinger's deploy (`zip -r img-server.zip index.js package.json`).
+
+See `img-server/README.md` for endpoints and ChatGPT-side notes.
+
+---
+
 ## File Index
 
 ```
 ple/
 ├── server.js                  # Express API server + static hosting
+├── start.js                   # Boots server.js + img-server together (npm start)
+├── img-server/                # Standalone image host (img.handihomepage.com)
+│   ├── index.js               #   image upload/store endpoint
+│   └── README.md
 ├── app.js                     # App entry
 ├── vite.config.js             # Vite dev server + /api proxy
 ├── package.json

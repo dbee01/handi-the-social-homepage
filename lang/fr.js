@@ -441,6 +441,26 @@ var LANG = {
   d_msg_6: "📻 Coupez le son de cette page d’accueil en cliquant sur l’icône du haut-parleur dans le pied de page.",
   d_msg_close: "Fermer le message",
 
+  // PWA install banner
+  d_installTitle: "Installez Handi Homepage sur votre appareil",
+  d_install: "Installer",
+  d_close: "Fermer",
+  d_installDismiss: "Ignorer la bannière d’installation",
+  d_install_ios_1: "Touchez le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).",
+  d_install_ios_2: "Faites défiler vers le bas et touchez <strong>Ajouter à l’écran&nbsp;d’accueil</strong>.",
+  d_install_ios_3: "Confirmez le nom, puis touchez <strong>Ajouter</strong> en haut à droite.",
+  d_install_android_firefox_1: "Touchez le menu <strong>à trois points</strong> (en haut à droite).",
+  d_install_android_firefox_2: "Touchez <strong>Installer</strong> ou <strong>Ajouter à l’écran&nbsp;d’accueil</strong>.",
+  d_install_android_firefox_3: "Confirmez — l’icône apparaît dans le tiroir d’applications, comme n’importe quelle autre application.",
+  d_install_android_1: "Touchez le menu <strong>à trois points</strong> (en haut à droite).",
+  d_install_android_2: "Touchez <strong>Installer l’application</strong> (ou <strong>Ajouter à l’écran&nbsp;d’accueil</strong> sur les anciens Chrome).",
+  d_install_android_3: "Confirmez — l’icône apparaît dans le tiroir d’applications et sur l’écran d’accueil.",
+  d_install_firefox_1: "Firefox n’installe pas les sites web en tant qu’application autonome.",
+  d_install_firefox_2: "Définissez-le plutôt comme page d’accueil : menu <strong>☰</strong> &rarr; Paramètres &rarr; Accueil &rarr; Page d’accueil &amp; nouvelles fenêtres &rarr; URL personnalisées, puis saisissez cette adresse.",
+  d_install_chromium_1: "Cherchez l’<strong>icône d’installation</strong> (un petit écran avec une flèche vers le bas) dans la barre d’adresse.",
+  d_install_chromium_2: "Cliquez dessus et choisissez <strong>Installer</strong> dans la fenêtre contextuelle.",
+  d_install_chromium_3: "L’application s’ouvre alors dans sa propre fenêtre &mdash; comme une application autonome.",
+
   // Search placeholder
   d_searchPlaceholder: "Recherche privée ici...",
 };

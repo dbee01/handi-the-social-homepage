@@ -181,7 +181,7 @@
     // index.html and maps to the bundled /css/*.css stylesheets.
     if ((v = qs.get("theme") || qs.get("style"))) {
       v = v.trim().toLowerCase().replace(/\.css$/i, "");
-      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1"];
+      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1", "seniors", "opensource", "liverpool", "privacy", "gaa", "linux", "cooking", "rugby"];
       if (themeKeys.indexOf(v) !== -1) {
         try {
           window.handiNs.set("handiTheme", v);
@@ -590,7 +590,10 @@
         "llm",
         "cast",
         "newsletter",
-        "phone",
+        "events",
+        "fitness",
+        "github-user",
+        "github-repo",
         "handi-phone",
         "sim-phone",
         "channel1",
@@ -761,7 +764,12 @@
         localStorage.setItem("handiPackModules", JSON.stringify(grantedModules));
       } catch (e) {}
     } else {
+      // Not an admin pack (unsigned or public-signature): revoke any previous
+      // premium grant AND clear the admin/verified flags so a stale flag left
+      // by an earlier admin pack can't broaden the granted set on this one.
       try { localStorage.removeItem("handiPackModules"); } catch (e) {}
+      try { localStorage.removeItem("handiPackAdmin"); } catch (e) {}
+      try { localStorage.removeItem("handiPackVerified"); } catch (e) {}
     }
 
     // NOTE: no reload / clean-URL redirect here. All pack state is written to

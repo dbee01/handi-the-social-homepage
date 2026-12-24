@@ -440,6 +440,26 @@ var LANG = {
   d_msg_6: "📻 Silencie o áudio desta página inicial clicando no ícone do altifalante no rodapé.",
   d_msg_close: "Fechar mensagem",
 
+  // PWA install banner
+  d_installTitle: "Instale o Handi Homepage no seu dispositivo",
+  d_install: "Instalar",
+  d_close: "Fechar",
+  d_installDismiss: "Dispensar faixa de instalação",
+  d_install_ios_1: "Toque no botão <strong>Partilhar</strong> (o quadrado com uma seta para cima).",
+  d_install_ios_2: "Desça e toque em <strong>Adicionar ao ecrã&nbsp;principal</strong>.",
+  d_install_ios_3: "Confirme o nome e toque em <strong>Adicionar</strong> no canto superior direito.",
+  d_install_android_firefox_1: "Toque no menu de <strong>três pontos</strong> (canto superior direito).",
+  d_install_android_firefox_2: "Toque em <strong>Instalar</strong> ou <strong>Adicionar ao ecrã&nbsp;principal</strong>.",
+  d_install_android_firefox_3: "Confirme — o ícone aparece na gaveta de aplicações, como qualquer outra aplicação.",
+  d_install_android_1: "Toque no menu de <strong>três pontos</strong> (canto superior direito).",
+  d_install_android_2: "Toque em <strong>Instalar aplicação</strong> (ou <strong>Adicionar ao ecrã&nbsp;principal</strong> no Chrome antigo).",
+  d_install_android_3: "Confirme — o ícone aparece na gaveta de aplicações e no ecrã principal.",
+  d_install_firefox_1: "O Firefox não instala sites como uma aplicação autónoma.",
+  d_install_firefox_2: "Defina-o antes como página inicial: menu <strong>☰</strong> &rarr; Definições &rarr; Início &rarr; Página inicial &amp; novas janelas &rarr; URLs personalizados e introduza este endereço.",
+  d_install_chromium_1: "Procure o <strong>ícone de instalação</strong> (um pequeno monitor com uma seta para baixo) na barra de endereço.",
+  d_install_chromium_2: "Clique nele e escolha <strong>Instalar</strong> no pop-up.",
+  d_install_chromium_3: "A aplicação abre-se numa janela própria &mdash; como uma aplicação autónoma.",
+
   // Search placeholder
   d_searchPlaceholder: "Pesquisa privada aqui...",
 };

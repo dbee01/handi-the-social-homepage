@@ -441,6 +441,26 @@ var LANG = {
   d_msg_6: "📻 Disattiva l’audio di questa homepage cliccando l’icona dell’altoparlante nel piè di pagina.",
   d_msg_close: "Chiudi messaggio",
 
+  // PWA install banner
+  d_installTitle: "Installa Handi Homepage sul tuo dispositivo",
+  d_install: "Installa",
+  d_close: "Chiudi",
+  d_installDismiss: "Ignora il banner di installazione",
+  d_install_ios_1: "Tocca il pulsante <strong>Condividi</strong> (il quadrato con una freccia verso l’alto).",
+  d_install_ios_2: "Scorri verso il basso e tocca <strong>Aggiungi a schermata&nbsp;Home</strong>.",
+  d_install_ios_3: "Conferma il nome, poi tocca <strong>Aggiungi</strong> in alto a destra.",
+  d_install_android_firefox_1: "Tocca il menu a <strong>tre punti</strong> (in alto a destra).",
+  d_install_android_firefox_2: "Tocca <strong>Installa</strong> o <strong>Aggiungi a schermata&nbsp;Home</strong>.",
+  d_install_android_firefox_3: "Conferma: l’icona apparirà nel cassetto delle app, come qualsiasi altra app.",
+  d_install_android_1: "Tocca il menu a <strong>tre punti</strong> (in alto a destra).",
+  d_install_android_2: "Tocca <strong>Installa app</strong> (o <strong>Aggiungi a schermata&nbsp;Home</strong> su vecchie versioni di Chrome).",
+  d_install_android_3: "Conferma: l’icona apparirà nel cassetto delle app e nella schermata Home.",
+  d_install_firefox_1: "Firefox non installa i siti web come app autonoma.",
+  d_install_firefox_2: "Impostalo invece come pagina iniziale: menu <strong>☰</strong> &rarr; Impostazioni &rarr; Home &rarr; Pagina iniziale &amp; nuove finestre &rarr; URL personalizzati, quindi inserisci questo indirizzo.",
+  d_install_chromium_1: "Cerca l’<strong>icona di installazione</strong> (un piccolo monitor con una freccia verso il basso) nella barra degli indirizzi.",
+  d_install_chromium_2: "Cliccala e scegli <strong>Installa</strong> nel popup.",
+  d_install_chromium_3: "L’app si apre quindi in una finestra propria &mdash; come un’applicazione autonoma.",
+
   // Search placeholder
   d_searchPlaceholder: "Ricerca privata qui...",
 };

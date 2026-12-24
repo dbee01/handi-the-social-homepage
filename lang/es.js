@@ -446,6 +446,26 @@ var LANG = {
   d_msg_6: "📻 Silencie el audio de esta página de inicio haciendo clic en el icono del altavoz del pie de página.",
   d_msg_close: "Cerrar mensaje",
 
+  // PWA install banner
+  d_installTitle: "Instala Handi Homepage en tu dispositivo",
+  d_install: "Instalar",
+  d_close: "Cerrar",
+  d_installDismiss: "Descartar aviso de instalación",
+  d_install_ios_1: "Toca el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba).",
+  d_install_ios_2: "Desplázate hacia abajo y toca <strong>Añadir a pantalla&nbsp;de inicio</strong>.",
+  d_install_ios_3: "Confirma el nombre y toca <strong>Añadir</strong> arriba a la derecha.",
+  d_install_android_firefox_1: "Toca el menú de <strong>tres puntos</strong> (arriba a la derecha).",
+  d_install_android_firefox_2: "Toca <strong>Instalar</strong> o <strong>Añadir a pantalla&nbsp;de inicio</strong>.",
+  d_install_android_firefox_3: "Confirma: el icono aparecerá en el cajón de aplicaciones, como cualquier otra app.",
+  d_install_android_1: "Toca el menú de <strong>tres puntos</strong> (arriba a la derecha).",
+  d_install_android_2: "Toca <strong>Instalar aplicación</strong> (o <strong>Añadir a pantalla&nbsp;de inicio</strong> en Chrome antiguo).",
+  d_install_android_3: "Confirma: el icono aparecerá en el cajón de aplicaciones y en la pantalla de inicio.",
+  d_install_firefox_1: "Firefox no instala sitios web como aplicación independiente.",
+  d_install_firefox_2: "Establécelo como página de inicio: menú <strong>☰</strong> &rarr; Ajustes &rarr; Inicio &rarr; Página de inicio &amp; nuevas ventanas &rarr; URL personalizadas y escribe esta dirección.",
+  d_install_chromium_1: "Busca el <strong>icono de instalación</strong> (un pequeño monitor con una flecha hacia abajo) en la barra de direcciones.",
+  d_install_chromium_2: "Haz clic y elige <strong>Instalar</strong> en la ventana emergente.",
+  d_install_chromium_3: "La aplicación se abrirá en su propia ventana &mdash; como una aplicación independiente.",
+
   // Search placeholder
   d_searchPlaceholder: "Búsqueda privada aquí...",
 };

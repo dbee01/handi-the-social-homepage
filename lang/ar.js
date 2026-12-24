@@ -439,6 +439,26 @@ var LANG = {
   d_msg_6: "📻 اكتم صوت هذه الصفحة الرئيسية بالنقر على أيقونة مكبر الصوت في التذييل.",
   d_msg_close: "إغلاق الرسالة",
 
+  // PWA install banner
+  d_installTitle: "تثبيت Handi Homepage على جهازك",
+  d_install: "تثبيت",
+  d_close: "إغلاق",
+  d_installDismiss: "تجاهل شريط التثبيت",
+  d_install_ios_1: "اضغط زر <strong>مشاركة</strong> (المربع الذي يحتوي على سهم لأعلى).",
+  d_install_ios_2: "مرر لأسفل واضغط <strong>إضافة إلى الشاشة&nbsp;الرئيسية</strong>.",
+  d_install_ios_3: "أكّد الاسم، ثم اضغط <strong>إضافة</strong> في أعلى اليمين.",
+  d_install_android_firefox_1: "اضغط قائمة <strong>النقاط الثلاث</strong> (أعلى اليمين).",
+  d_install_android_firefox_2: "اضغط <strong>تثبيت</strong> أو <strong>إضافة إلى الشاشة&nbsp;الرئيسية</strong>.",
+  d_install_android_firefox_3: "أكّد — سيظهر الرمز في درج التطبيقات، مثل أي تطبيق آخر.",
+  d_install_android_1: "اضغط قائمة <strong>النقاط الثلاث</strong> (أعلى اليمين).",
+  d_install_android_2: "اضغط <strong>تثبيت التطبيق</strong> (أو <strong>إضافة إلى الشاشة&nbsp;الرئيسية</strong> على إصدارات Chrome القديمة).",
+  d_install_android_3: "أكّد — سيظهر الرمز في درج التطبيقات والشاشة الرئيسية.",
+  d_install_firefox_1: "لا يثبّت Firefox المواقع كتطبيق مستقل.",
+  d_install_firefox_2: "اجعلها بدلاً من ذلك صفحتك الرئيسية: القائمة <strong>☰</strong> &rarr; الإعدادات &rarr; البداية &rarr; الصفحة الرئيسية &amp; النوافذ الجديدة &rarr; عناوين URL مخصصة، ثم أدخل هذا العنوان.",
+  d_install_chromium_1: "ابحث عن <strong>رمز التثبيت</strong> (شاشة صغيرة مع سهم لأسفل) في شريط العنوان.",
+  d_install_chromium_2: "انقر عليه واختر <strong>تثبيت</strong> في النافذة المنبثقة.",
+  d_install_chromium_3: "سيفتح التطبيق بعد ذلك في نافذة خاصة به &mdash; مثل تطبيق مستقل.",
+
   // Search placeholder
   d_searchPlaceholder: "بحث خاص هنا...",
 };
