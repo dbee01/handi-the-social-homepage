@@ -587,6 +587,8 @@
         "chat",
         "task",
         "flip",
+        "lemmy",
+        "email",
         "llm",
         "cast",
         "newsletter",
