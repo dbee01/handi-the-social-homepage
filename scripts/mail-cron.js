@@ -59,11 +59,13 @@ function loadEnvFile(envPath) {
 }
 // Candidate .env files, highest priority first (mirrors server.js):
 //   1. .env next to this script (repo/deploy copy).
-//   2. A STABLE file at ../../../../.env — the hbuilds-level shared .env that
-//      Hostinger's env editor writes and that survives `hbuilds/current`
-//      symlink swaps (scripts/ -> nodejs -> <uuid> -> versions -> hbuilds).
+//   2. hbuilds/config/.env — where Hostinger's "Environment Variables" tool
+//      actually writes (survives `hbuilds/current` symlink swaps).
+//   3. hbuilds/.env — older/simple fallback.
+//   (scripts/ -> nodejs -> <uuid> -> versions -> hbuilds)
 const envCandidates = [
   path.join(__dirname, ".env"),
+  path.join(__dirname, "..", "..", "..", "..", "config", ".env"),
   path.join(__dirname, "..", "..", "..", "..", ".env"),
 ];
 for (const envPath of envCandidates) {
