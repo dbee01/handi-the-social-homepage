@@ -237,38 +237,23 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
-// Activate — clean old caches, take control. When this activation replaced a
-// previous version (i.e. a real deploy), tell every open tab to reload so they
-// stop running the old code. A first install has no previous caches, so it
-// does not reload anything.
+// Activate — clean old caches and take control. A fresh deploy takes effect
+// on the next navigation; open tabs are NOT auto-reloaded (that caused a
+// visible page jump). `clients.claim()` makes the new worker control all
+// currently-open tabs immediately so their *next* request uses fresh code.
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => {
-        const hadPrevious = keys.some((key) => key !== CACHE);
-        return Promise.all(
+      .then((keys) =>
+        Promise.all(
           keys
             .filter((key) => key !== CACHE)
             .map((key) => caches.delete(key)),
-        ).then(() => ({ hadPrevious }));
-      })
-      .then(({ hadPrevious }) => self.clients.claim().then(() => hadPrevious))
-      .then((hadPrevious) => {
-        const jobs = [];
-        if (hadPrevious) {
-          jobs.push(
-            self.clients
-              .matchAll({ type: "window" })
-              .then((clients) =>
-                clients.forEach((c) => c.postMessage({ type: "update" })),
-              ),
-          );
-        }
-        // Let open tabs know about any requests still waiting to be sent.
-        jobs.push(notifyQueueCount());
-        return Promise.all(jobs);
-      }),
+        ),
+      )
+      .then(() => self.clients.claim())
+      .then(() => notifyQueueCount()),
   );
 });
 
