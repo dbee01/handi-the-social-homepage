@@ -23,7 +23,52 @@
 
 import { ImapFlow } from "imapflow";
 import fs from "node:fs/promises";
+import fsSync from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// ESM has no `__dirname` — derive it from the module URL.
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env the same way server.js does, so Hostinger's env editor (or a
+// server-local .env) can supply MAIL_USER / MAIL_PASS without them ever being
+// committed to the repo or passed on the cron command line.
+function loadEnvFile(envPath) {
+  try {
+    const content = fsSync.readFileSync(envPath, "utf8");
+    for (const line of content.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx < 1) continue;
+      const key = trimmed.substring(0, eqIdx).trim();
+      let val = trimmed.substring(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+// Candidate .env files, highest priority first (mirrors server.js):
+//   1. .env next to this script (repo/deploy copy).
+//   2. A STABLE file at ../../../../.env — the hbuilds-level shared .env that
+//      Hostinger's env editor writes and that survives `hbuilds/current`
+//      symlink swaps (scripts/ -> nodejs -> <uuid> -> versions -> hbuilds).
+const envCandidates = [
+  path.join(__dirname, ".env"),
+  path.join(__dirname, "..", "..", "..", "..", ".env"),
+];
+for (const envPath of envCandidates) {
+  if (fsSync.existsSync(envPath)) loadEnvFile(envPath);
+}
 
 const HOST = process.env.MAIL_HOST || "imap.hostinger.com";
 const PORT = Number(process.env.MAIL_PORT || 993);
@@ -34,7 +79,7 @@ const OUT =
   path.resolve(__dirname, "..", "..", "..", "feeds", "inbox.xml");
 const MAX = Number(process.env.MAIL_MAX || 8);
 const FEED_TITLE = process.env.MAIL_FEED_TITLE || "Inbox";
-const FEED_LINK = process.env.MAIL_FEED_LINK || "https://mail.hostinger.com/";
+const FEED_LINK = process.env.MAIL_FEED_LINK || "https://senior.handihomepage.com/";
 
 if (!USER || !PASS) {
   console.error("MAIL_USER and MAIL_PASS must be set");
