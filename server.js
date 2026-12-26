@@ -264,6 +264,22 @@ app.get("/manifests/cork.manifest.json", (req, res) => {
   );
 });
 
+// Inbox RSS feed written by the Hostinger mailbox cron (scripts/mail-cron.js).
+// The feed lives in a deploy-stable location OUTSIDE the versioned hbuilds app
+// dir so it survives the `hbuilds/current` symlink swaps on every deploy:
+//   .../hbuilds/feeds/inbox.xml
+// It can't be served by express.static(__dirname), so it gets its own route.
+const HOSTING_FEED_DIR = path.resolve(__dirname, "..", "..", "..", "feeds");
+app.get("/feeds/inbox.xml", (req, res) => {
+  res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.type("application/rss+xml");
+  res.sendFile(path.join(HOSTING_FEED_DIR, "inbox.xml"), (err) => {
+    if (err) {
+      res.status(404).send("Inbox feed not available yet.");
+    }
+  });
+});
+
 // index:false — let the app.get("/") route below handle / so it can inject
 // pack-specific social-graph tags; static middleware must not serve index.html.
 app.use(express.static(staticPath, { index: false }));

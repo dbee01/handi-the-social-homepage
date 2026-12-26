@@ -15,7 +15,7 @@
  *   MAIL_PORT        IMAP port            (default 993)
  *   MAIL_USER        full email address   (required)
  *   MAIL_PASS        mailbox password     (required)
- *   MAIL_OUT         path to write RSS    (default public/feeds/inbox.xml)
+ *   MAIL_OUT         path to write RSS    (default ../../../../feeds/inbox.xml)
  *   MAIL_MAX         max messages to read (default 5)
  *   MAIL_FEED_TITLE  feed <title>         (default "Inbox")
  *   MAIL_FEED_LINK   feed <link>          (default https://yourdomain/)
@@ -29,10 +29,12 @@ const HOST = process.env.MAIL_HOST || "imap.hostinger.com";
 const PORT = Number(process.env.MAIL_PORT || 993);
 const USER = process.env.MAIL_USER;
 const PASS = process.env.MAIL_PASS;
-const OUT = process.env.MAIL_OUT || path.join(process.cwd(), "public/feeds/inbox.xml");
+const OUT =
+  process.env.MAIL_OUT ||
+  path.resolve(__dirname, "..", "..", "..", "feeds", "inbox.xml");
 const MAX = Number(process.env.MAIL_MAX || 8);
 const FEED_TITLE = process.env.MAIL_FEED_TITLE || "Inbox";
-const FEED_LINK = process.env.MAIL_FEED_LINK || "https://senior.handihomepage.com/";
+const FEED_LINK = process.env.MAIL_FEED_LINK || "https://mail.hostinger.com/";
 
 if (!USER || !PASS) {
   console.error("MAIL_USER and MAIL_PASS must be set");
