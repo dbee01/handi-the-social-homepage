@@ -1,9 +1,9 @@
-const CACHE = "ple-v43";
+const CACHE = "ple-v44";
 
 // Manual bump per deploy (you deploy from your working copy, not git). Always
 // raise CACHE before deploying so browsers pick up a changed service worker.
-const UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
-let lastUpdateCheck = 0;
+// No update throttle: a fresh deploy should reach every browser immediately,
+// not up to a day later. `scheduleUpdateCheck` therefore always calls update().
 
 // NOTE: cache.addAll() is all-or-nothing — every path below MUST exist on the
 // server or the whole precache silently fails (only a warning is logged).
@@ -421,11 +421,10 @@ async function offlinePage(request) {
   return home || null;
 }
 
-// Throttled check for a newer service worker (manual CACHE bumps = deploy).
+// Check for a newer service worker (manual CACHE bumps = deploy). Runs on
+// every page navigation so deploys roll out immediately rather than after
+// the old 24-hour throttle delay.
 function scheduleUpdateCheck() {
-  const now = Date.now();
-  if (now - lastUpdateCheck < UPDATE_INTERVAL) return;
-  lastUpdateCheck = now;
   self.registration.update().catch(() => {});
 }
 
