@@ -1154,34 +1154,6 @@
                 </div>
             </div>
 
-            <!-- Email Module -->
-            <div class="module-card" data-module="email">
-                <div class="module-header">
-                    <div class="module-title">
-                        <i class="fa-solid fa-envelope"></i>
-                        <h3>Email</h3>
-                    </div>
-                    <div class="toggle-switch">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-                <div class="module-config">
-                    <div class="config-field">
-                        <label for="emailFeedUrl">Inbox RSS feed URL:</label
-                        ><input
-                            type="text"
-                            id="emailFeedUrl"
-                            placeholder="https://yourdomain/feeds/inbox.xml"
-                            inputmode="url"
-                        />
-                        <small>Point this at the RSS file written by scripts/mail-cron.js (your Hostinger mailbox).</small>
-                    </div>
-                    <button class="upload-btn" id="loadEmailBtn" type="button">
-                        📧 Load Inbox
-                    </button>
-                </div>
-            </div>
-
             <!-- Sports Module -->
             <div class="module-card" data-module="sports">
                 <div class="module-header">
@@ -1494,6 +1466,34 @@
         <!-- ============================================================ -->
         <div class="header">
             <h2>Premium Elements (private)</h2>
+        </div>
+
+        <!-- Premium: Email (Hostinger inbox RSS) -->
+        <div class="module-card" data-module="email">
+            <div class="module-header">
+                <div class="module-title">
+                    <i class="fa-solid fa-envelope"></i>
+                    <h3>Email</h3>
+                </div>
+                <div class="toggle-switch">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="module-config">
+                <div class="config-field">
+                    <label for="emailFeedUrl">Inbox RSS feed URL:</label
+                    ><input
+                        type="text"
+                        id="emailFeedUrl"
+                        placeholder="https://yourdomain/feeds/inbox.xml"
+                        inputmode="url"
+                    />
+                    <small>Point this at the RSS file written by scripts/mail-cron.js (your Hostinger mailbox).</small>
+                </div>
+                <button class="upload-btn" id="loadEmailBtn" type="button">
+                    📧 Load Inbox
+                </button>
+            </div>
         </div>
 
         <!-- Premium: SIM Phone (WebRTC / Infobip) -->
