@@ -245,7 +245,12 @@ export default async function initGallery(container) {
     let currentIndex = 0;
 
     const carousel = document.createElement("div");
-    carousel.style.cssText = "display:flex;align-items:center;gap:8px;width:100%;position:relative;";
+    carousel.style.cssText =
+      "display:flex;flex-direction:column;gap:10px;width:100%;";
+
+    const row = document.createElement("div");
+    row.style.cssText =
+      "display:flex;align-items:center;gap:8px;width:100%;position:relative;";
 
     const leftBtn = document.createElement("button");
     leftBtn.className = "gallery-scroll-btn";
@@ -272,10 +277,62 @@ export default async function initGallery(container) {
     fullscreenBtn.setAttribute("aria-label", t("d_fullscreen", "View full screen"));
     fullscreenBtn.title = t("d_fullscreen", "View full screen");
 
-    carousel.appendChild(leftBtn);
-    carousel.appendChild(view);
-    carousel.appendChild(rightBtn);
-    carousel.appendChild(fullscreenBtn);
+    row.appendChild(leftBtn);
+    row.appendChild(view);
+    row.appendChild(rightBtn);
+    row.appendChild(fullscreenBtn);
+    carousel.appendChild(row);
+
+    // Scroll/progress bar at the bottom: click or drag to seek to an image.
+    const progressBar = document.createElement("div");
+    progressBar.className = "gallery-scrollbar";
+    progressBar.style.cssText =
+      "position:relative;height:6px;border-radius:999px;background:color-mix(in srgb, var(--topbar-accent, #0047cc) 12%, transparent);" +
+      "cursor:pointer;flex-shrink:0;";
+    const progressFill = document.createElement("div");
+    progressFill.style.cssText =
+      "position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;" +
+      "background:var(--topbar-accent, #0047cc);transition:width .15s ease;";
+    progressBar.appendChild(progressFill);
+    carousel.appendChild(progressBar);
+
+    function updateProgress() {
+      const total = items.length;
+      const pct = total > 1 ? (currentIndex / (total - 1)) * 100 : 100;
+      progressFill.style.width = pct + "%";
+    }
+
+    function seekTo(index) {
+      if (items.length < 2) return;
+      currentIndex = index;
+      renderItem();
+      updateProgress();
+    }
+
+    progressBar.addEventListener("click", function (e) {
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      seekTo(Math.round(ratio * (items.length - 1)));
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+    });
+
+    (function addDrag() {
+      let dragging = false;
+      function scrub(e) {
+        const rect = progressBar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekTo(Math.round(ratio * (items.length - 1)));
+      }
+      progressBar.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") { dragging = true; progressBar.setPointerCapture(e.pointerId); }
+      });
+      progressBar.addEventListener("pointermove", function (e) {
+        if (dragging) scrub(e);
+      });
+      progressBar.addEventListener("pointerup", function (e) {
+        if (dragging) { dragging = false; scrub(e); if (window.refreshDashboardLayout) window.refreshDashboardLayout(); }
+      });
+    })();
 
     function renderItem() {
       const item = items[currentIndex];
@@ -303,6 +360,7 @@ export default async function initGallery(container) {
       if (!items.length) return;
       currentIndex = (currentIndex + dir + items.length) % items.length;
       renderItem();
+      updateProgress();
       if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
@@ -381,6 +439,7 @@ export default async function initGallery(container) {
         item.caption || "";
       ensureLightbox().querySelector(".gallery-lb-counter").textContent =
         lightboxIndex + 1 + " / " + items.length;
+      updateProgress();
     }
 
     function startLightboxRotation() {
@@ -410,7 +469,53 @@ export default async function initGallery(container) {
 
     fullscreenBtn.addEventListener("click", openLightbox);
 
+    // Click the image to advance to the next image (prevent the wrapping link
+    // from navigating so the image behaves like a slideshow).
+    view.addEventListener("click", function (e) {
+      var img = e.target.closest(".gallery-slide-img");
+      if (img) {
+        e.preventDefault();
+        e.stopPropagation();
+        go(1);
+      }
+    });
+
+    // Swipe left/right to page through images (touch + mouse drag).
+    (function addSwipe() {
+      var startX = null;
+      var startY = null;
+      view.addEventListener("touchstart", function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      view.addEventListener("touchend", function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        startX = startY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          go(dx < 0 ? 1 : -1);
+        }
+      });
+      view.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") {
+          startX = e.clientX;
+          startY = e.clientY;
+        }
+      });
+      view.addEventListener("pointerup", function (e) {
+        if (startX === null || e.pointerType !== "mouse") return;
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        startX = startY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          go(dx < 0 ? 1 : -1);
+        }
+      });
+    })();
+
     renderItem();
+    updateProgress();
     return carousel;
   }
 

@@ -327,15 +327,69 @@ export default async function initMastodon(container) {
       carousel.appendChild(rightBtn);
       content.appendChild(carousel);
 
+      // Scroll/progress bar at the bottom: click or drag to seek to a post.
+      var progressBar = document.createElement("div");
+      progressBar.className = "mastodon-scrollbar";
+      progressBar.style.cssText =
+        "position:relative;height:6px;border-radius:999px;background:color-mix(in srgb, var(--topbar-accent, #0047cc) 12%, transparent);" +
+        "margin:10px 0 0;cursor:pointer;flex-shrink:0;";
+      var progressFill = document.createElement("div");
+      progressFill.style.cssText =
+        "position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;" +
+        "background:var(--topbar-accent, #0047cc);transition:width .15s ease;";
+      progressBar.appendChild(progressFill);
+      content.appendChild(progressBar);
+
+      function updateProgress() {
+        var total = posts.length;
+        var pct = total > 1 ? (currentIndex / (total - 1)) * 100 : 100;
+        progressFill.style.width = pct + "%";
+      }
+
+      function seekTo(index) {
+        if (posts.length < 2) return;
+        currentIndex = index;
+        renderPost();
+        updateProgress();
+      }
+
+      progressBar.addEventListener("click", function (e) {
+        var rect = progressBar.getBoundingClientRect();
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekTo(Math.round(ratio * (posts.length - 1)));
+        if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+      });
+
+      (function addDrag() {
+        var dragging = false;
+        function scrub(e) {
+          var rect = progressBar.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          seekTo(Math.round(ratio * (posts.length - 1)));
+        }
+        progressBar.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse") { dragging = true; progressBar.setPointerCapture(e.pointerId); }
+        });
+        progressBar.addEventListener("pointermove", function (e) {
+          if (dragging) scrub(e);
+        });
+        progressBar.addEventListener("pointerup", function (e) {
+          if (dragging) { dragging = false; scrub(e); if (window.refreshDashboardLayout) window.refreshDashboardLayout(); }
+        });
+      })();
+
       function renderPost() {
         var p = posts[currentIndex];
         if (!p) {
           postView.innerHTML = "";
           return;
         }
+        const imgHtml = p.image
+          ? `<img class="mastodon-image" src="${escapeHtml(p.image)}" alt="" style="width:100%;height:var(--media-height);object-fit:contain;border-radius:8px;cursor:pointer;" onerror="this.onerror=null;this.style.display='none';">`
+          : `<div class="mastodon-image" style="width:100%;height:var(--media-height);border-radius:8px;background-color:color-mix(in srgb, var(--topbar-accent, #0047cc) 8%, transparent);cursor:pointer;"></div>`;
         postView.innerHTML = `
           <div class="mastodon-item" style="margin-bottom:0;padding:16px;border-radius:12px;display:flex;flex-direction:column;flex-wrap:nowrap;align-content:center;align-items:center;text-align:center;gap:12px;">
-            <img class="mastodon-image" src="${p.image || "/images/noimage.svg"}" alt="" style="width:100%;height:var(--media-height);object-fit:${p.image ? "contain" : "cover"};border-radius:8px;" onerror="this.onerror=null;this.src='/images/noimage.svg';this.style.objectFit='cover';">
+            ${imgHtml}
             <div class="mastodon-body" style="flex:1;">
               <a class="mastodon-title" href="${p.link}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a>
               ${p.provider ? `<div class="mastodon-provider">${escapeHtml(p.provider)}</div>` : ""}
@@ -349,6 +403,7 @@ export default async function initMastodon(container) {
         if (!posts.length) return;
         currentIndex = (currentIndex + dir + posts.length) % posts.length;
         renderPost();
+        updateProgress();
         if (window.refreshDashboardLayout) window.refreshDashboardLayout();
       }
 
@@ -359,7 +414,49 @@ export default async function initMastodon(container) {
         go(1);
       });
 
+      // Click the post image to advance to the next post.
+      postView.addEventListener("click", function (e) {
+        if (e.target.closest(".mastodon-image")) {
+          go(1);
+        }
+      });
+
+      // Swipe left/right to page through posts (touch + mouse drag).
+      (function addSwipe() {
+        var startX = null;
+        var startY = null;
+        postView.addEventListener("touchstart", function (e) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        postView.addEventListener("touchend", function (e) {
+          if (startX === null) return;
+          var dx = e.changedTouches[0].clientX - startX;
+          var dy = e.changedTouches[0].clientY - startY;
+          startX = startY = null;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            go(dx < 0 ? 1 : -1);
+          }
+        });
+        postView.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse") {
+            startX = e.clientX;
+            startY = e.clientY;
+          }
+        });
+        postView.addEventListener("pointerup", function (e) {
+          if (startX === null || e.pointerType !== "mouse") return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          startX = startY = null;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            go(dx < 0 ? 1 : -1);
+          }
+        });
+      })();
+
       renderPost();
+      updateProgress();
 
       // Hook up the change server button in the header
       var changeBtn = content.querySelector("#mastodonChangeServer");
