@@ -40,16 +40,17 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "gtfs": "^4.20.2",
-    "imapflow": "^1.0.199",
+    "imapflow": "^2.15.2",
     "infobip-rtc": "^2.7.35",
     "jszip": "^3.10.1",
     "matrix-js-sdk": "38.2.0",
     "protobufjs": "^7.6.2",
     "rrule": "^2.8.1",
-    "stripe": "^22.2.3",
-    "vite": "^8.0.14"
+    "stripe": "^22.2.3"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
   "overrides": {
     "glob": "^14.0.6",
     "body-parser": "^2.4.0",
