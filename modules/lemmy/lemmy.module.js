@@ -91,13 +91,13 @@ function formatDate(raw) {
   });
 }
 
-// Trim a description to its first two sentences (up to and including the
-// second '.', '!' or '?' terminator), so cards show a short teaser only.
+// Trim a description to the first '.' full stop (up to and including the
+// first '.'), so cards show a short teaser only.
 function firstTwoSentences(text) {
   if (!text) return "";
-  const matches = text.match(/[^.!?]+[.!?]+/g);
-  if (!matches) return text;
-  return matches.slice(0, 2).join(" ").trim();
+  const idx = text.indexOf(".");
+  if (idx === -1) return text;
+  return text.slice(0, idx + 1).trim();
 }
 
 // Lemmy feeds identify the author as an actor URL like
