@@ -1,0 +1,23 @@
+/* Linux theme — penguin yellow on near-black. */
+:root {--primary:#F5B800;--secondary:#252525;--tertiary:#E5E5E5;--text:#FAFAFA;--background:#111111;--surface:#1a1a1a;--surface-alt:#141414;--text-muted:#b8b8b8;--muted:#b8b8b8;--topbar-accent:#F5B800;color-scheme:dark;}
+body {background-color:#111111!important;color:#fafafa!important;font-family:Inter,system-ui,sans-serif!important;}
+header {background:linear-gradient(160deg,#1a1a1a 0%,#111111 100%)!important;border-bottom:3px solid #F5B800!important;min-height:320px!important;}
+.header-banner-bg {opacity:.95!important;mask-image:linear-gradient(#000 65%,transparent);}
+
+.search-wrapper {background:#1c1c1c!important;border:1px solid #555!important;border-radius:40px!important;box-shadow:0 6px 22px #0009!important;}
+#searchInput {color:#fafafa!important;} #searchInput::placeholder{color:#ccc!important;}
+#searchEngine {background:#161616!important;color:#fafafa!important;border-color:#555!important;}
+.dashboard-item {box-sizing:border-box;background:linear-gradient(145deg,#242424,#161616 70%)!important;color:#fafafa!important;border:1px solid #3a3a3a!important;border-left:3px solid #F5B800!important;border-radius:18px!important;box-shadow:0 8px 22px #0007,inset 0 1px 0 #ffffff13!important;}
+.dashboard-item:hover {border-color:#F5B800!important;border-left-color:#F5B800!important;}
+.panel-title {color:#F5B800!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#F5B800,#d19c00)!important;color:#111111!important;border:1px solid #ffe14d!important;box-shadow:0 3px 10px #F5B80033!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#2b240a 0%,#1a1a1a 50%,#111111 100%)!important;border-color:#665500!important;}
+.support-media {filter:drop-shadow(0 0 15px #F5B80055);}
+.support-desc,small {color:#c8c8c8!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#1a1a1a!important;border-color:#444!important;color:#fafafa!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#F5B800!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#242424!important;color:#F5B800!important;border-color:#666!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#161616!important;color:#fafafa!important;border-color:#3a3a3a!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #F5B800!important;outline-offset:3px;}
+.music-track-item {  color: unset; }

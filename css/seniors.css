@@ -1,0 +1,23 @@
+/* SENIORS theme — calm coastal blues, light background. */
+:root {--primary:#163B65;--secondary:#87CEEB;--tertiary:#102A43;--text:#171717;--background:#FFFFFF;--surface:#FFFFFF;--surface-alt:#EEF4FB;--text-muted:#5a6b7d;--muted:#5a6b7d;--topbar-accent:#163B65;color-scheme:light;}
+body {background-color:#FFFFFF!important;color:#171717!important;font-family:Inter,system-ui,sans-serif!important;}
+header {background:linear-gradient(160deg,#EEF4FB 0%,#FFFFFF 100%)!important;border-bottom:3px solid #163B65!important;min-height:320px!important;}
+.header-banner-bg {opacity:.9!important;mask-image:linear-gradient(#000 70%,transparent);}
+
+.search-wrapper {background:#FFFFFF!important;border:1px solid #cbd5e1!important;border-radius:40px!important;box-shadow:0 6px 18px #163B6511!important;}
+#searchInput {color:#171717!important;} #searchInput::placeholder{color:#8b98a8!important;}
+#searchEngine {background:#FFFFFF!important;color:#171717!important;border-color:#cbd5e1!important;}
+.dashboard-item {box-sizing:border-box;background:#FFFFFF!important;color:#171717!important;border:1px solid #d7e2ee!important;border-left:3px solid #163B65!important;border-radius:18px!important;box-shadow:0 6px 18px #163B6511!important;}
+.dashboard-item:hover {border-color:#87CEEB!important;border-left-color:#87CEEB!important;}
+.panel-title {color:#163B65!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#163B65,#102A43)!important;color:#FFFFFF!important;border:1px solid #163B65!important;box-shadow:0 3px 10px #163B6533!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#EEF4FB 0%,#FFFFFF 60%,#F5FAFF 100%)!important;border-color:#bcd0e5!important;}
+.support-media {filter:drop-shadow(0 0 12px #163B6544);}
+.support-desc,small {color:#5a6b7d!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#F5FAFF!important;border-color:#d7e2ee!important;color:#171717!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#163B65!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#FFFFFF!important;color:#163B65!important;border-color:#cbd5e1!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#EEF4FB!important;color:#171717!important;border-color:#d7e2ee!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #87CEEB!important;outline-offset:3px;}
+.music-track-item {  color: unset; }

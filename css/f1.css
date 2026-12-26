@@ -1,0 +1,23 @@
+/* F1 theme — Ferrari Rosso Corsa red with Giallo Modena yellow. */
+:root {--primary:#DC0000;--secondary:#FFF200;--tertiary:#1A1A1A;--text:#FAFAFA;--background:#0d0d0d;--surface:#1a1a1a;--surface-alt:#141414;--text-muted:#c4c4c4;--muted:#c4c4c4;--topbar-accent:#DC0000;color-scheme:dark;}
+body {background-color:#0d0d0d!important;color:#fafafa!important;font-family:Inter,system-ui,sans-serif!important;}
+header {background:linear-gradient(160deg,#1a1a1a 0%,#0d0d0d 100%)!important;border-bottom:3px solid #DC0000!important;min-height:320px!important;}
+.header-banner-bg {opacity:.95!important;mask-image:linear-gradient(#000 65%,transparent);}
+
+.search-wrapper {background:#1a1a1a!important;border:1px solid #5a5a5a!important;border-radius:40px!important;box-shadow:0 6px 22px #0009!important;}
+#searchInput {color:#fafafa!important;} #searchInput::placeholder{color:#ccc!important;}
+#searchEngine {background:#141414!important;color:#fafafa!important;border-color:#666!important;}
+.dashboard-item {box-sizing:border-box;background:linear-gradient(145deg,#242424,#141414 70%)!important;color:#fafafa!important;border:1px solid #3a3a3a!important;border-left:3px solid #DC0000!important;border-radius:18px!important;box-shadow:0 8px 22px #0007,inset 0 1px 0 #ffffff13!important;}
+.dashboard-item:hover {border-color:#FFF200!important;border-left-color:#FFF200!important;}
+.panel-title {color:#FFF200!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#DC0000,#a00000)!important;color:#FFF200!important;border:1px solid #ff4d4d!important;box-shadow:0 3px 10px #dc000033!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#3a0a0a 0%,#1a1a1a 50%,#0d0d0d 100%)!important;border-color:#8a1a1a!important;}
+.support-media {filter:drop-shadow(0 0 15px #dc000055);}
+.support-desc,small {color:#c8c8c8!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#1a1a1a!important;border-color:#444!important;color:#fafafa!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#FFF200!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#242424!important;color:#FFF200!important;border-color:#666!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#141414!important;color:#fafafa!important;border-color:#3a3a3a!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #FFF200!important;outline-offset:3px;}
+.music-track-item {  color: unset; }

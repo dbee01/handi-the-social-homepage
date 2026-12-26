@@ -1,0 +1,15 @@
+{
+  "name": "img-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone image host for img.handihomepage.com (ChatGPT image uploads).",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "express": "^5.2.1",
+    "axios": "^1.21.0"
+  }
+}

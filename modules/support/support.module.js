@@ -9,6 +9,8 @@
 // support image/title/description/link from Settings. With nothing
 // configured the element stays empty.
 import { loadSettings } from "../../js/core/settings.js";
+import { initCryptoTracker } from "./crypto.module.js";
+import { initF1Countdown } from "./f1-countdown.module.js";
 
 const PREMIUM_URL = "https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00";
 
@@ -122,6 +124,13 @@ function packFallbackHtml() {
   }
   name = String(name || "").trim();
   description = String(description || "").trim();
+  logo = String(logo || "").trim();
+  homepage = String(homepage || "").trim();
+  // A bare "/" is an empty placeholder (e.g. `logo=/` or `homepage=/`) and
+  // must not render as a stray slash or a dead link/img.
+  if (logo === "/") logo = "";
+  if (description === "/") description = "";
+  if (homepage === "/") homepage = "";
   if (!name) return ""; // not a handi-pack — stay empty
 
   const parts = [];
@@ -166,6 +175,31 @@ export default async function initSupport(container) {
   if (parentItem) parentItem.dataset.module = "support";
 
   const cfg = loadSettings().support || {};
+
+  // Determine which bundled widget (if any) to render. Precedence:
+  //   1. An explicit &support-widget= / &support=<name> setting (e.g. crypto, f1)
+  //   2. A theme hint (&theme=crypto / &theme=f1)
+  //   3. Nothing — no widget
+  let widget = String(cfg.widget || "").toLowerCase();
+  if (!widget) {
+    try {
+      widget = String(window.handiNs.get("handiTheme") || "").toLowerCase();
+    } catch (e) {}
+  }
+
+  // Rendered into sibling elements under `container` so the
+  // `content.innerHTML = …` reassignments below can't wipe them out. Each
+  // widget keeps its own timers (torn down via its cleanup fn).
+  function mountWidget(initFn) {
+    const host = document.createElement("div");
+    host.className = "support-widget";
+    container.appendChild(host);
+    initFn(host);
+  }
+
+  if (widget === "crypto") mountWidget(initCryptoTracker);
+  else if (widget === "f1") mountWidget(initF1Countdown);
+
   const customHtml = (cfg.html || "").trim();
 
   // 1. A custom &support=<html> pack override wins.

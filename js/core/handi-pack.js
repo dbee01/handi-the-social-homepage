@@ -89,6 +89,19 @@
         .filter(Boolean);
     }
 
+    // A feed/stream param may arrive as "Label: https://…" (e.g. the builder's
+    // "Name: URL" textareas) or as a bare URL. The label is not part of the
+    // address, so drop everything before the http(s):// scheme and return just
+    // the URL. Also tolerates a stray leading colon (":https://…") left behind
+    // by older pack builders that joined "name:url" without a space.
+    function extractUrl(v) {
+      v = String(v || "").trim();
+      if (!v) return "";
+      var m = v.match(/https?:\/\/\S+/);
+      if (m) return m[0];
+      return v.replace(/^:\s*/, "").trim();
+    }
+
     // Verify the pack id stamp: recompute the HMAC over the sorted query
     // (minus id) with both secrets. An admin-secret match proves the link
     // came from builder-admin.html and premium modules may be unlocked.
@@ -162,6 +175,23 @@
       }
     }
 
+    // Built-in theme pre-selection (e.g. theme=crypto). Accepts one of the
+    // named dashboard themes; an unknown value is ignored so the saved (or
+    // default senior) theme wins. This mirrors the theme-switcher keys in
+    // index.html and maps to the bundled /css/*.css stylesheets.
+    if ((v = qs.get("theme") || qs.get("style"))) {
+      v = v.trim().toLowerCase().replace(/\.css$/i, "");
+      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1", "seniors", "opensource", "liverpool", "privacy", "gaa", "linux", "cooking", "rugby"];
+      if (themeKeys.indexOf(v) !== -1) {
+        try {
+          window.handiNs.set("handiTheme", v);
+          // Mark that the theme came from the URL so the theme loader knows to
+          // prefer the built-in stylesheet over a colour-generated pack theme.
+          window.handiNs.set("handiThemeExplicit", "1");
+        } catch (e) {}
+      }
+    }
+
     if ((v = qs.get("weather-location"))) {
       ensure("weather").location = v;
     }
@@ -175,20 +205,11 @@
     if ((v = qs.get("news"))) {
       // The builder sends "Feed Name: URL" (one or more lines); the News
       // module shows a single feed, so take the first URL and drop any label.
-      var newsUrl = String(v).trim();
-      var newsLines = newsUrl
-        .split(/\r?\n/)
-        .map(function (s) { return s.trim(); })
-        .filter(Boolean);
-      if (newsLines.length) {
-        var first = newsLines[0];
-        var schemeColon = first.indexOf("://");
-        var sep =
-          schemeColon > 0 ? first.lastIndexOf(":", schemeColon - 1) : -1;
-        newsUrl = sep > 0 ? first.slice(sep + 1).trim() : first;
+      var newsUrl = extractUrl(v);
+      if (newsUrl) {
+        ensure("news").rssUrl = newsUrl;
+        try { window.handiNs.set("handiNewsFeed", newsUrl); } catch (e) {}
       }
-      ensure("news").rssUrl = newsUrl;
-      try { window.handiNs.set("handiNewsFeed", newsUrl); } catch (e) {}
     }
 
     // Flipboard: accept both the original flipboard-* names and the shorter
@@ -257,6 +278,14 @@
     // welcome block when present). A bare `support=1` is just the enable flag
     // and must never be rendered as HTML.
     if ((v = qs.get("support")) && v !== "1") ensure("support").html = v;
+    // A bare `support=1` enable flag must also clear any stale raw-HTML/
+    // widget overrides left behind by a previous (pre-fix) pack visit, so the
+    // support element renders empty instead of a stray leftover value.
+    if (qs.get("support") === "1") {
+      var s1 = ensure("support");
+      delete s1.html;
+      delete s1.widget;
+    }
     if (supportImage || supportTitle || supportDesc || supportLink || supportLinkText || supportCaregiver) {
       var support = ensure("support");
       // Drop any stale raw-HTML override (e.g. a pre-fix visit stored the
@@ -286,10 +315,34 @@
       }
     }
 
+    // Built-in support widgets, selected by a dedicated `support-widget` param
+    // (or a `support=<name>` shorthand). Recognized names render a bundled JS
+    // widget inside the support element; anything else keeps its old meaning
+    // (`support=1` = enable flag, `support=<html>` = raw HTML override).
+    var supportWidget = qs.get("support-widget") || qs.get("support");
+    if (supportWidget) {
+      var widgetName = String(supportWidget).trim().toLowerCase();
+      var WIDGET_ALIASES = {
+        crypto: "crypto",
+        "crypto-tracker": "crypto",
+        f1: "f1",
+        countdown: "f1",
+        "f1-countdown": "f1",
+      };
+      if (WIDGET_ALIASES[widgetName]) {
+        var sw = ensure("support");
+        sw.widget = WIDGET_ALIASES[widgetName];
+        // A widget selection must not also be treated as raw HTML.
+        delete sw.html;
+      }
+    }
+
     // Gallery (Pixelfed), music / podcasts / radio streams
     if ((v = qs.get("gallery"))) ensure("gallery").pixelfedUrl = v;
     if ((v = qs.get("music"))) ensure("music").streamUrl = v;
-    if ((v = qs.get("podcasts") || qs.get("cast"))) ensure("cast").streamUrl = v;
+    if ((v = qs.get("podcasts") || qs.get("cast"))) {
+      ensure("cast").streamUrl = extractUrl(v);
+    }
 
     // Newsletter — RSS feed URL for the newsletter module (no default feed;
     // the module shows a configure prompt until one is set). Enables the
@@ -313,25 +366,14 @@
       ensure("github-repo").feed = v;
     }
 
-    // Radio stream or feed URL, optionally labelled "Station Name:url". The
-    // name is kept in settings.radio.streamName so the Radio module can label
-    // the row instead of the generic "Live Stream". The raw URL is also kept
-    // in its own key so the Radio module knows this URL came from a handi-pack
-    // link (only those are parsed as station feeds — see
-    // modules/radio/radio.module.js).
+    // Radio stream or feed URL. May arrive as "Station Name: URL" or a bare
+    // URL — extract just the address (the label is informational and dropped).
+    // The raw URL is also kept in its own key so the Radio module knows this
+    // URL came from a handi-pack link (only those are parsed as station feeds
+    // — see modules/radio/radio.module.js).
     if ((v = qs.get("radio"))) {
-      var radioUrl = v;
-      var radioName = "";
-      // Split "Name:https://…" at the last colon before the scheme so names
-      // containing colons still work and bare URLs pass through untouched.
-      var schemeColon = v.indexOf("://");
-      var sep = schemeColon > 0 ? v.lastIndexOf(":", schemeColon - 1) : -1;
-      if (sep > 0) {
-        radioName = v.slice(0, sep).trim();
-        radioUrl = v.slice(sep + 1).trim();
-      }
+      var radioUrl = extractUrl(v);
       ensure("radio").streamUrl = radioUrl;
-      if (radioName) ensure("radio").streamName = radioName;
       try { window.handiNs.set("handiRadioPackFeed", radioUrl); } catch (e) {}
     }
 
@@ -500,7 +542,8 @@
       qs.get("support-link-url") ||
       qs.get("support-link-text") ||
       qs.get("support-caregiver") ||
-      qs.get("support")
+      qs.get("support") ||
+      qs.get("support-widget")
     )
       autoModules.push("support");
     if (qs.get("gallery")) autoModules.push("gallery");
@@ -547,7 +590,10 @@
         "llm",
         "cast",
         "newsletter",
-        "phone",
+        "events",
+        "fitness",
+        "github-user",
+        "github-repo",
         "handi-phone",
         "sim-phone",
         "channel1",
@@ -665,6 +711,14 @@
       try { window.handiNs.set("handiBgDataUrl", bgImage); } catch (e) {}
     }
 
+    // The header banner accepts `banner-image` (builder), the short `banner`
+    // (older/ChatGPT-generated links), or `background-image` (pre-rename packs).
+    var bannerImage =
+      qs.get("banner-image") || qs.get("banner") || qs.get("background-image");
+    if (bannerImage) {
+      try { window.handiNs.set("handiPackBanner", bannerImage); } catch (e) {}
+    }
+
     // ---------------------------------------------------------------------
     // Pack metadata (used for header branding / title)
     // ---------------------------------------------------------------------
@@ -710,7 +764,12 @@
         localStorage.setItem("handiPackModules", JSON.stringify(grantedModules));
       } catch (e) {}
     } else {
+      // Not an admin pack (unsigned or public-signature): revoke any previous
+      // premium grant AND clear the admin/verified flags so a stale flag left
+      // by an earlier admin pack can't broaden the granted set on this one.
       try { localStorage.removeItem("handiPackModules"); } catch (e) {}
+      try { localStorage.removeItem("handiPackAdmin"); } catch (e) {}
+      try { localStorage.removeItem("handiPackVerified"); } catch (e) {}
     }
 
     // NOTE: no reload / clean-URL redirect here. All pack state is written to

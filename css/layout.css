@@ -45,6 +45,27 @@ header {
     flex-wrap: wrap !important;
     gap: 16px !important;
     padding: 12px 20px !important;
+    position: relative !important;
+    min-height: 280px !important;
+}
+
+/* Banner image layer behind the header (added only when a handi-pack supplies
+   a banner-image URL). Sits at opacity 0.6 without fading the header's own
+   controls, which stay above it. */
+.header-banner-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+}
+
+header > *:not(.header-banner-bg) {
+    position: relative;
+    z-index: 1;
 }
 
 .site-branding {
@@ -116,6 +137,9 @@ header {
     order: 3 !important;
     padding: 8px 16px !important;
     border-radius: 48px !important;
+    background: color-mix(in srgb, var(--surface, #ffffff) 55%, transparent) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 .header-datetime {
@@ -128,14 +152,24 @@ header {
     order: 0 !important;
     padding: 2px 16px 6px !important;
     border-radius: 48px !important;
-    color: var(--primary, #0047cc) !important;
     font-family: var(--header-font, inherit) !important;
     font-weight: 600;
     text-align: center !important;
+    background: color-mix(in srgb, var(--surface, #ffffff) 55%, transparent) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 .header-datetime i {
-    color: var(--primary, #0047cc);
+}
+
+/* Weather + datetime text use the theme's foreground (`--text`) so they stay
+   legible regardless of whether the theme is light or dark. Using `--surface`
+   here was a bug: in dark themes `--surface` stays near-white (site-pack.css
+   default), so the text had white-on-white poor contrast. */
+.header-weather,
+.header-datetime {
+    color: var(--text, #1e1e1e);
 }
 
 #weather {
@@ -343,6 +377,13 @@ header {
     object-fit: contain;
 }
 
+/* Hide the support logo image (pack fallback logo / configured support image)
+   across all themes. Videos (support-media <video>) are unaffected. */
+.support-content img.support-media,
+.support-content a.support-media-link {
+    display: none !important;
+}
+
 /* When the support image links to the configured Link URL */
 .support-content .support-media-link {
     display: inline-block;
@@ -391,6 +432,177 @@ header {
     filter: brightness(1.08);
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5);
 }
+
+/* Crypto market tracker (support widget) */
+.crypto-tracker {
+    text-align: left;
+    padding: 4px 0 0;
+}
+
+.support-widget {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-light, rgba(0, 0, 0, 0.08));
+}
+
+.crypto-tracker-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 8px;
+}
+
+.crypto-tracker-title {
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.crypto-tracker-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted, var(--muted, #888));
+}
+
+.crypto-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.crypto-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.crypto-row:hover {
+    background: var(--primary-soft, rgba(0, 71, 204, 0.06));
+}
+
+.crypto-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: block;
+}
+
+.crypto-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.crypto-symbol {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.crypto-full {
+    font-size: 0.78rem;
+    color: var(--text-muted, var(--muted, #888));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crypto-price {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+}
+
+.crypto-change {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: right;
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+}
+
+.crypto-up { color: #16a34a; }
+.crypto-down { color: #dc2626; }
+.crypto-flat { color: var(--text-muted, var(--muted, #888)); }
+
+.crypto-status {
+    font-size: 0.78rem;
+    color: var(--text-muted, var(--muted, #888));
+    padding: 6px 8px 2px;
+    text-align: center;
+}
+
+.crypto-status.crypto-ok { color: var(--text-muted, var(--muted, #888)); }
+.crypto-status.crypto-err { color: #dc2626; }
+
+/* F1 next-race countdown (support widget) */
+.f1-countdown {
+    text-align: left;
+    padding: 4px 0 0;
+}
+
+.f1-countdown-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 8px;
+}
+
+.f1-countdown-title {
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.f1-countdown-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted, var(--muted, #888));
+}
+
+.f1-countdown-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.f1-countdown-clock {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.f1-countdown-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.f1-countdown-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted, var(--muted, #888));
+}
+
+.f1-countdown-empty {
+    font-size: 0.9rem;
+    color: var(--text-muted, var(--muted, #888));
+    padding: 8px 0;
+}
+
+.f1-countdown-status {
+    font-size: 0.78rem;
+    color: var(--text-muted, var(--muted, #888));
+    padding: 6px 2px 2px;
+    text-align: left;
+}
+
+.f1-countdown-status.f1-countdown-ok { color: var(--text-muted, var(--muted, #888)); }
+.f1-countdown-status.f1-countdown-err { color: #dc2626; }
 
 /* Empty state layout */
 .module-empty {

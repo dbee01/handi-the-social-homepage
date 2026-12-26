@@ -31,7 +31,7 @@
 
         <!-- Social graph (Open Graph / Twitter card) — the preview image is the
              uploaded handi-pack logo when present, otherwise the Handi homepage
-             logo. The script before   <script type="module" crossorigin src="/assets/index-BTNh0TI3.js"></script>
+             logo. The script before   <script type="module" crossorigin src="/assets/index-Cjqkgex8.js"></script>
    <link rel="stylesheet" crossorigin href="/assets/index-BWHA7tAK.css">
  </head> fills in pack-specific values. -->
         <meta property="og:type" content="website" />
@@ -68,7 +68,7 @@
         <script src="/js/core/log.js"></script>
         <script src="/js/core/load.js"></script>
         <script src="/js/core/ring-alert.js"></script>
-        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}</style>
+        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}html[data-theme=crypto]{background:#111}html[data-theme=f1]{background:#0d0d0d}</style>
         <script>
             try {
                 var _t = window.handiNs.get("handiTheme") || "senior";
@@ -81,19 +81,32 @@
                 try {
                     var theme = window.handiNs.get("handiTheme") || "senior";
                     var customCss = window.handiNs.get("handiCustomTheme");
+                    var themeExplicit = window.handiNs.get("handiThemeExplicit") === "1";
 
-                    // If a custom dashboard pack theme exists, use site-pack.css which respects CSS variables
+                    // Built-in theme stylesheets (selected via ?theme= or the
+                    // header switcher).
+                    var themes = {
+                        senior: "/css/elderly.css",
+                        techie: "/css/techie.css",
+                        woman: "/css/woman.css",
+                        student: "/css/student.css",
+                        crypto: "/css/crypto.css",
+                        f1: "/css/f1.css",
+                    };
+
                     var cssUrl;
-                    if (customCss) {
+                    if (themes[theme] && (themeExplicit || !customCss)) {
+                        // An explicitly requested built-in theme wins over the
+                        // colour-generated pack theme (e.g. theme=crypto plus
+                        // colors=...). Without colours, the default/saved theme
+                        // is used as before.
+                        cssUrl = themes[theme];
+                    } else if (customCss) {
+                        // Colour-generated packs use site-pack.css, which honours
+                        // the CSS variables injected below.
                         cssUrl = "/css/site-pack.css?v=2";
                     } else {
-                        var themes = {
-                            senior: "/css/elderly.css",
-                            techie: "/css/techie.css",
-                            woman: "/css/woman.css",
-                            student: "/css/student.css",
-                        };
-                        cssUrl = themes[theme] || themes.senior;
+                        cssUrl = themes.senior;
                     }
 
                     var link = document.createElement("link");
@@ -191,9 +204,13 @@
                     __ogSet("property", "og:title", packName + " – Handi Homepage");
                 if (packDesc)
                     __ogSet("property", "og:description", packDesc);
-                if (packLogo && /^https?:\/\//i.test(packLogo)) {
-                    __ogSet("property", "og:image", packLogo);
-                    __ogSet("name", "twitter:image", packLogo);
+                if (packLogo) {
+                    var packLogoUrl = null;
+                    try { packLogoUrl = new URL(packLogo, window.location.href).href; } catch (e) {}
+                    if (packLogoUrl) {
+                        __ogSet("property", "og:image", packLogoUrl);
+                        __ogSet("name", "twitter:image", packLogoUrl);
+                    }
                 }
                 __ogSet("property", "og:url", window.location.href);
                 var canonical = document.querySelector('link[rel="canonical"]');
@@ -219,7 +236,7 @@
                 <a class="handi-tabs-panel__btn handi-tabs-panel__btn--build" id="handiTabsBuild" href="https://handihomepage.com/handi-builder/" target="_blank" rel="noopener">Build</a>
             </div>
         </div>
-        <style>.handi-tabs{scrollbar-width:thin;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 8%, transparent);border-bottom:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent);-webkit-overflow-scrolling:touch;align-items:center;gap:2px;height:56px;padding:0 8px;font-size:.8rem;line-height:1;display:flex;overflow:auto hidden}.handi-tabs__inner{flex:auto;align-items:center;gap:2px;display:flex;overflow:hidden}.handi-tabs__tab{white-space:nowrap;color:var(--topbar-accent,#0047cc);cursor:pointer;opacity:.78;background:0 0;border:1px solid #0000;border-radius:8px 8px 0 0;flex:auto;align-items:center;gap:8px;min-width:40px;max-width:260px;padding:6px 12px 6px 8px;text-decoration:none;transition:opacity .15s,background .15s;display:inline-flex;overflow:hidden}.handi-tabs__tab:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 10%, transparent);text-decoration:none}.handi-tabs__tab.is-active{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 16%, transparent);border-color:color-mix(in srgb, var(--topbar-accent,#0047cc) 30%, transparent);font-weight:600}.handi-tabs__tab-logo{object-fit:contain;border-radius:6px;flex:none;width:40px;height:40px}.handi-tabs__label{text-overflow:ellipsis;white-space:nowrap;flex:auto;min-width:0;overflow:hidden}.handi-tabs__close{width:20px;height:20px;color:inherit;cursor:pointer;opacity:.5;background:0 0;border:none;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;font-size:12px;line-height:1;display:inline-flex}.handi-tabs__close:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent)}.handi-tabs__add{width:40px;height:40px;color:var(--topbar-accent,#0047cc);cursor:pointer;opacity:.8;background:0 0;border:none;border-radius:6px;flex:none;justify-content:center;align-items:center;margin-right:6px;padding:0;font-size:18px;line-height:1;transition:opacity .15s,background .15s;display:inline-flex}.handi-tabs__add:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 14%, transparent)}.handi-tabs-panel{background:color-mix(in srgb, var(--topbar-accent,#0047cc) 6%, transparent);border-bottom:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent);flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;font-size:.85rem;display:none}.handi-tabs-panel:not([hidden]){display:flex}.handi-tabs-panel__label{color:var(--text,inherit);flex:100%;font-weight:600}.handi-tabs-panel__input{border:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 30%, transparent);min-width:200px;color:var(--text,inherit);background:var(--surface,#fff);border-radius:8px;flex:100%;padding:8px 12px;font-family:inherit;font-size:.9rem}.handi-tabs-panel__actions{flex:100%;justify-content:center;align-items:center;gap:8px;display:flex}.handi-tabs-panel__btn{border:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 35%, transparent);color:var(--topbar-accent,#0047cc);cursor:pointer;vertical-align:middle;white-space:nowrap;background:0 0;border-radius:8px;justify-content:center;align-items:center;box-sizing:border-box!important;height:34px!important;min-height:34px!important;padding:0 16px!important;font-family:inherit!important;font-size:.85rem!important;font-weight:600!important;line-height:1!important;text-decoration:none!important;display:inline-flex!important}.handi-tabs-panel__btn:hover{background:color-mix(in srgb, var(--topbar-accent,#0047cc) 10%, transparent);text-decoration:none!important}@media (width<=640px){.handi-tabs{gap:4px;height:48px}.handi-tabs__tab{flex:none;gap:0;max-width:none;padding:4px;position:relative}.handi-tabs__tab-logo{width:40px;height:40px}.handi-tabs__label,.handi-tabs__close{display:none}.handi-tabs__close{color:#fff;background:var(--topbar-accent,#0047cc);opacity:.9;width:16px;height:16px;box-shadow:0 0 0 2px var(--surface,#fff);border-radius:50%;font-size:10px;line-height:1;display:inline-flex;position:absolute;top:-2px;right:-2px}}</style>
+        <style>.handi-tabs{scrollbar-width:thin;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 8%, transparent);border-bottom:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent);-webkit-overflow-scrolling:touch;align-items:center;gap:2px;height:56px;padding:0 8px;font-size:.8rem;line-height:1;display:flex;overflow:auto hidden}.handi-tabs__inner{flex:auto;align-items:center;gap:2px;display:flex;overflow:hidden}.handi-tabs__tab{white-space:nowrap;color:var(--topbar-accent,#0047cc);cursor:pointer;opacity:.78;background:0 0;border:1px solid #0000;border-radius:8px 8px 0 0;flex:auto;align-items:center;gap:8px;min-width:40px;max-width:260px;padding:6px 12px 6px 8px;text-decoration:none;transition:opacity .15s,background .15s;display:inline-flex;overflow:hidden}.handi-tabs__tab:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 10%, transparent);text-decoration:none}.handi-tabs__tab.is-active{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 16%, transparent);border-color:color-mix(in srgb, var(--topbar-accent,#0047cc) 30%, transparent);font-weight:600}.handi-tabs__tab-logo{object-fit:contain;border-radius:6px;flex:none;width:40px;height:40px}.handi-tabs__label{text-overflow:ellipsis;white-space:nowrap;flex:auto;min-width:0;overflow:hidden}.handi-tabs__close{width:20px;height:20px;color:inherit;cursor:pointer;opacity:.5;background:0 0;border:none;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;font-size:12px;line-height:1;display:inline-flex}.handi-tabs__close:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent)}.handi-tabs__add{width:40px;height:40px;color:var(--topbar-accent,#0047cc);cursor:pointer;opacity:.8;background:0 0;border:none;border-radius:6px;flex:none;justify-content:center;align-items:center;margin-right:6px;padding:0;font-size:18px;line-height:1;transition:opacity .15s,background .15s;display:inline-flex}.handi-tabs__add:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 14%, transparent)}.handi-tabs-panel{background:color-mix(in srgb, var(--topbar-accent,#0047cc) 6%, transparent);border-bottom:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 22%, transparent);flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;font-size:.85rem;display:none}.handi-tabs-panel:not([hidden]){display:flex}.handi-tabs-panel__label{color:var(--text,inherit);flex:100%;font-weight:600}.handi-tabs-panel__input{border:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 30%, transparent);min-width:200px;color:var(--text,inherit);background:var(--surface,#fff);border-radius:8px;flex:100%;padding:8px 12px;font-family:inherit;font-size:.9rem}.handi-tabs-panel__actions{flex:100%;justify-content:center;align-items:center;gap:8px;display:flex}.handi-tabs-panel__btn{border:1px solid color-mix(in srgb, var(--topbar-accent,#0047cc) 35%, transparent);color:var(--topbar-accent,#0047cc);cursor:pointer;vertical-align:middle;white-space:nowrap;background:0 0;border-radius:8px;justify-content:center;align-items:center;box-sizing:border-box!important;height:34px!important;min-height:34px!important;padding:0 16px!important;font-family:inherit!important;font-size:.85rem!important;font-weight:600!important;line-height:1!important;text-decoration:none!important;display:inline-flex!important}.handi-tabs-panel__btn:hover{background:color-mix(in srgb, var(--topbar-accent,#0047cc) 10%, transparent);text-decoration:none!important}@media (width<=640px){.handi-tabs{gap:4px;height:48px}.handi-tabs__tab{flex:none;gap:0;max-width:none;padding:4px;position:relative}.handi-tabs__tab-logo{width:50px;height:40px}.handi-tabs__label{display:none}.handi-tabs__close{width:28px;height:28px;color:var(--topbar-accent,#0047cc);opacity:.85;cursor:pointer;background:0 0;border:none;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;font-size:22px;font-weight:700;line-height:1;display:inline-flex}.handi-tabs__close:hover{opacity:1;background:color-mix(in srgb, var(--topbar-accent,#0047cc) 16%, transparent)}}</style>
         <script>
             (function () {
                 var STORE_KEY = "handiTabs";
@@ -582,13 +599,34 @@
                         logoLink.innerHTML =
                             '<img src="' +
                             logo +
-                            '" alt="" style="height:100px;width:auto;" />';
+                            '" alt="" style="height:180px;width:auto;" />';
                     } else if (name) {
                         var txt = logoLink.querySelector(".logo-text");
                         if (txt) txt.textContent = name;
                     }
                     if (name) {
                         document.title = name + " – Handi Homepage";
+                    }
+
+                    // Banner image: rendered as a background layer behind the
+                    // header at opacity 0.6. No layer (and no empty <img>) is
+                    // added when a banner image isn't supplied. Accepts
+                    // absolute (http/https) or root-relative URLs —
+                    // root-relative resolves against the current origin.
+                    var banner = window.handiNs.get("handiPackBanner");
+                    var bannerUrl = null;
+                    if (banner) {
+                        try { bannerUrl = new URL(banner, window.location.href).href; } catch (err) {}
+                    }
+                    if (bannerUrl) {
+                        var hdr = document.querySelector("body > header");
+                        if (hdr) {
+                            var layer = document.createElement("div");
+                            layer.className = "header-banner-bg";
+                            layer.setAttribute("aria-hidden", "true");
+                            layer.style.backgroundImage = 'url("' + bannerUrl + '")';
+                            hdr.insertBefore(layer, hdr.firstChild);
+                        }
                     }
 
                 } catch (e) {}
@@ -895,13 +933,42 @@
 
             navigator.serviceWorker?.addEventListener("message", (e) => {
                 if (e.data?.type === "update") {
-                    // Auto-reload so open tabs never keep running old code.
+                    // Auto-reload so open tabs never keep running old code,
+                    // while preserving the user's scroll position across the
+                    // reload (a reload otherwise resets to the top).
+                    try {
+                        sessionStorage.setItem(
+                            "handiReloadScroll",
+                            String(window.scrollY || 0),
+                        );
+                    } catch (err) {}
                     window.location.reload();
                 }
                 if (e.data?.type === "queue-count") {
                     showQueueCount(e.data.count);
                 }
             });
+
+            // Restore the scroll position saved before a service-worker-triggered
+            // reload, then clear it so a later manual load starts at the top.
+            // Ran on a rAF so layout is ready; falls back to a microtask for
+            // very early render.
+            (function restoreScroll() {
+                var saved = null;
+                try {
+                    saved = sessionStorage.getItem("handiReloadScroll");
+                    if (saved !== null) sessionStorage.removeItem("handiReloadScroll");
+                } catch (err) {}
+                if (saved === null) return;
+                var y = parseInt(saved, 10);
+                if (!isFinite(y)) return;
+                var apply = function () { window.scrollTo(0, y); };
+                if (typeof requestAnimationFrame === "function") {
+                    requestAnimationFrame(apply);
+                } else {
+                    setTimeout(apply, 0);
+                }
+            })();
 
             // Tell the service worker which icon/badge the current page brand
             // uses (server picks it per pack: Gaeilge gets its cyan icons,
@@ -1320,12 +1387,14 @@
                 var link = document.getElementById("theme-link");
                 if (!btn || !link) return;
 
-                var order = ["senior", "techie", "woman", "student"];
+                var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
                     senior: "/css/elderly.css",
                     techie: "/css/techie.css",
                     woman: "/css/woman.css",
                     student: "/css/student.css",
+                    crypto: "/css/crypto.css",
+                    f1: "/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {

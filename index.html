@@ -67,20 +67,31 @@
         <script src="/js/core/load.js"></script>
         <script src="/js/core/ring-alert.js"></script>
         <style id="theme-flash-fix">
-            /* Prevent FOUC — set background before theme CSS loads */
+            /* Prevent FOUC — base background; the exact pack background is set
+               inline below from the URL's `colors` param (5th value) before
+               the theme CSS loads. */
             html {
                 background: #f6f8fc;
             }
-            html[data-theme="techie"] {
-                background: #0a1a0c;
-            }
-            html[data-theme="student"] {
-                background: #0d0d0d;
-            }
-            html[data-theme="woman"] {
-                background: #fef9fb;
-            }
         </style>
+        <script>
+            // Set the pre-theme background from the handi-pack URL's `colors`
+            // parameter (order: primary|secondary|tertiary|text|background) so
+            // there's no need to hardcode each theme's FOUC colour. Falls back
+            // to the default above when the param is missing.
+            (function () {
+                try {
+                    var _bg = null;
+                    var _qs = new URLSearchParams(window.location.search);
+                    var _colors = _qs.get("colors");
+                    if (_colors) {
+                        var _parts = _colors.split("|").map(function (x) { return x.trim(); });
+                        if (_parts.length >= 5 && _parts[4]) _bg = _parts[4];
+                    }
+                    if (_bg) document.documentElement.style.background = _bg;
+                } catch (e) {}
+            })();
+        </script>
         <script>
             try {
                 var _t = window.handiNs.get("handiTheme") || "senior";
@@ -95,19 +106,40 @@
                 try {
                     var theme = window.handiNs.get("handiTheme") || "senior";
                     var customCss = window.handiNs.get("handiCustomTheme");
+                    var themeExplicit = window.handiNs.get("handiThemeExplicit") === "1";
 
-                    // If a custom dashboard pack theme exists, use site-pack.css which respects CSS variables
+                    // Built-in theme stylesheets (selected via ?theme= or the
+                    // header switcher).
+                    var themes = {
+                        senior: "/css/elderly.css",
+                        techie: "/css/techie.css",
+                        woman: "/css/woman.css",
+                        student: "/css/student.css",
+                        crypto: "/css/crypto.css",
+                        f1: "/css/f1.css",
+                        seniors: "/css/seniors.css",
+                        opensource: "/css/opensource.css",
+                        liverpool: "/css/liverpool.css",
+                        privacy: "/css/privacy.css",
+                        gaa: "/css/gaa.css",
+                        linux: "/css/linux.css",
+                        cooking: "/css/cooking.css",
+                        rugby: "/css/rugby.css",
+                    };
+
                     var cssUrl;
-                    if (customCss) {
+                    if (themes[theme] && (themeExplicit || !customCss)) {
+                        // An explicitly requested built-in theme wins over the
+                        // colour-generated pack theme (e.g. theme=crypto plus
+                        // colors=...). Without colours, the default/saved theme
+                        // is used as before.
+                        cssUrl = themes[theme];
+                    } else if (customCss) {
+                        // Colour-generated packs use site-pack.css, which honours
+                        // the CSS variables injected below.
                         cssUrl = "/css/site-pack.css?v=2";
                     } else {
-                        var themes = {
-                            senior: "/css/elderly.css",
-                            techie: "/css/techie.css",
-                            woman: "/css/woman.css",
-                            student: "/css/student.css",
-                        };
-                        cssUrl = themes[theme] || themes.senior;
+                        cssUrl = themes.senior;
                     }
 
                     var link = document.createElement("link");
@@ -205,9 +237,13 @@
                     __ogSet("property", "og:title", packName + " – Handi Homepage");
                 if (packDesc)
                     __ogSet("property", "og:description", packDesc);
-                if (packLogo && /^https?:\/\//i.test(packLogo)) {
-                    __ogSet("property", "og:image", packLogo);
-                    __ogSet("name", "twitter:image", packLogo);
+                if (packLogo) {
+                    var packLogoUrl = null;
+                    try { packLogoUrl = new URL(packLogo, window.location.href).href; } catch (e) {}
+                    if (packLogoUrl) {
+                        __ogSet("property", "og:image", packLogoUrl);
+                        __ogSet("name", "twitter:image", packLogoUrl);
+                    }
                 }
                 __ogSet("property", "og:url", window.location.href);
                 var canonical = document.querySelector('link[rel="canonical"]');
@@ -410,29 +446,35 @@
                     position: relative;
                 }
                 .handi-tabs__tab-logo {
-                    width: 40px;
+                    width: 50px;
                     height: 40px;
                 }
-                .handi-tabs__label,
-                .handi-tabs__close {
+                .handi-tabs__label {
                     display: none;
                 }
-                /* Keep the close (×) button visible so tabs can still be
-                   deleted on mobile: overlay it on the logo's top-right. */
+                /* Show the close (×) on each tab with no background, placed in
+                   its own space beside the logo so it is easy to see and tap. */
                 .handi-tabs__close {
                     display: inline-flex;
-                    position: absolute;
-                    top: -2px;
-                    right: -2px;
-                    width: 16px;
-                    height: 16px;
-                    font-size: 10px;
-                    line-height: 1;
-                    color: #fff;
-                    background: var(--topbar-accent, #0047cc);
+                    align-items: center;
+                    justify-content: center;
+                    flex: 0 0 auto;
+                    width: 28px;
+                    height: 28px;
+                    padding: 0;
+                    border: none;
                     border-radius: 50%;
-                    opacity: 0.9;
-                    box-shadow: 0 0 0 2px var(--surface, #fff);
+                    font-size: 22px;
+                    font-weight: 700;
+                    line-height: 1;
+                    color: var(--topbar-accent, #0047cc);
+                    background: transparent;
+                    opacity: 0.85;
+                    cursor: pointer;
+                }
+                .handi-tabs__close:hover {
+                    opacity: 1;
+                    background: color-mix(in srgb, var(--topbar-accent, #0047cc) 16%, transparent);
                 }
             }
         </style>
@@ -835,13 +877,34 @@
                         logoLink.innerHTML =
                             '<img src="' +
                             logo +
-                            '" alt="" style="height:100px;width:auto;" />';
+                            '" alt="" style="height:180px;width:auto;" />';
                     } else if (name) {
                         var txt = logoLink.querySelector(".logo-text");
                         if (txt) txt.textContent = name;
                     }
                     if (name) {
-                        document.title = name + " – Handi Homepage";
+                        document.title = name + " - Handi Homepage";
+                    }
+
+                    // Banner image: rendered as a background layer behind the
+                    // header at opacity 0.6. No layer (and no empty <img>) is
+                    // added when a banner image isn't supplied. Accepts
+                    // absolute (http/https) or root-relative URLs —
+                    // root-relative resolves against the current origin.
+                    var banner = window.handiNs.get("handiPackBanner");
+                    var bannerUrl = null;
+                    if (banner) {
+                        try { bannerUrl = new URL(banner, window.location.href).href; } catch (err) {}
+                    }
+                    if (bannerUrl) {
+                        var hdr = document.querySelector("body > header");
+                        if (hdr) {
+                            var layer = document.createElement("div");
+                            layer.className = "header-banner-bg";
+                            layer.setAttribute("aria-hidden", "true");
+                            layer.style.backgroundImage = 'url("' + bannerUrl + '")';
+                            hdr.insertBefore(layer, hdr.firstChild);
+                        }
                     }
 
                 } catch (e) {}
@@ -1155,13 +1218,42 @@
 
             navigator.serviceWorker?.addEventListener("message", (e) => {
                 if (e.data?.type === "update") {
-                    // Auto-reload so open tabs never keep running old code.
+                    // Auto-reload so open tabs never keep running old code,
+                    // while preserving the user's scroll position across the
+                    // reload (a reload otherwise resets to the top).
+                    try {
+                        sessionStorage.setItem(
+                            "handiReloadScroll",
+                            String(window.scrollY || 0),
+                        );
+                    } catch (err) {}
                     window.location.reload();
                 }
                 if (e.data?.type === "queue-count") {
                     showQueueCount(e.data.count);
                 }
             });
+
+            // Restore the scroll position saved before a service-worker-triggered
+            // reload, then clear it so a later manual load starts at the top.
+            // Ran on a rAF so layout is ready; falls back to a microtask for
+            // very early render.
+            (function restoreScroll() {
+                var saved = null;
+                try {
+                    saved = sessionStorage.getItem("handiReloadScroll");
+                    if (saved !== null) sessionStorage.removeItem("handiReloadScroll");
+                } catch (err) {}
+                if (saved === null) return;
+                var y = parseInt(saved, 10);
+                if (!isFinite(y)) return;
+                var apply = function () { window.scrollTo(0, y); };
+                if (typeof requestAnimationFrame === "function") {
+                    requestAnimationFrame(apply);
+                } else {
+                    setTimeout(apply, 0);
+                }
+            })();
 
             // Tell the service worker which icon/badge the current page brand
             // uses (server picks it per pack: Gaeilge gets its cyan icons,
@@ -1844,12 +1936,14 @@
                 var link = document.getElementById("theme-link");
                 if (!btn || !link) return;
 
-                var order = ["senior", "techie", "woman", "student"];
+                var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
                     senior: "/css/elderly.css",
                     techie: "/css/techie.css",
                     woman: "/css/woman.css",
                     student: "/css/student.css",
+                    crypto: "/css/crypto.css",
+                    f1: "/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {

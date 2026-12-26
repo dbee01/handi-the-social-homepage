@@ -1,0 +1,23 @@
+/* GAA theme — Irish green & gold. */
+:root {--primary:#006B3C;--secondary:#D4AF37;--tertiary:#123524;--text:#171717;--background:#FAF9F4;--surface:#FFFFFF;--surface-alt:#F2F0E8;--text-muted:#5a6b5d;--muted:#5a6b5d;--topbar-accent:#006B3C;color-scheme:light;}
+body {background-color:#FAF9F4!important;color:#171717!important;font-family:Inter,system-ui,sans-serif!important;}
+header {background:linear-gradient(160deg,#F2F0E8 0%,#FAF9F4 100%)!important;border-bottom:3px solid #006B3C!important;min-height:320px!important;}
+.header-banner-bg {opacity:.9!important;mask-image:linear-gradient(#000 70%,transparent);}
+
+.search-wrapper {background:#FFFFFF!important;border:1px solid #d7d3c4!important;border-radius:40px!important;box-shadow:0 6px 18px #006B3C11!important;}
+#searchInput {color:#171717!important;} #searchInput::placeholder{color:#8b8a80!important;}
+#searchEngine {background:#FFFFFF!important;color:#171717!important;border-color:#d7d3c4!important;}
+.dashboard-item {box-sizing:border-box;background:#FFFFFF!important;color:#171717!important;border:1px solid #e0dccd!important;border-left:3px solid #006B3C!important;border-radius:18px!important;box-shadow:0 6px 18px #006B3C11!important;}
+.dashboard-item:hover {border-color:#D4AF37!important;border-left-color:#D4AF37!important;}
+.panel-title {color:#006B3C!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#006B3C,#004a29)!important;color:#FFFFFF!important;border:1px solid #0f7f4c!important;box-shadow:0 3px 10px #006B3C33!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#EAF3EC 0%,#FFFFFF 60%,#FAF9F4 100%)!important;border-color:#bcd5c4!important;}
+.support-media {filter:drop-shadow(0 0 12px #006B3C44);}
+.support-desc,small {color:#5a6b5d!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#F5F3EA!important;border-color:#e0dccd!important;color:#171717!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#006B3C!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#FFFFFF!important;color:#006B3C!important;border-color:#d7d3c4!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#F2F0E8!important;color:#171717!important;border-color:#e0dccd!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #D4AF37!important;outline-offset:3px;}
+.music-track-item {  color: unset; }

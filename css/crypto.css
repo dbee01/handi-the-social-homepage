@@ -1,0 +1,23 @@
+/* Premium dark theme — load after existing styles */
+:root {--primary:#F7931A;--secondary:#FFB347;--tertiary:#252525;--text:#FAFAFA;--background:#111111;--surface:#1d1d1d;--surface-alt:#171717;--text-muted:#b8b8b8;--muted:#b8b8b8;--topbar-accent:#F7931A;color-scheme:dark;}
+body {background-color:#111!important;color:#fafafa!important;font-family:Inter,system-ui,sans-serif!important;}
+header {background:#151515!important;border-bottom:1px solid #F7931A!important;min-height:320px!important;}
+.header-banner-bg {opacity:.95!important;mask-image:linear-gradient(#000 65%,transparent);}
+
+.search-wrapper {background:#242424!important;border:1px solid #777!important;border-radius:40px!important;box-shadow:0 6px 22px #0009!important;}
+#searchInput {color:#fafafa!important;} #searchInput::placeholder{color:#ccc!important;}
+#searchEngine {background:#151515!important;color:#fafafa!important;border-color:#666!important;}
+.dashboard-item {box-sizing:border-box;background:linear-gradient(145deg,#292929,#171717 70%)!important;color:#fafafa!important;border:1px solid #494949!important;border-radius:18px!important;box-shadow:0 8px 22px #0007,inset 0 1px 0 #ffffff13!important;}
+.dashboard-item:hover {border-color:#F7931A!important;}
+.panel-title {color:#FFB347!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#FFB347,#e57800)!important;color:#171717!important;border:1px solid #ffbd62!important;box-shadow:0 3px 10px #f7931a33!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#503014 0%,#242424 50%,#151515 100%)!important;border-color:#a86118!important;}
+.support-media {filter:drop-shadow(0 0 15px #f7931a55);}
+.support-desc,small {color:#c8c8c8!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#1d1d1d!important;border-color:#555!important;color:#fafafa!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#FFB347!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#292929!important;color:#FFB347!important;border-color:#666!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#191919!important;color:#fafafa!important;border-color:#494949!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #FFB347!important;outline-offset:3px;}
+.music-track-item {  color: unset; }

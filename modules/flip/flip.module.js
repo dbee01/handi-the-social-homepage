@@ -354,24 +354,33 @@ export default async function initFlip(container) {
     card.className = "flip-card";
     card.style.cssText =
       "flex:0 0 100%;display:flex;flex-direction:column;border-radius:12px;" +
-      "overflow:hidden;border:1px solid #e5e7eb;background:transparent;" +
+      "overflow:hidden;background:transparent;" +
       "color:inherit;scroll-snap-align:start;padding:16px;text-align:center;";
 
-    const img = document.createElement("img");
-    img.loading = "lazy";
-    img.style.cssText =
-      "width:100%;height:var(--media-height);object-fit:" +
-      (item.image ? "contain" : "cover") +
-      ";display:block;border-radius:8px;";
-    img.src = item.image || "/images/noimage.svg";
+    // Image when present, otherwise a neutral background-colour placeholder.
+    // Both carry the .flip-card-media class so clicking calls the next-card
+    // handler. A broken image is hidden, not swapped to a placeholder graphic.
     if (item.image) {
+      const img = document.createElement("img");
+      img.className = "flip-card-media";
+      img.loading = "lazy";
+      img.style.cssText =
+        "width:100%;height:var(--media-height);object-fit:contain;" +
+        "display:block;border-radius:8px;cursor:pointer;";
+      img.src = item.image;
       img.onerror = function () {
         img.onerror = null;
-        img.src = "/images/noimage.svg";
-        img.style.objectFit = "cover";
+        img.style.display = "none";
       };
+      card.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "flip-card-media";
+      ph.style.cssText =
+        "width:100%;height:var(--media-height);border-radius:8px;cursor:pointer;" +
+        "background-color:color-mix(in srgb, var(--topbar-accent, #0047cc) 8%, transparent);";
+      card.appendChild(ph);
     }
-    card.appendChild(img);
 
     const body = document.createElement("div");
     body.style.cssText =
@@ -466,6 +475,15 @@ export default async function initFlip(container) {
   rightBtn.style.cssText = leftBtn.style.cssText;
   rightBtn.addEventListener("click", function () {
     scrollByCards(1);
+  });
+
+  // Click a card's media (image or placeholder) to advance to the next card
+  // (delegated so it survives re-renders). Swiping is provided natively by the
+  // scroller's horizontal scroll-snap.
+  scroller.addEventListener("click", function (e) {
+    if (e.target.closest(".flip-card-media")) {
+      scrollByCards(1);
+    }
   });
 
   toolbar.appendChild(leftBtn);

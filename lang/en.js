@@ -47,9 +47,9 @@ var LANG = {
   btnPremium: "<i class='fa-solid fa-star'></i> Add Premium (7 day trial)",
   btnSubmit: "\u2713 Submit",
   btnSitePack: "\uD83D\uDCE6 Load Site Pack",
-  btnAdd: "\u2717",
-  btnRemove: "\u2713",
-  btnDisabled: "\u2014",
+  btnAdd: "<i class='fa-solid fa-xmark'></i>",
+  btnRemove: "<i class='fa-solid fa-check'></i>",
+  btnDisabled: "<i class='fa-solid fa-minus'></i>",
   labelPremium: "PREMIUM",
 
   // Alerts
@@ -558,6 +558,26 @@ var LANG = {
   d_msg_5: "🚑 Need help quick? Set your <a href='https://support.google.com/android/answer/9319337?hl=en-GB'>Android</a> or <a href='https://support.apple.com/en-gb/guide/personal-safety/ips4f0cd709b/web'>Apple</a> device to alert emergency services.",
   d_msg_6: "📻 Mute the audio on this homepage by clicking the speaker icon in the footer.",
   d_msg_close: "Dismiss message",
+
+  // PWA install banner
+  d_installTitle: "Install HandiHomepage on your device",
+  d_install: "Install",
+  d_close: "Close",
+  d_installDismiss: "Dismiss install banner",
+  d_install_ios_1: "Tap the <strong>Share</strong> button (the square with an up arrow).",
+  d_install_ios_2: "Scroll down and tap <strong>Add to Home&nbsp;Screen</strong>.",
+  d_install_ios_3: "Confirm the name, then tap <strong>Add</strong> in the top right.",
+  d_install_android_firefox_1: "Tap the <strong>three-dot</strong> menu (top right).",
+  d_install_android_firefox_2: "Tap <strong>Install</strong> or <strong>Add to Home&nbsp;Screen</strong>.",
+  d_install_android_firefox_3: "Confirm — the icon appears in your app drawer, just like any other app.",
+  d_install_android_1: "Tap the <strong>three-dot</strong> menu (top right).",
+  d_install_android_2: "Tap <strong>Install app</strong> (or <strong>Add to Home&nbsp;Screen</strong> on older Chrome).",
+  d_install_android_3: "Confirm — the icon appears in your app drawer and home screen.",
+  d_install_firefox_1: "Firefox doesn't install websites as a standalone app.",
+  d_install_firefox_2: "Set it as your homepage instead: menu <strong>☰</strong> &rarr; Settings &rarr; Home &rarr; Homepage &amp; new windows &rarr; Custom URLs, then enter this address.",
+  d_install_chromium_1: "Look for the <strong>install icon</strong> (a small monitor with a downward arrow) in the address bar.",
+  d_install_chromium_2: "Click it and choose <strong>Install</strong> in the popup.",
+  d_install_chromium_3: "The app then opens in its own window &mdash; like a standalone application.",
 
   // Footer
   d_customizeDashboard: "Customize Dashboard",

@@ -300,6 +300,57 @@ export default async function initEvents(container) {
     carousel.appendChild(rightBtn);
     content.appendChild(carousel);
 
+    // Scroll/progress bar at the bottom: click or drag to seek to an event.
+    const progressBar = document.createElement("div");
+    progressBar.className = "events-scrollbar";
+    progressBar.style.cssText =
+      "position:relative;height:6px;border-radius:999px;background:color-mix(in srgb, var(--topbar-accent, #0047cc) 12%, transparent);" +
+      "margin:10px 0 0;cursor:pointer;flex-shrink:0;";
+    const progressFill = document.createElement("div");
+    progressFill.style.cssText =
+      "position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;" +
+      "background:var(--topbar-accent, #0047cc);transition:width .15s ease;";
+    progressBar.appendChild(progressFill);
+    content.appendChild(progressBar);
+
+    function updateProgress() {
+      const total = events.length;
+      const pct = total > 1 ? (currentIndex / (total - 1)) * 100 : 100;
+      progressFill.style.width = pct + "%";
+    }
+
+    function seekTo(index) {
+      if (events.length < 2) return;
+      currentIndex = index;
+      renderOne();
+      updateProgress();
+    }
+
+    progressBar.addEventListener("click", function (e) {
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      seekTo(Math.round(ratio * (events.length - 1)));
+      if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+    });
+
+    (function addDrag() {
+      let dragging = false;
+      function scrub(e) {
+        const rect = progressBar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekTo(Math.round(ratio * (events.length - 1)));
+      }
+      progressBar.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") { dragging = true; progressBar.setPointerCapture(e.pointerId); }
+      });
+      progressBar.addEventListener("pointermove", function (e) {
+        if (dragging) scrub(e);
+      });
+      progressBar.addEventListener("pointerup", function (e) {
+        if (dragging) { dragging = false; scrub(e); if (window.refreshDashboardLayout) window.refreshDashboardLayout(); }
+      });
+    })();
+
     function renderOne() {
       const ev = events[currentIndex];
       if (!ev) {
@@ -327,9 +378,12 @@ export default async function initEvents(container) {
         .replace(/\s+/g, " ")
         .trim();
       const descText = desc.length > 320 ? desc.slice(0, 320).replace(/\s+\S*$/, "") + "…" : desc;
+      const imgHtml = ev.image
+        ? `<img class="news-image" src="${escapeHtml(ev.image)}" alt="" loading="lazy" style="width:100%;height:var(--media-height);object-fit:contain;border-radius:8px;display:block;cursor:pointer;" onerror="this.onerror=null;this.style.display='none';">`
+        : `<div class="news-image" style="width:100%;height:var(--media-height);border-radius:8px;background-color:color-mix(in srgb, var(--topbar-accent, #0047cc) 8%, transparent);cursor:pointer;"></div>`;
       view.innerHTML = `
         <div class="news-article" style="margin-bottom:0;padding:16px;border-radius:12px;display:flex;flex-direction:column;gap:12px;text-align:center;">
-          <img class="news-image" src="${escapeHtml(ev.image || "/images/noimage.svg")}" alt="" loading="lazy" style="width:100%;height:var(--media-height);object-fit:${ev.image ? "contain" : "cover"};border-radius:8px;display:block;background:#f1f5f9;" onerror="this.onerror=null;this.src='/images/noimage.svg';this.style.objectFit='cover';">
+          ${imgHtml}
           ${meta}
           ${priceBadge}
           <h3 style="margin:0;line-height:1.25;font-size:var(--font-size);"><a href="${escapeHtml(ev.url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.name || "")}</a></h3>
@@ -343,6 +397,7 @@ export default async function initEvents(container) {
       currentIndex =
         (currentIndex + dir + events.length) % events.length;
       renderOne();
+      updateProgress();
       if (window.refreshDashboardLayout) window.refreshDashboardLayout();
     }
 
@@ -353,7 +408,49 @@ export default async function initEvents(container) {
       go(1);
     });
 
+    // Click the event image to advance to the next event.
+    view.addEventListener("click", function (e) {
+      if (e.target.closest(".news-image")) {
+        go(1);
+      }
+    });
+
+    // Swipe left/right to page through events (touch + mouse drag).
+    (function addSwipe() {
+      var startX = null;
+      var startY = null;
+      view.addEventListener("touchstart", function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      view.addEventListener("touchend", function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        startX = startY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          go(dx < 0 ? 1 : -1);
+        }
+      });
+      view.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") {
+          startX = e.clientX;
+          startY = e.clientY;
+        }
+      });
+      view.addEventListener("pointerup", function (e) {
+        if (startX === null || e.pointerType !== "mouse") return;
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        startX = startY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          go(dx < 0 ? 1 : -1);
+        }
+      });
+    })();
+
     renderOne();
+    updateProgress();
     if (window.refreshDashboardLayout) window.refreshDashboardLayout();
   }
 

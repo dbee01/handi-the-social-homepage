@@ -1,0 +1,23 @@
+/* Mediterranean Cooking theme — warm, rustic light. */
+:root {--primary:#556B2F;--secondary:#C76D4E;--tertiary:#594536;--text:#292521;--background:#FAF6ED;--surface:#FFFFFF;--surface-alt:#F4EDDF;--text-muted:#7a6f62;--muted:#7a6f62;--topbar-accent:#556B2F;color-scheme:light;}
+body {background-color:#FAF6ED!important;color:#292521!important;font-family:"Playfair Display",serif!important;}
+header {background:linear-gradient(160deg,#F4EDDF 0%,#FAF6ED 100%)!important;border-bottom:3px solid #C76D4E!important;min-height:320px!important;}
+.header-banner-bg {opacity:.9!important;mask-image:linear-gradient(#000 70%,transparent);}
+
+.search-wrapper {background:#FFFFFF!important;border:1px solid #e0d6c4!important;border-radius:40px!important;box-shadow:0 6px 18px #59453611!important;}
+#searchInput {color:#292521!important;} #searchInput::placeholder{color:#9a8f81!important;}
+#searchEngine {background:#FFFFFF!important;color:#292521!important;border-color:#e0d6c4!important;}
+.dashboard-item {box-sizing:border-box;background:#FFFFFF!important;color:#292521!important;border:1px solid #e6dcc8!important;border-left:3px solid #C76D4E!important;border-radius:18px!important;box-shadow:0 6px 18px #59453615!important;}
+.dashboard-item:hover {border-color:#C76D4E!important;border-left-color:#C76D4E!important;}
+.panel-title {color:#594536!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
+.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#C76D4E,#a85438)!important;color:#FFFFFF!important;border:1px solid #de8a6d!important;box-shadow:0 3px 10px #C76D4E33!important;}
+#support {background:radial-gradient(ellipse at 50% 30%,#F4EDDF 0%,#FFFFFF 60%,#FAF6ED 100%)!important;border-color:#e0d6c4!important;}
+.support-media {filter:drop-shadow(0 0 12px #59453644);}
+.support-desc,small {color:#7a6f62!important;}
+.flip-card,.news-card,.flip-info,.news-info {background:#F7F1E5!important;border-color:#e6dcc8!important;color:#292521!important;}
+.flip-card img,.news-image {border-radius:12px!important;}
+a,.flip-card h3,.news-title {color:#C76D4E!important;}
+.flip-scroll-btn,.news-carousel-btn {background:#FFFFFF!important;color:#C76D4E!important;border-color:#e0d6c4!important;}
+footer,.footer-bar,.handi-tabs,.notice-box {background:#F4EDDF!important;color:#292521!important;border-color:#e6dcc8!important;}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #C76D4E!important;outline-offset:3px;}
+.music-track-item {  color: unset; }
