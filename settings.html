@@ -745,9 +745,6 @@
                         />
                         <small>The Lemmy community name, e.g. privacy.</small>
                     </div>
-                    <button class="upload-btn" id="loadLemmyBtn" type="button">
-                        🔄 Load Lemmy
-                    </button>
                 </div>
             </div>
 
@@ -4360,15 +4357,6 @@
                 .getElementById("loadFlipboardBtn")
                 ?.addEventListener("click", function () {
                     var input = document.getElementById("flipProfileUrl");
-                    if (input) {
-                        input.scrollIntoView({ behavior: "smooth", block: "center" });
-                        input.focus();
-                    }
-                });
-            document
-                .getElementById("loadLemmyBtn")
-                ?.addEventListener("click", function () {
-                    var input = document.getElementById("lemmyCommunity");
                     if (input) {
                         input.scrollIntoView({ behavior: "smooth", block: "center" });
                         input.focus();
