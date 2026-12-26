@@ -69,6 +69,16 @@ function parseFeed(xmlText) {
 }
 
 async function fetchFeed(url) {
+  // The inbox feed is the app's OWN /feeds/inbox.xml. Fetching it through
+  // /api/feed would make the server call back into itself (Passenger/LiteSpeed
+  // round-trip), which fails and 502s. Same-origin URLs are fetched directly.
+  try {
+    const u = new URL(url, window.location.origin);
+    if (u.origin === window.location.origin) {
+      const resp = await fetch(u.href, { cache: "no-store" });
+      return resp.ok ? parseFeed(await resp.text()) : { info: null, items: [] };
+    }
+  } catch (e) {}
   const resp = await fetch("/api/feed?url=" + encodeURIComponent(url));
   if (!resp.ok) return { info: null, items: [] };
   return parseFeed(await resp.text());
