@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * mail-cron.js — connect to a mailbox over IMAP and write an RSS 2.0 feed.
+ * mail-cron.mjs — connect to a mailbox over IMAP and write an RSS 2.0 feed.
  *
  * This is the ONLY place mailbox credentials are used. It reads the latest
  * inbox messages (unread markers + sender + subject), then writes a static
@@ -8,7 +8,7 @@
  * pipeline. The dashboard/browser never sees the credentials.
  *
  * Run every few minutes via cron:
- *     0/3 * * * * cd /path/to/app && node scripts/mail-cron.js
+ *     0/3 * * * * cd /path/to/app && node scripts/mail-cron.mjs
  *
  * Env:
  *   MAIL_HOST        IMAP host            (default imap.hostinger.com)
@@ -16,9 +16,9 @@
  *   MAIL_USER        full email address   (required)
  *   MAIL_PASS        mailbox password     (required)
  *   MAIL_OUT         path to write RSS    (default ../../../../feeds/inbox.xml)
- *   MAIL_MAX         max messages to read (default 5)
+ *   MAIL_MAX         max messages to read (default 8)
  *   MAIL_FEED_TITLE  feed <title>         (default "Inbox")
- *   MAIL_FEED_LINK   feed <link>          (default https://yourdomain/)
+ *   MAIL_FEED_LINK   feed <link>          (default https://senior.handihomepage.com/)
  */
 
 import { ImapFlow } from "imapflow";
