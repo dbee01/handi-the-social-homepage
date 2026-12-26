@@ -91,6 +91,38 @@ function formatDate(raw) {
   });
 }
 
+// Trim a description to its first two sentences (up to and including the
+// second '.', '!' or '?' terminator), so cards show a short teaser only.
+function firstTwoSentences(text) {
+  if (!text) return "";
+  const matches = text.match(/[^.!?]+[.!?]+/g);
+  if (!matches) return text;
+  return matches.slice(0, 2).join(" ").trim();
+}
+
+// Lemmy feeds identify the author as an actor URL like
+//   https://lemmy.ml/u/unknowablenight@piefed.social
+// This returns { name, url } where `name` is the bare username and `url` is
+// the profile link to wrap it in. Falls back to showing the raw value as text.
+function authorLinkOf(raw) {
+  if (!raw) return { name: "", url: "" };
+  const value = decodeEntities(raw).trim();
+  // Actor URL: https://host/u/user@instance (or /u/user)
+  const m = value.match(/^(https?:\/\/[^\s]+\/u\/([^\s]+))\s*$/i);
+  if (m) {
+    let name = m[2];
+    // Drop any trailing slash/query and reduce "user@instance" to "user".
+    name = name.replace(/[\/?#].*$/, "").replace(/@.*$/, "");
+    if (name) return { name, url: m[1] };
+  }
+  // A bare @user@instance or user@instance handle (no URL).
+  const handle = value.replace(/^@/, "");
+  if (handle && value.charAt(0) === "@") {
+    return { name: handle.replace(/@.*$/, ""), url: "" };
+  }
+  return { name: value, url: "" };
+}
+
 function parseLemmyFeed(xmlText) {
   const doc = new DOMParser().parseFromString(xmlText, "text/xml");
   if (doc.querySelector("parsererror")) return { info: null, items: [] };
@@ -327,8 +359,18 @@ export default async function initLemmy(container) {
     if (item.source || item.pubDate) {
       const metaTop = document.createElement("div");
       metaTop.style.cssText = "display:flex;justify-content:center;gap:12px;";
+      const author = authorLinkOf(item.source || item.author);
       const org = document.createElement("div");
-      org.textContent = item.source || "";
+      if (author.url) {
+        const link = document.createElement("a");
+        link.href = author.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = author.name;
+        org.appendChild(link);
+      } else {
+        org.textContent = author.name || "";
+      }
       const date = document.createElement("div");
       date.textContent = item.pubDate || "";
       metaTop.appendChild(org);
@@ -358,7 +400,7 @@ export default async function initLemmy(container) {
       const d = document.createElement("p");
       d.style.cssText =
         "margin:0;font-size:var(--font-size);color:rgb(71, 85, 100);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:normal;";
-      d.textContent = item.description;
+      d.textContent = firstTwoSentences(item.description);
       body.appendChild(d);
     }
 
