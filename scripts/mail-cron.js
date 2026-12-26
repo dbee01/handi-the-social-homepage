@@ -30,9 +30,9 @@ const PORT = Number(process.env.MAIL_PORT || 993);
 const USER = process.env.MAIL_USER;
 const PASS = process.env.MAIL_PASS;
 const OUT = process.env.MAIL_OUT || path.join(process.cwd(), "public/feeds/inbox.xml");
-const MAX = Number(process.env.MAIL_MAX || 5);
+const MAX = Number(process.env.MAIL_MAX || 8);
 const FEED_TITLE = process.env.MAIL_FEED_TITLE || "Inbox";
-const FEED_LINK = process.env.MAIL_FEED_LINK || "https://yourdomain/";
+const FEED_LINK = process.env.MAIL_FEED_LINK || "https://senior.handihomepage.com/";
 
 if (!USER || !PASS) {
   console.error("MAIL_USER and MAIL_PASS must be set");
