@@ -78,7 +78,7 @@ const USER = process.env.MAIL_USER;
 const PASS = process.env.MAIL_PASS;
 const OUT =
   process.env.MAIL_OUT ||
-  path.resolve(__dirname, "..", "..", "..", "feeds", "inbox.xml");
+  path.resolve(__dirname, "..", "..", "..", "..", "feeds", "inbox.xml");
 const MAX = Number(process.env.MAIL_MAX || 8);
 const FEED_TITLE = process.env.MAIL_FEED_TITLE || "Inbox";
 const FEED_LINK = process.env.MAIL_FEED_LINK || "https://senior.handihomepage.com/";
