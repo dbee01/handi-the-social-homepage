@@ -40,6 +40,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "gtfs": "^4.20.2",
+    "imapflow": "^1.0.199",
     "infobip-rtc": "^2.7.35",
     "jszip": "^3.10.1",
     "matrix-js-sdk": "38.2.0",

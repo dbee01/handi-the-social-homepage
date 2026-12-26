@@ -700,6 +700,57 @@
                 </div>
             </div>
 
+            <!-- Lemmy Module -->
+            <div class="module-card" data-module="lemmy">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa-solid fa-people-group"></i>
+                        <h3>Lemmy</h3>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="module-config">
+                    <div class="config-field">
+                        <label for="lemmyServer">Lemmy server:</label
+                        ><select id="lemmyServer">
+                            <option value="lemmy.world">lemmy.world</option>
+                            <option value="lemmy.zip">lemmy.zip</option>
+                            <option value="lemmy.ml">lemmy.ml</option>
+                            <option value="lemmy.ca">lemmy.ca</option>
+                            <option value="feddit.org">feddit.org</option>
+                            <option value="programming.dev">programming.dev</option>
+                            <option value="feddit.uk">feddit.uk</option>
+                            <option value="lemmy.today">lemmy.today</option>
+                            <option value="aussie.zone">aussie.zone</option>
+                            <option value="feddit.nl">feddit.nl</option>
+                            <option value="startrek.website">startrek.website</option>
+                            <option value="lemmy.cafe">lemmy.cafe</option>
+                            <option value="lemmy.nz">lemmy.nz</option>
+                            <option value="feddit.it">feddit.it</option>
+                            <option value="lemmy.wtf">lemmy.wtf</option>
+                            <option value="europe.pub">europe.pub</option>
+                            <option value="lemmy.radio">lemmy.radio</option>
+                            <option value="lemmy.nl">lemmy.nl</option>
+                        </select>
+                        <small>Choose which Lemmy instance to read from.</small>
+                    </div>
+                    <div class="config-field">
+                        <label for="lemmyCommunity">Community (e.g. 'privacy'):</label
+                        ><input
+                            type="text"
+                            id="lemmyCommunity"
+                            placeholder="privacy"
+                        />
+                        <small>The Lemmy community name, e.g. privacy.</small>
+                    </div>
+                    <button class="upload-btn" id="loadLemmyBtn" type="button">
+                        🔄 Load Lemmy
+                    </button>
+                </div>
+            </div>
+
             <!-- Newsletter Module -->
             <div class="module-card" data-module="newsletter">
                 <div class="module-header">
@@ -1102,6 +1153,34 @@
                     </div>
                     <button class="upload-btn" id="loadNewsfeedBtn" type="button">
                         📰 Load Newsfeed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Email Module -->
+            <div class="module-card" data-module="email">
+                <div class="module-header">
+                    <div class="module-title">
+                        <i class="fa-solid fa-envelope"></i>
+                        <h3>Email</h3>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="module-config">
+                    <div class="config-field">
+                        <label for="emailFeedUrl">Inbox RSS feed URL:</label
+                        ><input
+                            type="text"
+                            id="emailFeedUrl"
+                            placeholder="https://yourdomain/feeds/inbox.xml"
+                            inputmode="url"
+                        />
+                        <small>Point this at the RSS file written by scripts/mail-cron.js (your Hostinger mailbox).</small>
+                    </div>
+                    <button class="upload-btn" id="loadEmailBtn" type="button">
+                        📧 Load Inbox
                     </button>
                 </div>
             </div>
@@ -2713,6 +2792,26 @@
                     }
                 }
 
+                // Load lemmy settings
+                if (settings.lemmy) {
+                    if (document.getElementById("lemmyServer")) {
+                        document.getElementById("lemmyServer").value =
+                            settings.lemmy.server || "lemmy.world";
+                    }
+                    if (document.getElementById("lemmyCommunity")) {
+                        document.getElementById("lemmyCommunity").value =
+                            settings.lemmy.community || "";
+                    }
+                }
+
+                // Load email settings
+                if (settings.email) {
+                    if (document.getElementById("emailFeedUrl")) {
+                        document.getElementById("emailFeedUrl").value =
+                            settings.email.feedUrl || "";
+                    }
+                }
+
                 // Load newsletter settings
                 if (settings.newsletter) {
                     if (document.getElementById("newsletterFeedUrl")) {
@@ -2885,6 +2984,16 @@
                     document.getElementById("flipProfileUrl")?.value.trim() || "";
                 settings.flip.topicUrl =
                     document.getElementById("flipTopicUrl")?.value.trim() || "";
+
+                if (!settings.lemmy) settings.lemmy = {};
+                settings.lemmy.server =
+                    document.getElementById("lemmyServer")?.value.trim() || "lemmy.world";
+                settings.lemmy.community =
+                    document.getElementById("lemmyCommunity")?.value.trim() || "";
+
+                if (!settings.email) settings.email = {};
+                settings.email.feedUrl =
+                    document.getElementById("emailFeedUrl")?.value.trim() || "";
 
                 if (!settings.newsletter) settings.newsletter = {};
                 settings.newsletter.feedUrl =
@@ -4251,6 +4360,24 @@
                 .getElementById("loadFlipboardBtn")
                 ?.addEventListener("click", function () {
                     var input = document.getElementById("flipProfileUrl");
+                    if (input) {
+                        input.scrollIntoView({ behavior: "smooth", block: "center" });
+                        input.focus();
+                    }
+                });
+            document
+                .getElementById("loadLemmyBtn")
+                ?.addEventListener("click", function () {
+                    var input = document.getElementById("lemmyCommunity");
+                    if (input) {
+                        input.scrollIntoView({ behavior: "smooth", block: "center" });
+                        input.focus();
+                    }
+                });
+            document
+                .getElementById("loadEmailBtn")
+                ?.addEventListener("click", function () {
+                    var input = document.getElementById("emailFeedUrl");
                     if (input) {
                         input.scrollIntoView({ behavior: "smooth", block: "center" });
                         input.focus();

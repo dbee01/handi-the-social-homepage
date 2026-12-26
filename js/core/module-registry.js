@@ -36,6 +36,15 @@ window.HANDI_MODULES = [
     settingsConfig: { profileUrl: "", topicUrl: "" },
   },
   {
+    id: "lemmy",
+    name: "Lemmy",
+    icon: '<i class="fa-solid fa-people-group"></i>',
+    desc: "Lemmy community feeds",
+    tier: "free",
+    defaultEnabled: 0,
+    settingsConfig: { server: "lemmy.world", community: "" },
+  },
+  {
     id: "newsletter",
     name: "Newsletter",
     icon: '<i class="fa-solid fa-envelope-open-text"></i>',
@@ -103,6 +112,15 @@ window.HANDI_MODULES = [
     tier: "free",
     defaultEnabled: 1,
     settingsConfig: { rssUrl: "", refresh: 15, maxArticles: 10 },
+  },
+  {
+    id: "email",
+    name: "Email",
+    icon: '<i class="fa-solid fa-envelope"></i>',
+    desc: "Unread inbox",
+    tier: "premium",
+    defaultEnabled: 0,
+    settingsConfig: { feedUrl: "" },
   },
   {
     id: "sports",

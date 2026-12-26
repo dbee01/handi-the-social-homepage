@@ -62,6 +62,8 @@ var LANG = {
     cast: { name: "Podlediad", desc: "Chwaraewr podlediadau" },
     llm: { name: "LLM", desc: "Sgwrs AI preifat" },
     flip: { name: "Flipboard", desc: "Newyddion curadurol" },
+    lemmy: { name: "Lemmy", desc: "Ffrydiau cymunedol" },
+    email: { name: "E-bost", desc: "Mewnflwch heb ei ddarllen" },
     newsletter: { name: "Cylchlythyr", desc: "Crynodeb e-bost" },
     sports: { name: "Chwaraeon", desc: "Pêl-droed byw" },
     events: { name: "Digwyddiadau", desc: "Beth sydd ar waith yn agos" },

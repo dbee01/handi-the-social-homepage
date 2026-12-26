@@ -61,6 +61,8 @@ var LANG = {
     cast: { name: "بودكاست", desc: "مشغل البودكاست" },
     llm: { name: "LLM", desc: "محادثة ذكاء اصطناعي خاصة" },
     flip: { name: "فليبورد", desc: "أخبار منسقة" },
+    lemmy: { name: "Lemmy", desc: "خلاصات المجتمع" },
+    email: { name: "البريد", desc: "البريد الوارد غير المقروء" },
     newsletter: { name: "النشرة الإخبارية", desc: "ملخص بريدي" },
     sports: { name: "الرياضة", desc: "كرة قدم مباشرة" },
     events: { name: "الأحداث", desc: "ما يحدث قربك" },

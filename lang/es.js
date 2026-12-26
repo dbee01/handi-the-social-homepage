@@ -67,6 +67,8 @@ var LANG = {
     cast: { name: "Podcast", desc: "Reproductor de podcast" },
     llm: { name: "LLM", desc: "Chat privado de IA" },
     flip: { name: "Flipboard", desc: "Noticias curadas" },
+    lemmy: { name: "Lemmy", desc: "Feeds de comunidades" },
+    email: { name: "Correo", desc: "Bandeja sin leer" },
     newsletter: { name: "Boletín", desc: "Resumen por correo" },
     sports: { name: "Deportes", desc: "Fútbol en directo" },
     events: { name: "Eventos", desc: "Qué hay cerca de ti" },

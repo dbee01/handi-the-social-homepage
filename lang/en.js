@@ -78,6 +78,8 @@ var LANG = {
     support: { name: "Support", desc: "Support links" },
     llm: { name: "LLM", desc: "Private AI chat" },
     flip: { name: "Flipboard", desc: "Curated news" },
+    lemmy: { name: "Lemmy", desc: "Community feeds" },
+    email: { name: "Email", desc: "Unread inbox" },
     newsletter: { name: "Newsletter", desc: "Email digest" },
     sports: { name: "Sports", desc: "Live football" },
     events: { name: "Events", desc: "What's on near you" },
@@ -328,6 +330,14 @@ var LANG = {
                 d_flipConfigure: "Add a Flipboard profile or topic URL in Settings.",
                 d_flipEmpty: "No flips found.",
 
+                // Lemmy
+                d_lemmyConfigure: "Add a Lemmy server and community in Settings.",
+                d_lemmyEmpty: "No posts found.",
+
+                // Email
+                d_emailConfigure: "Add your inbox RSS feed URL in Settings.",
+                d_emailEmpty: "No unread emails.",
+
                 // Newsletter
                 d_newsletterEmpty: "No newsletter items found.",
                 d_newsletterConfigure: "Add a newsletter feed URL in Settings.",
@@ -535,6 +545,12 @@ var LANG = {
 
             h_flip:
               "<strong>➡️ Flipboard</strong><br><br>• Shows curated stories from a Flipboard profile or topic.<br>• Add a profile (<code>@user</code>) or topic (<code>#topic</code>) URL in <strong>Settings → Flipboard</strong>.<br>• Use <strong>‹ ›</strong> to scroll through stories.<br>• Click any story to open it on the source website.",
+
+            h_lemmy:
+              "<strong>🐘 Lemmy</strong><br><br>• Shows posts from a Lemmy community.<br>• Pick a server and enter a community (e.g. <code>privacy</code>) in <strong>Settings → Lemmy</strong>.<br>• Use <strong>‹ ›</strong> to scroll through posts.<br>• Click any post to open it on Lemmy.",
+
+            h_email:
+              "<strong>📧 Email</strong><br><br>• Shows your latest unread emails from your inbox.<br>• Add an inbox RSS feed URL in <strong>Settings → Email</strong>.<br>• Use <strong>‹ ›</strong> to move between emails.<br>• Click an email to advance to the next one.",
 
             h_newsletter:
               "<strong>✉️ Newsletter</strong><br><br>• Shows the latest items from your chosen feed or the Handi newsletter.<br>• Pick a feed in <strong>Settings → Newsletter</strong>.<br>• Use <strong>‹ ›</strong> to scroll through items.<br>• Click any heading to read the full item.",

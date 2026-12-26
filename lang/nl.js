@@ -63,6 +63,8 @@ var LANG = {
     cast: { name: "Podcast", desc: "Podcast-speler" },
     llm: { name: "LLM", desc: "Privé AI-chat" },
     flip: { name: "Flipboard", desc: "Samengesteld nieuws" },
+    lemmy: { name: "Lemmy", desc: "Community-feeds" },
+    email: { name: "E-mail", desc: "Ongelezen inbox" },
     newsletter: { name: "Nieuwsbrief", desc: "E-mailoverzicht" },
     sports: { name: "Sport", desc: "Live voetbal" },
     events: { name: "Evenementen", desc: "Wat er bij jou in de buurt is" },

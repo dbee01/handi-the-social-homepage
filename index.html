@@ -920,10 +920,16 @@
                 <div id="flip" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
+                <div id="lemmy" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
                 <div id="newsletter" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
                 <div id="news" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="email" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
                 <div id="cast" class="dashboard-item module">
@@ -1458,7 +1464,9 @@
             import initCast from "./modules/cast/cast.module.js";
             import initChat from "./modules/chat/chat.module.js";
             import initNews from "./modules/news/news.module.js";
+            import initEmail from "./modules/email/email.module.js";
             import initFlip from "./modules/flip/flip.module.js";
+            import initLemmy from "./modules/lemmy/lemmy.module.js";
             import initNewsletter from "./modules/newsletter/newsletter.module.js";
             import initSocial from "./modules/mastodon/mastodon.module.js";
             import initCalendar from "./modules/calendar/calendar.module.js";
@@ -1485,7 +1493,9 @@
                 music: initMusic,
                 cast: initCast,
                 news: initNews,
+                email: initEmail,
                 flip: initFlip,
+                lemmy: initLemmy,
                 newsletter: initNewsletter,
                 calendar: initCalendar,
                 task: initTask,

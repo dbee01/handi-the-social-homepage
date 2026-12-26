@@ -73,6 +73,8 @@ var LANG = {
     cast: { name: "Podchraoladh", desc: "Seinnteoir podchraoltaí" },
     llm: { name: "LLM", desc: "Comhrá príobháideach AI" },
     flip: { name: "Flipboard", desc: "Nuacht coimeádta" },
+    lemmy: { name: "Lemmy", desc: "Fothaí pobail" },
+    email: { name: "Ríomhphost", desc: "Bosca isteach gan léamh" },
     newsletter: { name: "Nuachtlitir", desc: "Achoimre ríomhphoist" },
     sports: { name: "Spórt", desc: "Peil bheo" },
     events: { name: "Imeachtaí", desc: "Cad atá ar siúl in aice leat" },
