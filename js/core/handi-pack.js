@@ -351,6 +351,15 @@
       ensure("newsletter").feedUrl = v;
     }
 
+    // Lemmy — server (bare hostname) + community name. The module builds the
+    // feed URL as https://<server>/feeds/c/<community>.xml?sort=Active.
+    if ((v = qs.get("lemmy-server"))) ensure("lemmy").server = v;
+    if ((v = qs.get("lemmy-community"))) ensure("lemmy").community = v;
+
+    // Email — inbox RSS feed URL produced by the mailbox cron. Credentials
+    // never appear here; only the cron job holds them.
+    if ((v = qs.get("email-feed"))) ensure("email").feedUrl = v;
+
     // Fitness (wger.de) — permanent API token, kept in the user's browser.
     if ((v = qs.get("fitness-token"))) {
       ensure("fitness").token = v;
@@ -523,14 +532,16 @@
     var grantedModules = null;
     if (qs.get("radio") || qs.get("radio-url")) autoModules.push("radio");
     if (qs.get("news")) autoModules.push("news");
-    if (
-      qs.get("flipboard-topic") ||
+    if (qs.get("flipboard-topic") ||
       qs.get("flipboard-profile") ||
       qs.get("flipboard-user") ||
       qs.get("flip") ||
       qs.get("flip-profile")
     )
       autoModules.push("flip");
+    if (qs.get("lemmy-server") || qs.get("lemmy-community"))
+      autoModules.push("lemmy");
+    if (qs.get("email-feed")) autoModules.push("email");
     if (qs.get("social-server") || qs.get("social-hashtag") || qs.get("social-profile"))
       autoModules.push("social");
     if (qs.get("matrix-server") || qs.get("chat-rooms"))

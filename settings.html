@@ -694,9 +694,6 @@
                         />
                         <small>A Flipboard topic, e.g. #corkcity.</small>
                     </div>
-                    <button class="upload-btn" id="loadFlipboardBtn" type="button">
-                        🔄 Load Flipboard
-                    </button>
                 </div>
             </div>
 
@@ -770,9 +767,6 @@
                         />
                         <small>RSS.app features an email-to-feed service that is perfect for non-private emails eg. email newsletters. Sign up for a newsletter email at RSS.app and enter the feed URL here.</small>
                     </div>
-                    <button class="upload-btn" id="loadNewsletterBtn" type="button">
-                        📧 Load Newsletter
-                    </button>
                 </div>
             </div>
 
@@ -1148,9 +1142,6 @@
                         <label>Max articles:</label
                         ><input type="number" id="newsMaxArticles" value="10" />
                     </div>
-                    <button class="upload-btn" id="loadNewsfeedBtn" type="button">
-                        📰 Load Newsfeed
-                    </button>
                 </div>
             </div>
 
@@ -1490,9 +1481,6 @@
                     />
                     <small>Point this at the RSS file written by scripts/mail-cron.js (your Hostinger mailbox).</small>
                 </div>
-                <button class="upload-btn" id="loadEmailBtn" type="button">
-                    📧 Load Inbox
-                </button>
             </div>
         </div>
 
@@ -4341,45 +4329,6 @@
             setupToggles();
             setupHeaders();
             handleURLParam();
-
-            // "Load Newsfeed" / "Load Flipboard" buttons: link to their
-            // respective feed selection controls by opening/focussing them.
-            document
-                .getElementById("loadNewsfeedBtn")
-                ?.addEventListener("click", function () {
-                    var btn = document.getElementById("newsFlagBtn");
-                    if (btn) {
-                        btn.scrollIntoView({ behavior: "smooth", block: "center" });
-                        btn.click();
-                    }
-                });
-            document
-                .getElementById("loadFlipboardBtn")
-                ?.addEventListener("click", function () {
-                    var input = document.getElementById("flipProfileUrl");
-                    if (input) {
-                        input.scrollIntoView({ behavior: "smooth", block: "center" });
-                        input.focus();
-                    }
-                });
-            document
-                .getElementById("loadEmailBtn")
-                ?.addEventListener("click", function () {
-                    var input = document.getElementById("emailFeedUrl");
-                    if (input) {
-                        input.scrollIntoView({ behavior: "smooth", block: "center" });
-                        input.focus();
-                    }
-                });
-            document
-                .getElementById("loadNewsletterBtn")
-                ?.addEventListener("click", function () {
-                    var input = document.getElementById("newsletterFeedUrl");
-                    if (input) {
-                        input.scrollIntoView({ behavior: "smooth", block: "center" });
-                        input.focus();
-                    }
-                });
 
             // Separate function to load bus settings after dropdowns are populated
             async function loadBusSettings() {

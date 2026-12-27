@@ -91,12 +91,12 @@ function formatDate(raw) {
   });
 }
 
-// Trim a description to the first 15 words so cards show a short teaser only.
+// Trim a description to the first 20 words so cards show a short teaser only.
 function truncateWords(text) {
   if (!text) return "";
   const words = String(text).trim().split(/\s+/);
-  if (words.length <= 15) return String(text).trim();
-  return words.slice(0, 15).join(" ") + "…";
+  if (words.length <= 20) return String(text).trim();
+  return words.slice(0, 20).join(" ") + "…";
 }
 
 // Lemmy feeds identify the author as an actor URL like
@@ -312,7 +312,7 @@ export default async function initLemmy(container) {
     if (desc)
       infoHtml +=
         '<div style="font-size:0.9rem;line-height:1.4;opacity:0.85;margin-top:6px;">' +
-        escapeHtml(desc) + "</div>";
+        escapeHtml(truncateWords(desc)) + "</div>";
     if (feedInfo.link)
       infoHtml +=
         '<a href="' + escapeHtml(feedInfo.link) +
