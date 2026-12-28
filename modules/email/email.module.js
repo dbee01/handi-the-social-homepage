@@ -87,6 +87,17 @@ async function fetchFeed(url) {
 export default async function initEmail(container) {
   const t = window.t || function (k, e) { return e || k; };
 
+  // Mobile: the email view's 46px side margins reserve room for the ‹ › arrow
+  // buttons; on narrow screens that wastes width, so widen the view by
+  // collapsing those margins. Injected once per page, theme-independent.
+  if (!document.getElementById("email-mobile-style")) {
+    var ms = document.createElement("style");
+    ms.id = "email-mobile-style";
+    ms.textContent =
+      "@media (max-width: 640px) { .email-post-view { margin-left: 0 !important; margin-right: 0 !important; } }";
+    (document.head || document.documentElement).appendChild(ms);
+  }
+
   const pinBtn = container.querySelector(".pin-btn");
   container.innerHTML = "";
   if (pinBtn) container.prepend(pinBtn);

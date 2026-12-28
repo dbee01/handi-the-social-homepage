@@ -205,6 +205,17 @@ function lemmyLabelOf(url) {
 export default async function initLemmy(container) {
   const t = window.t || function (k, e) { return e || k; };
 
+  // Mobile: the scroller's 46px side margins reserve room for the ‹ › arrow
+  // buttons; on narrow screens that wastes width, so widen the scroller by
+  // collapsing those margins. Injected once per page, theme-independent.
+  if (!document.getElementById("lemmy-mobile-style")) {
+    var ms = document.createElement("style");
+    ms.id = "lemmy-mobile-style";
+    ms.textContent =
+      "@media (max-width: 640px) { .lemmy-scroller { margin-left: 0 !important; margin-right: 0 !important; } }";
+    (document.head || document.documentElement).appendChild(ms);
+  }
+
   const pinBtn = container.querySelector(".pin-btn");
   container.innerHTML = "";
   if (pinBtn) container.appendChild(pinBtn);

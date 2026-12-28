@@ -152,6 +152,51 @@ export default async function initCast(container) {
       return e || k;
     };
 
+  // Played-state styling for the Cast element. Episodes play inline (no <a>
+  // navigation), so the browser's :visited pseudo-class can't track them.
+  // Instead we mark episodes as "played" when they start, persist that in
+  // handiNs, and render a muted colour + a check badge on those rows.
+  // Injected once per page; theme-independent so the indication shows in every
+  // built-in theme (the theme CSS styles bare `a` selectors with !important,
+  // so we scope our rules to classes with equal-or-higher specificity).
+  if (!document.getElementById("cast-visited-style")) {
+    var visStyle = document.createElement("style");
+    visStyle.id = "cast-visited-style";
+    visStyle.textContent =
+      ".cast-external-link:visited { color: #7952a8 !important; }" +
+      ".music-track-item.cast-played .cast-track-name { color: #8a8a8a !important; opacity: 0.75; }" +
+      ".music-track-item.cast-played .cast-played-badge { color: #6b7280 !important; }" +
+      ".music-track-item.cast-played .cast-played-check { color: #16a34a !important; }";
+    (document.head || document.documentElement).appendChild(visStyle);
+  }
+
+  // Persisted set of episode URLs the user has played ("visited"). Stored in
+  // handiNs as JSON; survives reloads and theme switches.
+  var PLAYED_KEY = "handiCastPlayed";
+  function readPlayed() {
+    try {
+      var seen = JSON.parse(window.handiNs.get(PLAYED_KEY) || "[]");
+      return Array.isArray(seen) ? seen : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  var playedUrls = readPlayed();
+  function markPlayed(url) {
+    if (!url) return;
+    if (playedUrls.indexOf(url) === -1) {
+      playedUrls.push(url);
+      // Keep the list bounded.
+      if (playedUrls.length > 500) playedUrls = playedUrls.slice(-500);
+      try {
+        window.handiNs.set(PLAYED_KEY, JSON.stringify(playedUrls));
+      } catch (e) {}
+    }
+  }
+  function isPlayed(url) {
+    return !!url && playedUrls.indexOf(url) !== -1;
+  }
+
   const headerRow = document.createElement("div");
   headerRow.className = "music-header-row";
   const title = document.createElement("div");
@@ -375,7 +420,7 @@ export default async function initCast(container) {
           "</div>"
         : "") +
       (castInfo.link
-        ? '<a href="' +
+        ? '<a class="cast-external-link" href="' +
           escapeHtml(castInfo.link) +
           '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:0.9rem;font-weight:700;">' +
           t("d_castWebsite", "Website") +
@@ -541,6 +586,24 @@ export default async function initCast(container) {
             : '<i class="fa-solid ' + baseIcon + '"></i>';
       }
       el.classList.toggle("active", i === currentIndex);
+
+      // Reflect the played state live: once a track has been played, show the
+      // muted "played" styling + check badge without a full re-render.
+      var url = tracks[i] && tracks[i].url;
+      var played = isPlayed(url);
+      el.classList.toggle("cast-played", played);
+      var nameSpan = el.querySelector(".cast-track-name");
+      if (played && nameSpan && !el.querySelector(".cast-played-badge")) {
+        var badge = document.createElement("span");
+        badge.className = "cast-played-badge";
+        badge.style.cssText =
+          "font-size:0.75rem;font-weight:700;margin-left:auto;white-space:nowrap;";
+        badge.innerHTML =
+          '<i class="fa-solid fa-circle-check cast-played-check"></i>' +
+          " " +
+          t("d_castPlayed", "Played");
+        el.appendChild(badge);
+      }
     });
   }
 
@@ -589,6 +652,7 @@ export default async function initCast(container) {
     if (currentAudio) stopCurrentAudio(true);
     currentIndex = index;
     var track = tracks[currentIndex];
+    markPlayed(track.url);
     trackTitleSpan.innerText = track.isEpisode
       ? track.name
       : removeFileExtension(track.name);
@@ -768,16 +832,30 @@ export default async function initCast(container) {
   tracks.forEach(function (tr, i) {
     var el = document.createElement("div");
     el.className = "music-track-item";
+    var played = isPlayed(tr.url);
+    if (played) el.classList.add("cast-played");
     var iconSpan = document.createElement("span");
     iconSpan.innerHTML = tr.isStream
       ? '<i class="fa-solid fa-tower-broadcast"></i>'
       : '<i class="fa-solid fa-podcast"></i>';
     var nameSpan = document.createElement("span");
+    nameSpan.className = "cast-track-name";
     nameSpan.textContent = tr.isEpisode
       ? tr.name
       : removeFileExtension(tr.name);
     el.appendChild(iconSpan);
     el.appendChild(nameSpan);
+    if (played) {
+      var playedBadge = document.createElement("span");
+      playedBadge.className = "cast-played-badge";
+      playedBadge.style.cssText =
+        "font-size:0.75rem;font-weight:700;margin-left:auto;white-space:nowrap;";
+      playedBadge.innerHTML =
+        '<i class="fa-solid fa-circle-check cast-played-check"></i>' +
+        " " +
+        t("d_castPlayed", "Played");
+      el.appendChild(playedBadge);
+    }
     el.addEventListener("click", function () {
       onTrackClick(i);
     });
