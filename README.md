@@ -1,4 +1,4 @@
-# 🚨 DANGER! Are you surfing the Web wrong..?
+# 🚨 DANGER! You are surfing the Web wrong...
 
 ![Open Source Theme Handi-page](images/handi-page-open-source.jpg) 
 
