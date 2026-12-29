@@ -101,62 +101,49 @@
         <link rel="stylesheet" href="/css/vendor/fa-7.2.0/css/all.min.css" />
         <link rel="stylesheet" href="/css/main.css?v=2" />
         <script>
-            // Load theme CSS based on saved preference
+            // Load theme CSS: a handi-pack link carries a stable `id` that
+            // identifies the prebuilt pack. When present, we load the matching
+            // /css/<id>.css (created manually for business/prebuilt packs).
+            // Without an `id` (or when its CSS file is absent) we fall back to
+            // the colour-generated pack theme, then the default senior theme.
             (function () {
                 try {
-                    var theme = window.handiNs.get("handiTheme") || "senior";
                     var customCss = window.handiNs.get("handiCustomTheme");
-                    var themeExplicit = window.handiNs.get("handiThemeExplicit") === "1";
+                    var packId = null;
+                    try {
+                        packId = new URLSearchParams(window.location.search).get("id");
+                        // The id is a hex signature; accept it only as a bare
+                        // filename token (no path traversal).
+                        if (packId && !/^[a-f0-9]{8,64}$/i.test(packId)) packId = null;
+                    } catch (e) {}
 
-                    // Built-in theme stylesheets (selected via ?theme= or the
-                    // header switcher).
-                    var themes = {
-                        senior: "/css/elderly.css",
-                        techie: "/css/techie.css",
-                        woman: "/css/woman.css",
-                        student: "/css/student.css",
-                        crypto: "/css/crypto.css",
-                        f1: "/css/f1.css",
-                        seniors: "/css/seniors.css",
-                        opensource: "/css/opensource.css",
-                        liverpool: "/css/liverpool.css",
-                        privacy: "/css/privacy.css",
-                        gaa: "/css/gaa.css",
-                        linux: "/css/linux.css",
-                        cooking: "/css/cooking.css",
-                        rugby: "/css/rugby.css",
-                        homecare: "/css/homecare.css",
-                    };
-
-                    var cssUrl;
-                    if (themes[theme] && (themeExplicit || !customCss)) {
-                        // An explicitly requested built-in theme wins over the
-                        // colour-generated pack theme (e.g. theme=crypto plus
-                        // colors=...). Without colours, the default/saved theme
-                        // is used as before.
-                        cssUrl = themes[theme];
-                    } else if (customCss) {
-                        // Colour-generated packs use site-pack.css, which honours
-                        // the CSS variables injected below.
-                        cssUrl = "/css/site-pack.css?v=2";
-                    } else {
-                        cssUrl = themes.senior;
-                    }
-
-                    var link = document.createElement("link");
-                    link.id = "theme-link";
-                    link.rel = "stylesheet";
-                    link.href = cssUrl;
-                    document.head.appendChild(link);
+                    // Base structural theme — always loaded first. It drives
+                    // every component off CSS variables (--primary, --surface,
+                    // --border, etc.). The palette files below only set those
+                    // variables; they must not re-declare selectors.
+                    var baseLink = document.createElement("link");
+                    baseLink.id = "theme-base";
+                    baseLink.rel = "stylesheet";
+                    baseLink.href = "/css/site-pack.css?v=2";
+                    document.head.appendChild(baseLink);
 
                     // Apply background image data URL from pack upload
                     var bgUrl = window.handiNs.get("handiBgDataUrl");
 
-                    // Inject custom :root variable overrides
-                    if (customCss) {
-                        // If a data-URL background is available, strip --bg-image from the
-                        // custom CSS to avoid 404s from relative URLs (they resolve against
-                        // site-pack.css's location, e.g. img/foo.png → /css/img/foo.png).
+                    var link = document.createElement("link");
+                    link.id = "theme-link";
+                    link.rel = "stylesheet";
+
+                    if (packId) {
+                        // A dedicated prebuilt palette (auto-matched by id).
+                        link.href = "/css/" + packId + ".css";
+                        document.head.appendChild(link);
+                    } else if (customCss) {
+                        // Colour-generated packs inject :root overrides inline
+                        // (no dedicated palette file), so no <link> is needed.
+                        // Strip a data-URL background to avoid 404s from
+                        // relative URLs (they resolve against site-pack.css,
+                        // e.g. img/foo.png → /css/img/foo.png).
                         var cleanedCss = bgUrl
                             ? customCss.replace(/--bg-image\s*:\s*[^;]+;?\s*/g, "")
                             : customCss;
@@ -164,6 +151,10 @@
                         style.id = "custom-theme";
                         style.textContent = cleanedCss;
                         document.head.appendChild(style);
+                    } else {
+                        // Default fallback palette (senior/elderly).
+                        link.href = "/css/elderly.css";
+                        document.head.appendChild(link);
                     }
 
                     if (bgUrl) {

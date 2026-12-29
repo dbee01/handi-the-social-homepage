@@ -1,24 +1,17 @@
-/* Senior Homecare theme — calm care blues, warm light background. */
-:root {--primary:#082b55;--secondary:#315d89;--tertiary:#eaf2f8;--text:#252525;--background:#ffffff;--surface:#ffffff;--surface-alt:#eaf2f8;--text-muted:#56708a;--muted:#56708a;--topbar-accent:#082b55;color-scheme:light;}
-body {background-color:#ffffff!important;color:#252525!important;font-family:Lora,serif!important;}
-header {background:linear-gradient(160deg,#eaf2f8 0%,#ffffff 100%)!important;border-bottom:3px solid #315d89!important;min-height:320px!important;}
-.header-banner-bg {opacity:.9!important;mask-image:linear-gradient(#000 70%,transparent);}
-
-.search-wrapper {background:#ffffff!important;border:1px solid #d3deea!important;border-radius:40px!important;box-shadow:0 6px 18px #082b5511!important;}
-#searchInput {color:#252525!important;} #searchInput::placeholder{color:#8b9bab!important;}
-#searchEngine {background:#ffffff!important;color:#252525!important;border-color:#d3deea!important;}
-.dashboard-item {box-sizing:border-box;background:#ffffff!important;color:#252525!important;border:1px solid #dbe4ee!important;border-left:3px solid #082b55!important;border-radius:18px!important;box-shadow:0 6px 18px #082b5511!important;}
-.dashboard-item:hover {border-color:#315d89!important;border-left-color:#315d89!important;}
-.panel-title {color:#082b55!important;font-weight:700!important;font-size:1.15rem!important;min-height:44px;padding-right:140px;}
-.module-controls button,.search-button,.notice-box__btn {background:linear-gradient(150deg,#082b55,#315d89)!important;color:#ffffff!important;border:1px solid #082b55!important;box-shadow:0 3px 10px #082b5533!important;}
-#support {background:radial-gradient(ellipse at 50% 30%,#eaf2f8 0%,#ffffff 60%,#f3f7fb 100%)!important;border-color:#c6d4e3!important;}
-.support-media {filter:drop-shadow(0 0 12px #082b5544);}
-.support-desc,small {color:#56708a!important;}
-.flip-card,.news-card,.flip-info,.news-info {background:#f3f7fb!important;border-color:#dbe4ee!important;color:#252525!important;}
-.flip-card img,.news-image {border-radius:12px!important;}
-a,.flip-card h3,.news-title {color:#082b55!important;}
-.flip-scroll-btn,.news-carousel-btn {background:#ffffff!important;color:#082b55!important;border-color:#d3deea!important;}
-footer,.footer-bar,.handi-tabs,.notice-box {background:#eaf2f8!important;color:#252525!important;border-color:#dbe4ee!important;}
-button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid #315d89!important;outline-offset:3px;}
-.music-track-item {  color: unset; }
-.footer-icon i {color:#56708a;}
+/* PREBUILT: Senior Homecare
+ * This stylesheet is the theme for the "Senior Homecare" prebuilt handi-page.
+ * Rename this file to the pack's id (e.g. <id>.css) to auto-apply it.
+ * Palette-only: the component styling lives in css/site-pack.css. */
+:root {
+  --primary: #082b55;
+  --secondary: #315d89;
+  --tertiary: #eaf2f8;
+  --text: #252525;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #eaf2f8;
+  --text-muted: #56708a;
+  --topbar-accent: #082b55;
+  --text-font: Lora, serif;
+  color-scheme: light;
+}

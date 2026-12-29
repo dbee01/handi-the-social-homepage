@@ -38,19 +38,21 @@
 }
 
 :root {
-  /* colors */
+  /* colors (each theme overrides these in its palette <id>.css) */
   --primary: #0047cc;
-  --primary-soft: #eaf2ff;
-  --primary-dark: #0037a3;
+  --primary-dark: color-mix(in srgb, var(--primary) 80%, #000);
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, #fff);
   --secondary: #f59e0b;
   --tertiary: #64748b;
   --text: #1e1e1e;
   --text-muted: #475569;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
-  --border: #cbd5e1;
+  --border: color-mix(in srgb, var(--primary) 20%, var(--surface));
   --radius: 12px;
   --shadow: 0 2px 8px rgba(0,0,0,0.05);
+  /* background */
+  --bg: #f6f8fc;
   /* fonts */
   --text-font: Foca, Poppins, "IBM Plex Sans", "Playfair Display", BlinkMacSystemFont, "Segoe UI", Monospace, sans-serif;
   --header-font: MeathFLF, "Playfair Display", Poppins, "IBM Plex Sans", Foca, BlinkMacSystemFont, "Segoe UI", serif;
@@ -58,8 +60,7 @@
   --font-size-lg: 20px;
   --font-size-title: 20px;
   --synth-hue: 220;
-  /* background */
-  --bg: #f6f8fc;
+  /* background image */
   --bg-image: none;
   --bg-opacity: 0.08;
   --bg-icon: "\f25b";
