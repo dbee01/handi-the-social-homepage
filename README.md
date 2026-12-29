@@ -14,7 +14,9 @@ This project started with one vision. What if you could carve out a space on the
 
 Put it like this; our server is like a mirror. It only reflects what you put in front of it. Without having data or form itself. Make sense? We didn't think so! 🤣🫡 
 
-Listen to podcasts and music. Surf mastodon and lemmy. Browse online news publications and flipboards. All anonymously and privately from one single page built by you. Your content. Your design. Your online kingdom.
+Listen to the radi, your favourite podcasts and music. Surf mastodon and lemmy. Browse online news publications and flipboards. Chat over Matrix. Video chat for free globally in private.
+
+All anonymously and privately from one single page built by you. Your content. Your design. Your online kingdom.
 
 more info [here](https://handihomepage.com/is-your-data-safe/)
 
