@@ -16,7 +16,11 @@ Put it like this; our server is like a mirror. It only reflects what you put in 
 
 Listen to the radio, your favourite podcasts and music. Surf mastodon and lemmy. Browse online news publications and flipboards. Search the Web anonymously. Chat over Matrix. Video chat for free globally in private.
 
-All anonymously and privately, from one single page built by you. Your content. Your design. Your online kingdom and WWW start page.
+All anonymously and privately, from one single page built by you. Your content. Your design. Your online kingdom. 
+
+Pick as many of your favourites prebuilts as you wish eg. Open Source, Mediterranean Cooking or Crypto. Or alternatively, design and build your own handi-page from scratch in 2 mins. 
+
+Finally, install the Handi Homepage shortcut on your home screen or desktop. You have a new starting point for experiencing the WWW.
 
 more info [here](https://handihomepage.com/is-your-data-safe/)
 
