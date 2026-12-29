@@ -152,7 +152,7 @@
     // index.html and maps to the bundled /css/*.css stylesheets.
     if ((v = qs.get("theme") || qs.get("style"))) {
       v = v.trim().toLowerCase().replace(/\.css$/i, "");
-      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1", "seniors", "opensource", "liverpool", "privacy", "gaa", "linux", "cooking", "rugby"];
+      var themeKeys = ["senior", "techie", "woman", "student", "crypto", "f1", "seniors", "opensource", "liverpool", "privacy", "gaa", "linux", "cooking", "rugby", "homecare"];
       if (themeKeys.indexOf(v) !== -1) {
         try {
           window.handiNs.set("handiTheme", v);
