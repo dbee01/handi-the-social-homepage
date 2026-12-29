@@ -4,6 +4,7 @@
 #
 #   live staging    -> PLE app (staging.handihomepage.com)
 #   live senior     -> PLE app (senior.handihomepage.com)
+#   live handi      -> WordPress site (handi.handihomepage.com)
 #   live dazsolar   -> WordPress site (dazsolar.com)
 #
 # Source this and call the function:
@@ -19,7 +20,44 @@ live() {
   local site="$1"
   local src path
 
-  if [ "$site" = "dazsolar" ]; then
+  if [ "$site" = "handi" ]; then
+    src="/home/daz/git/handi/"
+    path="domains/handi.handihomepage.com/public_html/"
+    rsync -avz -e "ssh ${SSH_OPTS[*]} -p 65002" \
+      --exclude='.git' \
+      --exclude='.gitignore' \
+      --exclude='.env' \
+      --exclude='.env.*' \
+      --exclude='wp-config.php' \
+      --exclude='wp-config-sample.php' \
+      --exclude='.htaccess' \
+      --exclude='.htpasswd' \
+      --exclude='.user.ini' \
+      --exclude='php.ini' \
+      --exclude='wp-content/uploads' \
+      --exclude='wp-content/cache' \
+      --exclude='wp-content/wflogs' \
+      --exclude='wp-content/upgrade' \
+      --exclude='wp-content/languages' \
+      --exclude='wp-content/ai1wm-backups' \
+      --exclude='wp-content/blogs.dir' \
+      --exclude='node_modules' \
+      --exclude='vendor' \
+      --exclude='composer.lock' \
+      --exclude='package-lock.json' \
+      --exclude='yarn.lock' \
+      --exclude='*.log' \
+      --exclude='*.sql' \
+      --exclude='*.cache' \
+      --exclude='.DS_Store' \
+      --exclude='.idea' \
+      --exclude='.vscode' \
+      --exclude='build' \
+      --exclude='dist' \
+      --exclude='.wp-cli' \
+      "$src" \
+      "u247564401@82.29.191.118:${path}"
+  elif [ "$site" = "dazsolar" ]; then
     src="/home/daz/git/dazsolar/"
     path="domains/dazsolar.com/public_html/"
     rsync -avz -e "ssh ${SSH_OPTS[*]} -p 65002" \
