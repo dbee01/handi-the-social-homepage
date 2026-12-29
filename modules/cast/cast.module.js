@@ -162,10 +162,16 @@ export default async function initCast(container) {
   if (!document.getElementById("cast-visited-style")) {
     var visStyle = document.createElement("style");
     visStyle.id = "cast-visited-style";
+    // Theme-independent "played" styling. Colours resolve against the active
+    // theme's CSS variables (site-pack.css defines --text-muted in every
+    // palette), with a neutral fallback, so the muted "played" state stays
+    // legible on both light and dark themes. The higher-specificity /
+    // !important rules outrank the base theme's .music-track-item rules.
     visStyle.textContent =
-      ".cast-external-link:visited { color: #7952a8 !important; }" +
-      ".music-track-item.cast-played .cast-track-name { color: #8a8a8a !important; opacity: 0.75; }" +
-      ".music-track-item.cast-played .cast-played-badge { color: #6b7280 !important; }" +
+      ".cast-external-link:visited { color: var(--text-muted, #7952a8) !important; }" +
+      ".music-track-item.cast-played { opacity: 0.75; }" +
+      ".music-track-item.cast-played .cast-track-name { color: var(--text-muted, #8a8a8a) !important; }" +
+      ".music-track-item.cast-played .cast-played-badge { color: var(--text-muted, #6b7280) !important; }" +
       ".music-track-item.cast-played .cast-played-check { color: #16a34a !important; }";
     (document.head || document.documentElement).appendChild(visStyle);
   }
