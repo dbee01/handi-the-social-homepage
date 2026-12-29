@@ -20,7 +20,7 @@ All anonymously and privately, from one single page built by you. Your content. 
 
 Pick as many of your favourites prebuilts as you wish eg. Open Source, Mediterranean Cooking or Crypto. Or alternatively, design and build your own handi-page from scratch in 2 mins. Then share the link on Social Media with friends.
 
-Finally, install the Handi Homepage shortcut on your home screen or desktop. You have a new starting point for experiencing the WWW.
+Finally, install the Handi Homepage shortcut on your home screen or desktop. It's a whole new way to experience the WWW.
 
 more info [here](https://handihomepage.com/is-your-data-safe/)
 
