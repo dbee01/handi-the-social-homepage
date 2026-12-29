@@ -26,7 +26,7 @@ more info [here](https://handihomepage.com/is-your-data-safe/)
 
 ## Video
 
-▶️ **[Watch the Handi Homepage demo](https://handihomepage.com/wp-content/uploads/2026/07/handi_WEB.mp4)**
+▶️ **![Watch the Handi Homepage demo](https://handihomepage.com/wp-content/uploads/2026/07/handi_WEB.mp4)**
 
 <video src="https://handihomepage.com/wp-content/uploads/2026/07/handi_WEB.mp4" controls poster="images/handi-cork-ss.png" style="max-width:100%;width:720px;"></video>
 
