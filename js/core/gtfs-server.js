@@ -241,6 +241,45 @@ function getDb() {
   return db;
 }
 
+// Extract the short route number from a route_id. The TFI/NTA static GTFS
+// uses an underscore-separated route_id like "2_100_c_e" (operator prefix,
+// route number, direction, variant), while the GTFS-RT realtime feed exposes
+// the same id as "2 100 c e" (space-separated). In both cases the route number
+// is the second token — the piece that matches the user-facing route shown in
+// the settings (e.g. "100").
+function shortNameOf(routeId) {
+  const id = String(routeId || "").trim();
+  if (!id) return id;
+  // Normalize both separators to a single space, then take the 2nd token.
+  const parts = id.split(/[ _]+/).filter(Boolean);
+  if (parts.length >= 2) return parts[1];
+  return id;
+}
+
+// Resolve the trips belonging to a route, accepting any of the known route id
+// forms: the full underscore form ("2_100_c_e"), the full space form
+// ("2 100 c e"), or the bare short number ("100"). Returns the trip rows.
+function findTripsForRoute(routeId) {
+  const id = String(routeId || "").trim();
+  if (!id) return [];
+
+  // Fast path: an exact match on the stored route_id.
+  const exact = lib.getTrips({ route_id: id });
+  if (exact && exact.length > 0) return exact;
+
+  const short = shortNameOf(id);
+  const allTrips = lib.getTrips();
+
+  // Fallback: match the route number as the 2nd token of either the
+  // underscore- or space-separated route_id form.
+  const matched = allTrips.filter((t) => {
+    const rid = String(t.route_id || "");
+    if (rid === id) return true;
+    return shortNameOf(rid) === short && short !== rid;
+  });
+  return matched;
+}
+
 // Get all route IDs
 async function getAllRoutes() {
   await waitForImport();
@@ -267,7 +306,11 @@ async function getRouteStops(routeId) {
     const lib = await ensureLib();
     const _db = getDb() || lib.openDb(config);
     if (!db) db = _db;
-    const stops = lib.getStops({ route_id: routeId });
+    const trips = findTripsForRoute(routeId);
+    const tripIds = trips.map((t) => t.trip_id);
+    const stops = tripIds.length
+      ? lib.getStops({ trip_id: tripIds })
+      : lib.getStops({ route_id: routeId });
     const seen = new Set();
     const seenNames = new Set();
     const unique = [];
@@ -317,7 +360,7 @@ async function getUpcomingDepartures(routeId, stopId, limit = 3) {
     const dateInt = parseInt(`${y}${m}${d}`, 10);
 
     // Get trip_ids for this route (optionally filtered by date via service_id)
-    const tripIds = lib.getTrips({ route_id: routeId }).map((t) => t.trip_id);
+    const tripIds = findTripsForRoute(routeId).map((t) => t.trip_id);
     if (tripIds.length === 0) return [];
 
     // Query stop_times for those trips + stop
@@ -462,22 +505,39 @@ async function getStopInfo(stopId) {
   }
 }
 
-// Get the direction_id that serves this stop for this route
+// Get the direction_id(s) that serve this stop on this route. A stop is
+// frequently served in only one direction, but loop/express routes can serve it
+// in both — return the set so callers can filter correctly.
 async function getStopDirection(routeId, stopId) {
   await waitForImport();
   try {
     const lib = await ensureLib();
     const _db = getDb() || lib.openDb(config);
     if (!db) db = _db;
+    if (!routeId || !stopId) return null;
+
+    // Only consider trips on the requested route.
+    const routes = findTripsForRoute(routeId);
+    const routeTripIds = new Set(routes.map((t) => t.trip_id));
+    if (routeTripIds.size === 0) return null;
+
     const stoptimes = lib.getStoptimes(
       { stop_id: stopId },
       [],
-      [["arrival_timestamp", "ASC"]],
-      { limit: 1 },
+      ["stop_sequence", "ASC"],
     );
-    if (stoptimes.length === 0) return null;
-    const trip = lib.getTrips({ trip_id: stoptimes[0].trip_id })[0];
-    return trip?.direction_id ?? null;
+
+    const directions = new Set();
+    for (const st of stoptimes) {
+      if (!routeTripIds.has(st.trip_id)) continue;
+      const trip = lib.getTrips({ trip_id: st.trip_id })[0];
+      if (trip && trip.direction_id != null) directions.add(trip.direction_id);
+    }
+
+    if (directions.size === 0) return null;
+    // A single direction is the common case — return it directly.
+    if (directions.size === 1) return directions.values().next().value;
+    return [...directions];
   } catch (e) {
     return null;
   }
@@ -513,17 +573,9 @@ async function getScheduledDepartures(routeId, stopId, limit = 4) {
       10,
     );
 
-    // Get trips for this route (match by short_name inside long route_id like "2 220 c b")
-    let tripIds = lib.getTrips({ route_id: routeId }).map((t) => t.trip_id);
-    if (tripIds.length === 0) {
-      const allTrips = lib.getTrips();
-      tripIds = allTrips
-        .filter((t) => {
-          const parts = (t.route_id || "").split(" ");
-          return parts.length >= 3 && parts[1] === routeId;
-        })
-        .map((t) => t.trip_id);
-    }
+    // Get trips for this route (match by short number inside the long
+    // route_id, accepting the underscore "2_220_c_b" or space "2 220 c b" form).
+    const tripIds = findTripsForRoute(routeId).map((t) => t.trip_id);
     if (tripIds.length === 0) return [];
 
     const stoptimes = lib.getStoptimes(
@@ -652,14 +704,7 @@ async function getRouteJourneySeconds(
     const _db = getDb() || lib.openDb(config);
     if (!db) db = _db;
 
-    let trips = lib.getTrips({ route_id: routeId });
-    if (!trips || trips.length === 0) {
-      const allTrips = lib.getTrips();
-      trips = allTrips.filter((t) => {
-        const parts = (t.route_id || "").split(" ");
-        return parts.length >= 3 && parts[1] === routeId;
-      });
-    }
+    const trips = findTripsForRoute(routeId);
 
     for (const trip of trips) {
       const stoptimes = lib.getStoptimes(

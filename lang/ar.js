@@ -443,6 +443,7 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "تثبيت Handi Homepage على جهازك",
+  d_installTitlePack: "تثبيت {NAME} على جهازك",
   d_install: "تثبيت",
   d_close: "إغلاق",
   d_installDismiss: "تجاهل شريط التثبيت",

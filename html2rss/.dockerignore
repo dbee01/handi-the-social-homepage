@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+data/feeds.json
+.git
+.gitignore
+npm-debug.log
+playwright-report
+test-results

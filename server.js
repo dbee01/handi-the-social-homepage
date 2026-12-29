@@ -15,6 +15,7 @@ const crypto = require("crypto");
 
 const gtfsrt = require("./proto/gtfs-rt.js");
 const gtfsServer = require("./js/core/gtfs-server.js");
+const sign = require("./sign/sign.js");
 
 // Simple .env loader (avoids dotenv compatibility issues).
 // A key already present in the real environment (or set by an earlier file)
@@ -493,7 +494,91 @@ function setJsonLd(html, data) {
 // index.html is static for the life of the process — read it once and reuse.
 let cachedIndexHtml = null;
 
+// -----------------------------------------------------------------------------
+// HANDI-PACK SIGNATURE SERVICE (sign.handihomepage.com also exposes /sign)
+// -----------------------------------------------------------------------------
+// The builders ask here to mint an `&id=` signature; the / route below verifies
+// it. Signing is keyed by SHA_ID_SALT (server-only) so browsers can't forge it.
+// -----------------------------------------------------------------------------
+function readSignUrl(req) {
+  if (req.query && req.query.url !== undefined) return String(req.query.url).trim();
+  if (req.body && typeof req.body === "object" && req.body.url !== undefined) {
+    return String(req.body.url).trim();
+  }
+  return "";
+}
+
+function signHandler(req, res) {
+  const url = readSignUrl(req);
+  if (!url) return res.status(400).json({ error: "missing url parameter" });
+  try {
+    return res.json({ url: sign.signUrl(url) });
+  } catch (err) {
+    console.error("[sign] signing failed:", err.message);
+    return res.status(500).json({ error: "signing unavailable" });
+  }
+}
+app.get("/api/sign", signHandler);
+app.post("/api/sign", signHandler);
+if (process.env.SIGN_PORT) {
+  // Allow this same host to also serve the standalone /sign path (used by the
+  // sign.handihomepage.com subdomain when it points at this app).
+  app.get("/sign", signHandler);
+  app.post("/sign", signHandler);
+}
+
+// Verify (and gate) an incoming handi-pack request. Returns true when the URL
+// is a bare root visit (no pack params — nothing to check) or the signature
+// passes. Returns false when a pack is present but its `id` is missing or wrong.
+function isPackRequest(req) {
+  const q = req.query || {};
+  return !!(
+    (q["handi-pack"] && String(q["handi-pack"]).trim()) ||
+    (q.elements && String(q.elements).trim()) ||
+    (q.colors && String(q.colors).trim())
+  );
+}
+
+function handiPackIsAllowed(req) {
+  if (!isPackRequest(req)) return true; // plain home page, nothing to verify
+  try {
+    return sign.verifyUrl(fullRequestUrl(req));
+  } catch (e) {
+    // Fail closed: a missing salt or a malformed URL must not render a pack.
+    console.error("[pack] verification error:", e.message);
+    return false;
+  }
+}
+
+const PACK_UNAVAILABLE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Page not available</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; background: #f6f8fb; color: #1e293b; }
+  .card { max-width: 480px; margin: 24px; padding: 40px 32px; text-align: center; background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+  h1 { margin: 0 0 8px; font-size: 1.4rem; }
+  p { margin: 0; color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sorry, page not available</h1>
+    <p>contact support</p>
+  </div>
+</body>
+</html>`;
+
 app.get("/", (req, res) => {
+  // Gate pack links server-side: if a handi-pack is requested but its signature
+  // is missing or invalid, refuse to render the dashboard.
+  if (!handiPackIsAllowed(req)) {
+    res.status(403).type("html").send(PACK_UNAVAILABLE_HTML);
+    return;
+  }
+
   const indexPath = path.join(staticPath, "index.html");
   if (!fs.existsSync(indexPath)) {
     return res.json({
@@ -578,6 +663,18 @@ app.get("/", (req, res) => {
     html = html.replace(
       "</head>",
       "<script>window.HANDI_BOT=1;</script></head>",
+    );
+  }
+
+  // Server has already verified the signed id (handiPackIsAllowed above). If the
+  // pack carries the admin flag, tell the client so it can unlock the premium
+  // modules this admin-built pack included — the flag is part of the signed
+  // canonical string, so it can't be set without a valid signature. Only do this
+  // when an actual pack is present (a bare /?admin=1 must grant nothing).
+  if (isPackRequest(req) && String(req.query.admin || "") === "1") {
+    html = html.replace(
+      "</head>",
+      "<script>window.HANDI_PACK_ADMIN=1;</script></head>",
     );
   }
 
@@ -1608,7 +1705,7 @@ app.get("/api/bus-realtime", async (req, res) => {
   const requestedDir =
     req.query.direction != null ? parseInt(req.query.direction) : null;
   for (const sid of resolvedStopIds) {
-    const dir = requestedDir ?? (await gtfsServer.getStopDirection(sid));
+    const dir = requestedDir ?? (await gtfsServer.getStopDirection(routeId, sid));
     if (dir != null) {
       stops[sid].directionId = dir;
     }
@@ -1627,10 +1724,16 @@ app.get("/api/bus-realtime", async (req, res) => {
     return `${normalizeTripId(trip.tripId || trip.trip_id)}_${trip.startTime || trip.start_time || ""}_${trip.startDate || trip.start_date || ""}`;
   }
 
-  // Helper: extract short route name from "2 223 c b" format
+  // Helper: extract short route number from a route id. The NTA realtime feed
+  // exposes route ids as "2 223 c b" (space-separated) while the static GTFS
+  // uses "2_223_c_b" (underscore-separated); in both the route number is the
+  // second token.
   function shortRouteName(apiRouteId) {
-    const parts = (apiRouteId || "").split(" ");
-    return parts.length >= 3 ? parts[1] : apiRouteId;
+    const parts = String(apiRouteId || "")
+      .trim()
+      .split(/[ _]+/)
+      .filter(Boolean);
+    return parts.length >= 2 ? parts[1] : String(apiRouteId || "");
   }
 
   // Helper: compute minutes away from a StopTimeUpdate for a given stop.
@@ -1780,7 +1883,10 @@ app.get("/api/bus-realtime", async (req, res) => {
           // Filter by stop's direction from GTFS data
           const tripDir = trip.directionId ?? trip.direction_id;
           const stopDir = stops[sid].directionId;
-          if (stopDir != null && tripDir !== stopDir) continue;
+          if (stopDir != null) {
+            const dirs = Array.isArray(stopDir) ? stopDir : [stopDir];
+            if (tripDir != null && !dirs.includes(tripDir)) continue;
+          }
 
           const seenSet = seenTripsPerStop.get(sid);
           if (seenSet.has(key)) continue;

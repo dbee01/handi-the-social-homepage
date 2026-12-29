@@ -107,8 +107,37 @@
 
     const bannerText = document.createElement("span");
     bannerText.className = "notice-box__text";
-    bannerText.innerHTML =
-      "<strong>&#x1F4F2; " + tr("d_installTitle", "Install HandiHomepage on your device") + "</strong>";
+
+    // When the page is an admin-signed handi-page (ADMIN=1), name the app after
+    // the pack so the install prompt reads "Install <theme name> on your device"
+    // rather than the generic HandiHomepage wording.
+    var isAdminPack = false;
+    try {
+      isAdminPack =
+        window.HANDI_PACK_ADMIN === 1 ||
+        window.HANDI_PACK_ADMIN === true ||
+        localStorage.getItem("handiPackAdmin") === "1";
+    } catch (e) {}
+    var packName = "";
+    try {
+      packName = (window.handiNs.get("handiPackName") || "").trim();
+    } catch (e) {}
+
+    var installTitle;
+    if (isAdminPack && packName) {
+      // Escape the pack name before inserting into innerHTML — it originates
+      // from the ?handi-pack= URL value.
+      var safeName = String(packName).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+      });
+      // Get the localized template (falling back to the English "{NAME}"
+      // template) and substitute the pack name for the {NAME} placeholder.
+      var template = tr("d_installTitlePack", "Install {NAME} on your device");
+      installTitle = template.replace("{NAME}", safeName);
+    } else {
+      installTitle = tr("d_installTitle", "Install HandiHomepage on your device");
+    }
+    bannerText.innerHTML = "<strong>&#x1F4F2; " + installTitle + "</strong>";
 
     const btnGroup = document.createElement("span");
     btnGroup.className = "notice-box__actions";

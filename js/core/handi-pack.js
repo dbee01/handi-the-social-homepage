@@ -31,12 +31,12 @@
     var hasPack = qs.has("handi-pack") || qs.has("elements") || qs.has("colors");
     if (!hasPack) return;
 
-    // Pack id stamp secrets. The public builder (builder.html) signs with
-    // PACK_SECRET; the admin builder (builder-admin.html) signs with
-    // PACK_SECRET_ADMIN. A valid admin signature unlocks premium modules
-    // for free users (settings / selector / dashboard honour handiPackAdmin).
-    var PACK_SECRET = "handihomepage-handi-pack-v1";
-    var PACK_SECRET_ADMIN = "handihomepage-handi-pack-admin-v1";
+    // Pack id stamp. The salt (SHA_ID_SALT) is server-only, so the browser
+    // CANNOT re-derive the id locally — the signature is verified server-side
+    // before index.html is ever served (see server.js). When the pack is
+    // admin-built, the server injects window.HANDI_PACK_ADMIN=1 into the page;
+    // the public builder does not. That flag is the only premium signal we
+    // trust here (it can't be set without a valid signature).
 
     // ---------------------------------------------------------------------
     // Helpers
@@ -102,51 +102,22 @@
       return v.replace(/^:\s*/, "").trim();
     }
 
-    // Verify the pack id stamp: recompute the HMAC over the sorted query
-    // (minus id) with both secrets. An admin-secret match proves the link
-    // came from builder-admin.html and premium modules may be unlocked.
-    // Returns true when the admin signature matched (and only then does the
-    // pack get to grant premium modules).
+    // Determine whether this pack is admin-built (and may unlock premium
+    // modules). Decided entirely by the server-injected flag — the signature
+    // itself is verified server-side before the page is served.
     async function stampPackId(qs) {
-      var packId = qs.get("id");
-      if (!packId || !window.crypto || !crypto.subtle) return false;
-      var matchedAdmin = false;
+      // Admin determination is server-side now. The server injects
+      // window.HANDI_PACK_ADMIN=1 when (and only when) the signed url carries
+      // `admin=1` and the signature verified. Nothing to recompute here.
+      return stampPackIdFlag();
+    }
+
+    function stampPackIdFlag() {
       try {
-        var canonical = new URLSearchParams(qs);
-        canonical.delete("id");
-        canonical.sort();
-        var canonicalStr = canonical.toString();
-        var enc = new TextEncoder();
-        var candidates = [
-          { secret: PACK_SECRET_ADMIN, flag: "handiPackAdmin" },
-          { secret: PACK_SECRET, flag: "handiPackVerified" },
-        ];
-        for (var i = 0; i < candidates.length; i++) {
-          var key = await crypto.subtle.importKey(
-            "raw",
-            enc.encode(candidates[i].secret),
-            { name: "HMAC", hash: "SHA-256" },
-            false,
-            ["sign"]
-          );
-          var sig = await crypto.subtle.sign(
-            "HMAC",
-            key,
-            enc.encode(canonicalStr)
-          );
-          var hex = Array.from(new Uint8Array(sig))
-            .map(function (b) { return b.toString(16).padStart(2, "0"); })
-            .join("");
-          if (hex === packId) {
-            try { localStorage.setItem(candidates[i].flag, "1"); } catch (e) {}
-            if (candidates[i].flag === "handiPackAdmin") {
-              matchedAdmin = true;
-              try { localStorage.setItem("handiPackVerified", "1"); } catch (e) {}
-            }
-          }
-        }
-      } catch (e) { /* verification is best-effort */ }
-      return matchedAdmin;
+        return window.HANDI_PACK_ADMIN === 1 || window.HANDI_PACK_ADMIN === true;
+      } catch (e) {
+        return false;
+      }
     }
 
     var settings = readJson("handiSettings");
@@ -773,6 +744,8 @@
     // ---------------------------------------------------------------------
     var adminVerified = await stampPackId(qs);
     if (adminVerified && grantedModules) {
+      try { localStorage.setItem("handiPackAdmin", "1"); } catch (e) {}
+      try { localStorage.setItem("handiPackVerified", "1"); } catch (e) {}
       try {
         localStorage.setItem("handiPackModules", JSON.stringify(grantedModules));
       } catch (e) {}

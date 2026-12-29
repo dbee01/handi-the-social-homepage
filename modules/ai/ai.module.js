@@ -28,7 +28,12 @@ export default async function initAi(container) {
   const title = document.createElement("div");
   title.className = "panel-title";
   title.innerHTML =
-    '<i class="fa-solid fa-brain"></i> ' + t("d_llm", "AI");
+    '<i class="fa-solid fa-brain"></i> ' +
+    (window.LANG &&
+    window.LANG.modules &&
+    window.LANG.modules.llm
+      ? window.LANG.modules.llm.name
+      : t("d_llm", "AI"));
   const helpBtn = document.createElement("button");
   helpBtn.className = "llm-help-btn";
   helpBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
@@ -41,7 +46,7 @@ export default async function initAi(container) {
   container.appendChild(content);
 
   const parentItem = container.closest(".dashboard-item");
-  if (parentItem) parentItem.dataset.module = "ai";
+  if (parentItem) parentItem.dataset.module = "llm";
 
   let chatHistory = loadHistory();
 

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.next/
+data/feeds.json
+.env
+.env.local
+.env*.local
+!.env.example
+.vercel/
+npm-debug.log*
+server*.log
+next-dev*.log
+mini-server.*
+tcpcheck.cs
+playwright-report/
+test-results/
+
+# Deploy artifacts (produced by deploy.sh)
+html2rss-deploy/
+html2rss.zip

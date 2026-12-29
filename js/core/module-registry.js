@@ -42,7 +42,7 @@ window.HANDI_MODULES = [
     desc: "Lemmy community feeds",
     tier: "free",
     defaultEnabled: 0,
-    settingsConfig: { server: "lemmy.world", community: "" },
+    settingsConfig: { server: "", community: "" },
   },
   {
     id: "newsletter",

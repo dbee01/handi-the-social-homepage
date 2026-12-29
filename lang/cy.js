@@ -444,6 +444,7 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "Gosodwch Handi Homepage ar eich dyfais",
+  d_installTitlePack: "Gosodwch {NAME} ar eich dyfais",
   d_install: "Gosod",
   d_close: "Cau",
   d_installDismiss: "Cau’r faner gosod",

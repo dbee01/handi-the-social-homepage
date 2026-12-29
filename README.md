@@ -330,6 +330,37 @@ upload it (`zip -r validator-server.zip index.js package.json`). See
 
 ---
 
+## HTML→RSS builder (`html2rss.handihomepage.com`)
+
+A vendored copy of [mammadovziya/rss-gen](https://github.com/mammadovziya/rss-gen)
+— a Next.js App Router app that turns websites without their own feed into
+reusable RSS feeds (visual card-picker, stable `/rss/<id>.xml` URLs, ad-hoc
+`/feed.xml?url=…`, optional Upstash Redis persistence).
+
+### Run
+
+```bash
+cd html2rss
+npm install          # first time
+npm run dev          # http://localhost:3000
+# production:
+npm run build && npm start
+```
+
+Requires Node **>= 22**.
+
+### Deploy
+
+A standalone Hostinger Node.js app for the subdomain (heavier than the
+img/validator Express services — it's a full Next.js build). `next.config.mjs`
+uses `output: "standalone"`, so the build yields a self-contained
+`.next/standalone`. See `html2rss/README.md` for the full run/deploy/env notes.
+
+Key env: `PORT`, `HOST`, `DATA_DIR` (and `UPSTASH_REDIS_REST_URL` /
+`UPSTASH_REDIS_REST_TOKEN` for durable hosted recipes).
+
+---
+
 ## File Index
 
 ```
@@ -342,6 +373,11 @@ ple/
 ├── validator-server/          # Standalone feed validator (validator.handihomepage.com)
 │   ├── index.js               #   /api/validate endpoint
 │   ├── package.json
+│   └── README.md
+├── html2rss/                  # Vendored rss-gen (html2rss.handihomepage.com)
+│   ├── src/                   #   Next.js RSS feed builder
+│   ├── package.json
+│   ├── Dockerfile
 │   └── README.md
 ├── app.js                     # App entry
 ├── vite.config.js             # Vite dev server + /api proxy

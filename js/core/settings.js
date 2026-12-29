@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS = {
   sports: { leagueIds: "357" },
   newsletter: { feedUrl: "" },
   flip: { profileUrl: "", topicUrl: "" },
-  lemmy: { server: "lemmy.world", community: "" },
+  lemmy: { server: "", community: "" },
   email: { feedUrl: "" },
   events: { location: "", type: "", distance: "" },
   mastodon: { instanceUrl: "https://mastodon.ie", limit: 4 },

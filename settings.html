@@ -712,6 +712,7 @@
                     <div class="config-field">
                         <label for="lemmyServer">Lemmy server:</label
                         ><select id="lemmyServer">
+                            <option value="">Choose instance…</option>
                             <option value="lemmy.world">lemmy.world</option>
                             <option value="lemmy.zip">lemmy.zip</option>
                             <option value="lemmy.ml">lemmy.ml</option>
@@ -2781,7 +2782,7 @@
                 if (settings.lemmy) {
                     if (document.getElementById("lemmyServer")) {
                         document.getElementById("lemmyServer").value =
-                            settings.lemmy.server || "lemmy.world";
+                            settings.lemmy.server || "";
                     }
                     if (document.getElementById("lemmyCommunity")) {
                         document.getElementById("lemmyCommunity").value =
@@ -2972,7 +2973,7 @@
 
                 if (!settings.lemmy) settings.lemmy = {};
                 settings.lemmy.server =
-                    document.getElementById("lemmyServer")?.value.trim() || "lemmy.world";
+                    document.getElementById("lemmyServer")?.value.trim() || "";
                 settings.lemmy.community =
                     document.getElementById("lemmyCommunity")?.value.trim() || "";
 
@@ -3241,6 +3242,17 @@
                                 if (settings.radio?.defaultCountry) {
                                     window.handiNs.set("handiRadioCountry", settings.radio.defaultCountry);
                                 }
+                                // Match the js/core/settings.js saveSettings() contract so
+                                // any dashboard modules still listening (e.g. emergency)
+                                // refresh live instead of waiting for a full reload.
+                                window.dispatchEvent(
+                                    new CustomEvent("settingsChanged", {
+                                        detail: settings,
+                                    }),
+                                );
+                                window.dispatchEvent(
+                                    new Event("handiSettingsSaved"),
+                                );
                             } catch (e) {
                     document.body.insertAdjacentHTML(
                         "beforeend",

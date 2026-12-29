@@ -577,6 +577,10 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "Install HandiHomepage on your device",
+  // d_installTitlePack: when an admin-signed pack loads, the install banner
+  // names the pack. The {NAME} placeholder is substituted with the pack name
+  // at runtime; translators should keep it.
+  d_installTitlePack: "Install {NAME} on your device",
   d_install: "Install",
   d_close: "Close",
   d_installDismiss: "Dismiss install banner",

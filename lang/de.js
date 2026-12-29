@@ -451,6 +451,7 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "Handi Homepage auf deinem Gerät installieren",
+  d_installTitlePack: "{NAME} auf deinem Gerät installieren",
   d_install: "Installieren",
   d_close: "Schließen",
   d_installDismiss: "Installationsbanner verwerfen",

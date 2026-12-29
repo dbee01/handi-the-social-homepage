@@ -464,6 +464,7 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "Suiteáil Handi Homepage ar do ghléas",
+  d_installTitlePack: "Suiteáil {NAME} ar do ghléas",
   d_install: "Suiteáil",
   d_close: "Dún",
   d_installDismiss: "Díbh an meirge suiteála",

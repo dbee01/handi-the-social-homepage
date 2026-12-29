@@ -444,6 +444,7 @@ var LANG = {
 
   // PWA install banner
   d_installTitle: "Instale o Handi Homepage no seu dispositivo",
+  d_installTitlePack: "Instale o {NAME} no seu dispositivo",
   d_install: "Instalar",
   d_close: "Fechar",
   d_installDismiss: "Dispensar faixa de instalação",

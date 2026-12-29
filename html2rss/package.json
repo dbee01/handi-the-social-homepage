@@ -1,0 +1,67 @@
+{
+  "name": "rss-generator",
+  "version": "1.0.0",
+  "description": "Visual RSS feed builder for websites without feeds, ready for Docker and Vercel.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mammadovziya/rss-gen.git"
+  },
+  "homepage": "https://github.com/mammadovziya/rss-gen#readme",
+  "bugs": {
+    "url": "https://github.com/mammadovziya/rss-gen/issues"
+  },
+  "keywords": [
+    "rss",
+    "rss-feed",
+    "rss-generator",
+    "rss-builder",
+    "feed-generator",
+    "custom-rss",
+    "visual-builder",
+    "self-hosted",
+    "local-first",
+    "docker",
+    "nextjs",
+    "react",
+    "vercel",
+    "upstash",
+    "typescript",
+    "playwright",
+    "web-scraping"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "@upstash/redis": "^1.38.0",
+    "cheerio": "^1.1.2",
+    "jsdom": "^26.1.0",
+    "lucide-react": "^1.24.0",
+    "next": "^16.2.10",
+    "playwright": "^1.53.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "rss": "^1.2.2",
+    "slugify": "^1.6.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^24.0.10",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/rss": "^0.0.32",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
