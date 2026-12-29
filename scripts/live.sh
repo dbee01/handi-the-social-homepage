@@ -64,6 +64,8 @@ live() {
     path="domains/${site}.handihomepage.com/hbuilds/current/nodejs/"
   fi
 
+    # html2rss is a separate Next.js subdomain app deployed on its own via
+    # html2rss/deploy.sh — never ship its build output (.next) with the main app.
     rsync -avz -e "ssh ${SSH_OPTS[*]} -p 65002" \
       --exclude='node_modules' \
       --exclude='.git' \
@@ -71,8 +73,6 @@ live() {
       --exclude='package-lock.json' \
       --exclude='log.txt' \
       --exclude='.gtfs-cache' \
-      # html2rss is a separate Next.js subdomain app deployed on its own via
-      # html2rss/deploy.sh; never ship its build output with the main app.
       --exclude='.next' \
       --include='data/faq/' \
       --include='data/faq/**' \
