@@ -1,16 +1,28 @@
-# Handi Homepage
+# 🚨 DANGER! You are surfing the Web wrong...
 
-**the World Wide Web - without the noise**
+![Open Source Theme Handi-page](images/handi-page-open-source.jpg) 
 
-![Handi Homepage dashboard](images/handi-cork-ss.png)
+### [DEMO: Open Source Theme Handi Pre-built](https://senior.handihomepage.com/?handi-pack=Open+Source+Handi-Homepage&description=Linux%2C+free+and+open-source+software%2C+digital+freedom+and+open+communities.&lang=en&colors=%23228B22%7C%2390EE90%7C%23252525%7C%23171717%7C%23FAFAFA&font=Oswald%2C+sans-serif%7CInter%2C+sans-serif&background-image=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-logo.png&logo=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-logo.png&banner-image=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-banner.png&homepage=https%3A%2F%2Fhandihomepage.com%2F&weather-location=Brussels%2C+Belgium&radio=DEF+CON+Radio%3A+https%3A%2F%2Fice2.somafm.com%2Fdefcon-128-mp3&news=Phoronix%3A+https%3A%2F%2Fwww.phoronix.com%2Frss.php&flip=https%3A%2F%2Fflipboard.com%2Ftopic%2Fopensource.rss&social-server=mastodon.social&social-hashtag=%23OpenSource&matrix-server=https%3A%2F%2Fmatrix.org&cast=LINUX+Unplugged%3A+https%3A%2F%2Flinuxunplugged.com%2Frss&elements=calendar%2Ccast%2Cchat%2Cflip%2Cnews%2Cradio%2Csocial&id=6bd6a6f0b050eff90d9c7e6f5a891a42c78529ff159a8ad4fc3aa0fd2caa40d5)
 
 ---
 
 ## Intro
 
-Introducing a whole new way of consuming content on the Web. The Handi Homepage is simply a *Social Homepage* that keeps your data where it belongs. In your browser - and in your browser *only*. Create, configure and share your own Handi-homepage with the people who matter to you most.
+Tired of being tracked, spied upon, and surveilled online? Me too. Surveillence capitalism and authoritarianism are the enemies of everything free men and women hold dear.
 
-All of your private data stays in your browser (local storage). Featuring zero trackers. Zero cookies. Zero surveillance. Say NO to surveillence capitalism and reclaim your data sovereignty all in one go.
+This project started with one vision. What if you could carve out a space on the web. Where your data isn't even uploaded to a server? Your external connections are routed through a proxy. And your entire homepage is only a reflection of the information you project?
+
+Put it like this; our server is like a mirror. It only reflects what you put in front of it. Without having data or form itself. Make sense? We didn't think so! 🤣🫡 
+
+Listen to the radio, your favourite podcasts and music. Surf mastodon and lemmy. Browse online news publications and flipboards. Search the Web anonymously. Chat over Matrix. Video chat for free globally in private.
+
+All anonymously and privately, from one single page built by you. Your content. Your design. Your online kingdom. 
+
+Pick as many of your favourites prebuilts as you wish eg. Open Source, Mediterranean Cooking or Crypto. Or alternatively, design and build your own handi-page from scratch in 2 mins. Then share the link on Social Media with friends.
+
+Finally, install the Handi Homepage shortcut on your home screen or desktop. It's a whole new way to experience the WWW.
+
+more info [here](https://handihomepage.com/is-your-data-safe/)
 
 ## Video
 
@@ -18,7 +30,7 @@ All of your private data stays in your browser (local storage). Featuring zero t
 
 <video src="https://handihomepage.com/wp-content/uploads/2026/07/handi_WEB.mp4" controls poster="images/handi-cork-ss.png" style="max-width:100%;width:720px;"></video>
 
-## How does it work?
+## How does Handi Homepage (FOSS, GPL v3, FREE) work?
 
 Your data is divided into two types: public vs private. 
 
@@ -54,13 +66,11 @@ For further info about our data privacy policy and our project mission. Check ou
 
 ## Examples of handi-homepages
 
-**Cork PWA:** a link to an Android PWA (a webpage you install) for Cork, Ireland
+**Linux Handi-homepage:** webpage equivalent for Cork )
 
-[Cork PWA - Android ](https://handihomepage.com/pwa/app-release-signed.apk)
+[Opensource Handi-page](https://senior.handihomepage.com/?handi-pack=Open+Source+Handi-Homepage&description=Linux%2C+free+and+open-source+software%2C+digital+freedom+and+open+communities.&lang=en&colors=%23228B22%7C%2390EE90%7C%23252525%7C%23171717%7C%23FAFAFA&font=Oswald%2C+sans-serif%7CInter%2C+sans-serif&background-image=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-logo.png&logo=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-logo.png&banner-image=https%3A%2F%2Fhandihomepage.com%2Fwp-content%2Fthemes%2Fhandipage%2Fimages%2Fprebuilts%2Fopensource-banner.png&homepage=https%3A%2F%2Fhandihomepage.com%2F&weather-location=Brussels%2C+Belgium&radio=DEF+CON+Radio%3A+https%3A%2F%2Fice2.somafm.com%2Fdefcon-128-mp3&news=Phoronix%3A+https%3A%2F%2Fwww.phoronix.com%2Frss.php&flip=https%3A%2F%2Fflipboard.com%2Ftopic%2Fopensource.rss&social-server=mastodon.social&social-hashtag=%23OpenSource&matrix-server=https%3A%2F%2Fmatrix.org&cast=LINUX+Unplugged%3A+https%3A%2F%2Flinuxunplugged.com%2Frss&elements=calendar%2Ccast%2Cchat%2Cflip%2Cnews%2Cradio%2Csocial&id=6bd6a6f0b050eff90d9c7e6f5a891a42c78529ff159a8ad4fc3aa0fd2caa40d5)
 
-**Cork Handi-homepage:** webpage equivalent for Cork city
-
-[Cork Handi-Homepage](https://senior.handihomepage.com/?handi-pack=Cork+City+Handi-homepage&description=News%2C+views%2C+chat%2C+music%2C+podcasts+and+buses+etc.+Everything+you+need+to+know+and+do+in+Cork+city.+A+Handi-homepage+for+both+visitors+and+residents+of+Cork+city%2C+Ireland.+Welcome+to+the+Rebel+city%21&lang=en&colors=%23d30000%7C%230f0f10%7C%23f4f7fb%7C%2310223f%7C%23f3f8ff&font=Poppins%2C+system-ui%2C+sans-serif%7CInter%2C+system-ui%2C+sans-serif&background-image=https%3A%2F%2Fsenior.handihomepage.com%2Fimages%2Ficons%2Fcork%2Fcork-mark.png&logo=https%3A%2F%2Fsenior.handihomepage.com%2Fimages%2Ficons%2Fcork%2Fcork-mark.png&homepage=https%3A%2F%2Fhandihomepage.com%2F&weather-location=cork+city&radio=96+FM%3A+https%3A%2F%2Fonic.cork.live.stream.broadcasting.news%2Fstream-96fm&flip=https%3A%2F%2Fflipboard.com%2Ftopic%2Fcorkcity.rss&social-server=mastodon.ie&social-hashtag=%23corkcity&matrix-server=https%3A%2F%2Fmatrix.org&chat-rooms=%23corkchat%3Amatrix.org&support-image=https%3A%2F%2Fsenior.handihomepage.com%2Fimages%2Ficons%2Fcork%2Fcork-maskable-192x192.png&support-image-title=Welcome+to+the+Cork+Handi-homepage&support-description=This+is+your+homepage+for+Cork+events%2C+news%2C+buses+and+radio+etc.+Built+with+your+privacy+in+mind.+Our+mission+is+to+keep+you+%28and+your+data%29+safe+on+the+Web.+We+are+proud+to+be+supported+by+our+users.+Click+on+the+link+below+if+you%27d+like+to+buy+me+a+pint..%3F&support-link-url=https%3A%2F%2Fbuymeacoffee.com%2Fdazrunner&support=1&cast=https%3A%2F%2Frss.podplaystudio.com%2F2850.xml&elements=bus%2Ccalendar%2Ccast%2Cchat%2Cflip%2Cmusic%2Cradio%2Csocial%2Csupport%2Ctask&id=79de272e99cdebf40d822118e3feb72c3094abe3e4591ccb1b60a7536c6e5d51)
+**Other prebuilts** [Handi Prebuilts](https://handihomepsge.com)
 
 ## Features
 
