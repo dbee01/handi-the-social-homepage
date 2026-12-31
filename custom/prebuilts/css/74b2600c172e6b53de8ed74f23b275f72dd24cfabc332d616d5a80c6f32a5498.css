@@ -1,6 +1,5 @@
 /* PREBUILT: GAA
  * This stylesheet is the theme for the "GAA" prebuilt handi-page.
- * Rename this file to the pack's id (e.g. <id>.css) to auto-apply it.
  * Palette-only: the component styling lives in css/site-pack.css. */
 :root {
   --primary: #006B3C;

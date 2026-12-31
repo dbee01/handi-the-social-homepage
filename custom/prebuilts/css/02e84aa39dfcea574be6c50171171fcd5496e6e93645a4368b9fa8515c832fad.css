@@ -1,4 +1,6 @@
-/* Bitcoin */
+/* PREBUILT: Bitcoin
+ * This stylesheet is the theme for the "Bitcoin" prebuilt handi-page.
+ * Palette-only: the component styling lives in css/site-pack.css. */
 
 /* Palette-only prebuilt, same shape as the other packs. The component
    styles live in css/site-pack.css; this file just re-tints them. The only
