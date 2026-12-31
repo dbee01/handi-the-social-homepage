@@ -7,7 +7,7 @@
 
 export function initThemeSwitcher() {
     const STORAGE_KEY = 'app-theme';
-    const ELDERLY_CSS = 'css/elderly.css';
+    const ELDERLY_CSS = 'custom/prebuilts/css/elderly.css';
 
     // Get saved theme or default to 'elderly'
     function getSavedTheme() {
@@ -26,7 +26,7 @@ export function initThemeSwitcher() {
                 newLink.rel = 'stylesheet';
                 newLink.href = ELDERLY_CSS;
                 // Insert after main.css
-                const mainCss = document.querySelector('link[href="css/main.css"]');
+                const mainCss = document.querySelector('link[href="custom/prebuilts/css/main.css"]');
                 if (mainCss && mainCss.nextSibling) {
                     mainCss.parentNode.insertBefore(newLink, mainCss.nextSibling);
                 } else {

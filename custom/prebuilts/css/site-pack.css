@@ -54,8 +54,8 @@
   /* background */
   --bg: #f6f8fc;
   /* fonts */
-  --text-font: Foca, Poppins, "IBM Plex Sans", "Playfair Display", BlinkMacSystemFont, "Segoe UI", Monospace, sans-serif;
-  --header-font: MeathFLF, "Playfair Display", Poppins, "IBM Plex Sans", Foca, BlinkMacSystemFont, "Segoe UI", serif;
+  --text-font: Poppins, "IBM Plex Sans", "Playfair Display", BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --header-font: Poppins, "IBM Plex Sans", "Playfair Display", BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-size: 18px;
   --font-size-lg: 20px;
   --font-size-title: 20px;
@@ -71,7 +71,7 @@ html, body { font-size: var(--font-size); line-height: 1.6; background: var(--bg
 
 body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: var(--bg-image); background-repeat: no-repeat; background-position: bottom 40px right 60px; background-size: 480px 480px; opacity: 0.08; pointer-events: none; z-index: 0; }
 
-h1, h2, h3, h4, h5, h6 { font-family: var(--header-font); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--header-font, var(--text-font)); }
 
 a { color: var(--primary) !important; font-weight: 700 !important; text-decoration: none !important; }
 a:hover { text-decoration: underline !important; }

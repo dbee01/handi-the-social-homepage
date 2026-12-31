@@ -1,0 +1,14 @@
+[Unit]
+Description=Handi PLE app (npm start — server.js + img-server)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/daz/git/ple
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=development
+
+[Install]
+WantedBy=default.target

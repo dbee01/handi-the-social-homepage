@@ -80,18 +80,37 @@ function signatureFor(input) {
     .digest("hex");
 }
 
-// Sign a URL: return the full URL with `&id=<sig>` appended (id is set/added,
-// never duplicated).
+// Sign a URL or bare query string: append `&id=<sig>` (id is set/added, never
+// duplicated). The signature is computed ONLY over the canonical query string
+// (domain/path are ignored), so the input may be a full URL or just "?a=1&b=2".
 function signUrl(input) {
   let url = String(input || "").trim();
   const sig = signatureFor(url);
 
   // Rebuild so `id` lands exactly once, at the end, without disturbing other
-  // params' order (which is irrelevant to verification anyway).
-  const urlObj = new URL(url);
-  urlObj.searchParams.delete("id");
-  urlObj.searchParams.set("id", sig);
-  return urlObj.toString();
+  // params' order (which is irrelevant to verification anyway). Preserve the
+  // input form: a full URL stays a full URL, a bare /?query stays a bare
+  // query string (no domain is ever added by the signer).
+  const hasScheme = /^https?:\/\//i.test(url);
+  let id = sig;
+  if (hasScheme) {
+    const urlObj = new URL(url);
+    urlObj.searchParams.delete("id");
+    urlObj.searchParams.set("id", id);
+    return urlObj.toString();
+  }
+
+  // Bare query string (or "/path?query" / "/?query"): strip any existing id,
+  // then append the fresh one. Never introduce a domain.
+  const qIdx = url.indexOf("?");
+  if (qIdx === -1) {
+    return url + (url ? "&" : "") + "id=" + encodeURIComponent(id);
+  }
+  const prefix = url.slice(0, qIdx + 1); // up to and including "?"
+  const qs = new URLSearchParams(url.slice(qIdx + 1));
+  qs.delete("id");
+  qs.set("id", id);
+  return prefix + qs.toString();
 }
 
 // Verify a URL's `id` against its content. Returns true only when the supplied

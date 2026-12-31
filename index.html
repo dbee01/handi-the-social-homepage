@@ -99,62 +99,83 @@
             } catch (e) {}
         </script>
         <link rel="stylesheet" href="/css/vendor/fa-7.2.0/css/all.min.css" />
-        <link rel="stylesheet" href="/css/main.css?v=2" />
+        <link rel="stylesheet" href="/custom/prebuilts/css/main.css?v=2" />
         <script>
-            // Load theme CSS: a handi-pack link carries a stable `id` that
-            // identifies the prebuilt pack. When present, we load the matching
-            // /css/<id>.css (created manually for business/prebuilt packs).
-            // Without an `id` (or when its CSS file is absent) we fall back to
-            // the colour-generated pack theme, then the default senior theme.
+            // Load theme CSS. A handi-pack link carries a signed `id` (hex
+            // signature). When a css/<id>.css palette file exists with exactly
+            // that name (the renamed prebuilt palettes), it is the pack's
+            // dedicated palette and wins over the colour-generated theme.
+            //
+            // Otherwise we apply the colour-generated theme (`colors` param,
+            // turned into handiCustomTheme by handi-pack.js), and finally the
+            // senior/elderly default. A signed id whose css/<id>.css is missing
+            // (e.g. a user-built colour pack) falls back to those rather than
+            // leaving the page on the bare blue default.
             (function () {
                 try {
                     var customCss = window.handiNs.get("handiCustomTheme");
                     var packId = null;
                     try {
                         packId = new URLSearchParams(window.location.search).get("id");
-                        // The id is a hex signature; accept it only as a bare
-                        // filename token (no path traversal).
-                        if (packId && !/^[a-f0-9]{8,64}$/i.test(packId)) packId = null;
+                        // Only a bare filename token (no path traversal).
+                        if (packId && !/^[a-f0-9]+$/i.test(packId)) packId = null;
                     } catch (e) {}
 
                     // Base structural theme — always loaded first. It drives
                     // every component off CSS variables (--primary, --surface,
                     // --border, etc.). The palette files below only set those
-                    // variables; they must not re-declare selectors.
+                    // variables; they must not redeclare selectors.
                     var baseLink = document.createElement("link");
                     baseLink.id = "theme-base";
                     baseLink.rel = "stylesheet";
-                    baseLink.href = "/css/site-pack.css?v=2";
+                    baseLink.href = "/custom/prebuilts/css/site-pack.css?v=2";
                     document.head.appendChild(baseLink);
 
                     // Apply background image data URL from pack upload
                     var bgUrl = window.handiNs.get("handiBgDataUrl");
 
-                    var link = document.createElement("link");
-                    link.id = "theme-link";
-                    link.rel = "stylesheet";
-
-                    if (packId) {
-                        // A dedicated prebuilt palette (auto-matched by id).
-                        link.href = "/css/" + packId + ".css";
-                        document.head.appendChild(link);
-                    } else if (customCss) {
-                        // Colour-generated packs inject :root overrides inline
-                        // (no dedicated palette file), so no <link> is needed.
-                        // Strip a data-URL background to avoid 404s from
-                        // relative URLs (they resolve against site-pack.css,
-                        // e.g. img/foo.png → /css/img/foo.png).
-                        var cleanedCss = bgUrl
+                    // Colour-generated pack override, applied inline only when
+                    // no dedicated id-palette wins (see below). Stripping the
+                    // data-URL background avoids 404s from relative URLs (they
+                    // resolve against site-pack.css, e.g. img/foo.png →
+                    // /css/img/foo.png).
+                    function applyCustomCss() {
+                        if (!customCss) return false;
+                        var cleaned = bgUrl
                             ? customCss.replace(/--bg-image\s*:\s*[^;]+;?\s*/g, "")
                             : customCss;
                         var style = document.createElement("style");
                         style.id = "custom-theme";
-                        style.textContent = cleanedCss;
+                        style.textContent = cleaned;
                         document.head.appendChild(style);
+                        return true;
+                    }
+
+                    function applyFallback() {
+                        var fallback = document.createElement("link");
+                        fallback.id = "theme-link";
+                        fallback.rel = "stylesheet";
+                        fallback.href = "/custom/prebuilts/css/elderly.css";
+                        document.head.appendChild(fallback);
+                    }
+
+                    if (packId) {
+                        // A dedicated prebuilt palette, matched by id. If the
+                        // file actually exists it wins; otherwise fall through
+                        // to the colours theme, then the senior default.
+                        var link = document.createElement("link");
+                        link.id = "theme-link";
+                        link.rel = "stylesheet";
+                        link.href = "/custom/prebuilts/css/" + packId + ".css";
+                        link.onerror = function () {
+                            applyCustomCss() || applyFallback();
+                        };
+                        document.head.appendChild(link);
+                    } else if (customCss) {
+                        applyCustomCss();
                     } else {
                         // Default fallback palette (senior/elderly).
-                        link.href = "/css/elderly.css";
-                        document.head.appendChild(link);
+                        applyFallback();
                     }
 
                     if (bgUrl) {
@@ -1907,12 +1928,12 @@
 
                 var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
-                    senior: "/css/elderly.css",
-                    techie: "/css/techie.css",
-                    woman: "/css/woman.css",
-                    student: "/css/student.css",
-                    crypto: "/css/crypto.css",
-                    f1: "/css/f1.css",
+                    senior: "/custom/prebuilts/css/elderly.css",
+                    techie: "/custom/prebuilts/css/techie.css",
+                    woman: "/custom/prebuilts/css/woman.css",
+                    student: "/custom/prebuilts/css/student.css",
+                    crypto: "/custom/prebuilts/css/crypto.css",
+                    f1: "/custom/prebuilts/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {
