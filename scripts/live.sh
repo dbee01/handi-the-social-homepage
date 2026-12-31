@@ -55,8 +55,17 @@ live() {
       --exclude='build' \
       --exclude='dist' \
       --exclude='.wp-cli' \
+      --exclude='player' \
       "$src" \
       "u247564401@82.29.191.118:${path}"
+
+    # player/ holds large self-hosted media that we do not want mirrored in the
+    # main (non-destructive) pass above — otherwise stale files (e.g. deleted
+    # sound tracks) would linger on the server forever. Mirror this subtree
+    # separately with --delete so it matches the local tree exactly.
+    rsync -avz --delete -e "ssh ${SSH_OPTS[*]} -p 65002" \
+      "${src}player/" \
+      "u247564401@82.29.191.118:${path}player/"
   elif [ "$site" = "dazsolar" ]; then
     src="/home/daz/git/dazsolar/"
     path="domains/dazsolar.com/public_html/"
