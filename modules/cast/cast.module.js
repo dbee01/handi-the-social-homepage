@@ -336,7 +336,11 @@ export default async function initCast(container) {
             if (await saveUploadedFiles(files, loadOpts)) {
               container.innerHTML = "";
               await initCast(container);
-              if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+              // Defer the layout refresh so the newly added rows are laid
+              // out before the grid recalculates element heights.
+              setTimeout(function () {
+                if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+              }, 200);
             }
           },
           onError: function (msg) {
@@ -920,7 +924,11 @@ export default async function initCast(container) {
           if (await saveUploadedFiles(files, loadOpts)) {
             container.innerHTML = "";
             await initCast(container);
-            if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+            // Defer the layout refresh so the newly added rows are laid
+            // out before the grid recalculates element heights.
+            setTimeout(function () {
+              if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+            }, 200);
           }
         },
         onError: function (msg) {

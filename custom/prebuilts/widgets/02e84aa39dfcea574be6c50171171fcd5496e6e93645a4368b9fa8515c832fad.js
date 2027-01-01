@@ -4,12 +4,16 @@
  * See the LICENSE file in the repository root for full details.
  */
 
-// modules/support/crypto.module.js
+// custom/prebuilts/widgets/<id>.js
 // A compact, self-contained crypto market tracker rendered inside the support
 // element. Pulls live prices from CoinGecko's free public API (no key), shows
 // the top currencies by market cap with 24h change, and refreshes on an
 // interval. It degrades gracefully: if the API is unreachable (offline, rate
 // limited, blocked by CSP) it keeps the last snapshot and shows a quiet error.
+//
+// Loaded dynamically by id (see index.html) for the "Crypto"/"Bitcoin"
+// prebuilt handi-page, mirroring how css/<id>.css and messages/<id>.json are
+// pulled in per-pack.
 
 const API_URL =
   "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=20&page=1&sparkline=false";

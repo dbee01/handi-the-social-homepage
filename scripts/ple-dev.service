@@ -1,13 +1,18 @@
 [Unit]
-Description=Handi PLE app (npm start — server.js + img-server)
+Description=Handi PLE dev app (server.js :8080 + img-server :8081)
 After=network.target
 
 [Service]
 Type=simple
 WorkingDirectory=/home/daz/git/ple
-ExecStart=/usr/bin/npm start
-Restart=on-failure
+# start.js boots server.js and img-server in one process (no `npm` wrapper,
+# which can mask failures and relies on shell PATH).
+ExecStart=/usr/bin/node start.js
+Restart=always
 RestartSec=3
+# On stop, tear down the whole process tree (server.js + img-server).
+KillMode=mixed
+TimeoutStopSec=10
 Environment=NODE_ENV=development
 
 [Install]

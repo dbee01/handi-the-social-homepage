@@ -539,8 +539,24 @@ function isPackRequest(req) {
   );
 }
 
+function isLocalhost(req) {
+  const host = String(req.get("host") || "").toLowerCase();
+  return (
+    host.startsWith("localhost") ||
+    host.startsWith("127.0.0.1") ||
+    host.startsWith("[::1]") ||
+    host.startsWith("::1")
+  );
+}
+
 function handiPackIsAllowed(req) {
   if (!isPackRequest(req)) return true; // plain home page, nothing to verify
+  // Local development: render every handi-pack even when its `id` signature
+  // is missing or invalid, so unsigned/custom packs can be previewed.
+  if (isLocalhost(req)) {
+    console.log("[pack] localhost bypass — skipping signature check for", req.get("host"));
+    return true;
+  }
   try {
     return sign.verifyUrl(fullRequestUrl(req));
   } catch (e) {

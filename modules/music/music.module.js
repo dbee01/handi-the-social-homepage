@@ -214,7 +214,11 @@ export default async function initMusic(container) {
             if (await saveUploadedFiles([...existing, ...files], loadOpts)) {
               container.innerHTML = "";
               await initMusic(container);
-              if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+              // Defer the layout refresh so the newly added rows are laid
+              // out before the grid recalculates element heights.
+              setTimeout(function () {
+                if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+              }, 200);
             }
           },
           onError: function (msg) {
@@ -919,7 +923,11 @@ export default async function initMusic(container) {
           if (await saveUploadedFiles([...existing, ...files], loadOpts)) {
             container.innerHTML = "";
             await initMusic(container);
-            if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+            // Defer the layout refresh so the newly added rows are laid
+            // out before the grid recalculates element heights.
+            setTimeout(function () {
+              if (window.refreshDashboardLayout) window.refreshDashboardLayout();
+            }, 200);
           }
         },
         onError: function (msg) {

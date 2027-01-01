@@ -2780,6 +2780,104 @@ footer {
 }
 
 /* =========================================================
+   PWA INSTALL (button in header + themed popup)
+   The install entry point is a compact icon button in the
+   header's .nav-links; clicking it opens a popup with the
+   step-by-step instructions. Colors reuse the --notice-*
+   variables so it inherits the active theme.
+========================================================= */
+.install-btn {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--primary, #0047cc);
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.install-btn:hover {
+    background: var(--primary, #0047cc);
+    color: #fff;
+}
+
+.install-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.install-popup--hidden {
+    display: none;
+}
+
+.install-popup__card {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+    padding: 22px 26px;
+    box-sizing: border-box;
+    background: var(--notice-bg, #ffffff);
+    border: 1px solid var(--border, #d1d5db);
+    border-left: 6px solid var(--notice-accent, var(--secondary, #0047cc));
+    border-radius: 12px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+}
+
+.install-popup__steps {
+    margin: 0;
+    padding: 0 0 0 20px;
+    color: var(--notice-text, #111827);
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: left;
+    direction: ltr;
+}
+
+.install-popup__steps li {
+    margin-bottom: 0.3em;
+}
+
+.install-popup__title {
+    margin: 0 36px 12px 0;
+    padding: 0;
+    color: var(--notice-text, #111827);
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.install-popup__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--notice-close, var(--secondary, #0047cc));
+    background: none;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* =========================================================
    NOTICE BOX (rotating message + PWA install banner)
    Layout only — colors come from the --notice-* variables
    that each theme defines in its :root block, so the box

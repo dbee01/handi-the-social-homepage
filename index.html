@@ -190,6 +190,80 @@
             })();
         </script>
 
+        <script>
+            // Load pack-specific rotating messages. Mirrors the theme CSS
+            // loader above: a handi-pack link's signed `id` selects a
+            // messages/<id>.json file. When it exists, its `messages` array
+            // feeds the rotating message box (module-buttons.js) instead of
+            // the built-in d_msg_* defaults. Missing/unreadable files fall
+            // through to those defaults.
+            (function () {
+                try {
+                    var packId = new URLSearchParams(window.location.search).get("id");
+                    if (packId && /^[a-f0-9]+$/i.test(packId)) {
+                        fetch("/custom/prebuilts/messages/" + packId + ".json", {
+                            cache: "no-store",
+                        })
+                            .then(function (resp) {
+                                if (!resp || !resp.ok) return null;
+                                return resp.json();
+                            })
+                            .then(function (data) {
+                                if (!data || !Array.isArray(data.messages)) return;
+                                window.handiPackMessages = data.messages;
+                                try {
+                                    window.dispatchEvent(
+                                        new CustomEvent("handiPackMessagesLoaded"),
+                                    );
+                                } catch (e) {}
+                            })
+                            .catch(function () {
+                                /* ignore — fall back to default messages */
+                            });
+                    }
+                } catch (e) {
+                    /* ignore */
+                }
+            })();
+        </script>
+
+        <script>
+            // Load pack-specific widgets. Mirrors the theme CSS / messages
+            // loaders: a handi-pack link's signed `id` selects a
+            // widgets/<id>.js module. When it loads, its exports are exposed
+            // on window.handiPackWidgets so module code (e.g. support) can mount
+            // it. A missing/unloadable file is silently ignored.
+            (function () {
+                try {
+                    var packId = new URLSearchParams(window.location.search).get("id");
+                    if (packId && /^[a-f0-9]+$/i.test(packId)) {
+                        import("/custom/prebuilts/widgets/" + packId + ".js")
+                            .then(function (mod) {
+                                if (!mod) return;
+                                window.handiPackWidgets = window.handiPackWidgets || {};
+                                // Expose every exported function (e.g.
+                                // initCryptoTracker) under its own name.
+                                Object.keys(mod).forEach(function (key) {
+                                    if (typeof mod[key] === "function") {
+                                        window.handiPackWidgets[key] = mod[key];
+                                    }
+                                });
+                                try {
+                                    window.dispatchEvent(
+                                        new CustomEvent("handiPackWidgetLoaded"),
+                                    );
+                                } catch (e) {}
+                            })
+                            .catch(function () {
+                                /* no widget for this id — ignore */
+                            });
+                    }
+                } catch (e) {
+                    /* ignore */
+                }
+            })();
+        </script>
+
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#0047cc" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -831,22 +905,21 @@
                 </div>
             </div>
             <div class="nav-links">
-                <div class="search-wrapper">
+                <form class="search-wrapper" role="search">
                     <input
                         type="text"
                         id="searchInput"
                         placeholder="Private search query here..."
                     />
+                    <!--
                     <select id="searchEngine">
                         <option value="qwant">Qwant</option>
                         <option value="startpage">Startpage</option>
                         <option value="ecosia">Ecosia</option>
                         <option value="mojeek">Mojeek</option>
                     </select>
-                    <button id="searchButton" class="search-button">
-                        <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
+                    -->
+                </form>
                 <button
                     id="themeSwitcher"
                     class="theme-switcher-btn"
@@ -1555,11 +1628,11 @@
                 });
             });
 
-            // Search functionality
+            // Search functionality — submits the form on Enter.
             const searchInput = document.getElementById("searchInput");
-            const searchEngine = document.getElementById("searchEngine");
-            const searchBtn = document.getElementById("searchButton");
-            if (searchInput && searchEngine && searchBtn) {
+            // searchEngine select is currently commented out; Qwant is the fixed default.
+            const searchForm = document.querySelector(".search-wrapper");
+            if (searchInput && searchForm) {
                 const doSearch = () => {
                     const q = searchInput.value.trim();
                     if (!q) return;
@@ -1569,17 +1642,12 @@
                         ecosia: `https://www.ecosia.org/search?q=${encodeURIComponent(q)}`,
                         mojeek: `https://www.mojeek.com/search?q=${encodeURIComponent(q)}`,
                     };
-                    window.open(
-                        urls[searchEngine.value] || urls.qwant,
-                        "_blank",
-                    );
+                    // searchEngine select is currently commented out; always use Qwant.
+                    window.open(urls.qwant, "_blank");
                 };
-                searchBtn.onclick = doSearch;
-                searchInput.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter") {
-                        e.preventDefault();
-                        doSearch();
-                    }
+                searchForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    doSearch();
                 });
             }
 

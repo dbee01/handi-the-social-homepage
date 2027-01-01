@@ -31,8 +31,8 @@
 
         <!-- Social graph (Open Graph / Twitter card) — the preview image is the
              uploaded handi-pack logo when present, otherwise the Handi homepage
-             logo. The script before   <script type="module" crossorigin src="/assets/index-Cjqkgex8.js"></script>
-   <link rel="stylesheet" crossorigin href="/assets/index-BWHA7tAK.css">
+             logo. The script before   <script type="module" crossorigin src="/assets/index-DC9QrfWl.js"></script>
+   <link rel="stylesheet" crossorigin href="/assets/index-vKpdT2ad.css">
  </head> fills in pack-specific values. -->
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Handi Homepage" />
@@ -68,7 +68,25 @@
         <script src="/js/core/log.js"></script>
         <script src="/js/core/load.js"></script>
         <script src="/js/core/ring-alert.js"></script>
-        <style id="theme-flash-fix">html{background:#f6f8fc}html[data-theme=techie]{background:#0a1a0c}html[data-theme=student]{background:#0d0d0d}html[data-theme=woman]{background:#fef9fb}html[data-theme=crypto]{background:#111}html[data-theme=f1]{background:#0d0d0d}</style>
+        <style id="theme-flash-fix">html{background:#f6f8fc}</style>
+        <script>
+            // Set the pre-theme background from the handi-pack URL's `colors`
+            // parameter (order: primary|secondary|tertiary|text|background) so
+            // there's no need to hardcode each theme's FOUC colour. Falls back
+            // to the default above when the param is missing.
+            (function () {
+                try {
+                    var _bg = null;
+                    var _qs = new URLSearchParams(window.location.search);
+                    var _colors = _qs.get("colors");
+                    if (_colors) {
+                        var _parts = _colors.split("|").map(function (x) { return x.trim(); });
+                        if (_parts.length >= 5 && _parts[4]) _bg = _parts[4];
+                    }
+                    if (_bg) document.documentElement.style.background = _bg;
+                } catch (e) {}
+            })();
+        </script>
         <script>
             try {
                 var _t = window.handiNs.get("handiTheme") || "senior";
@@ -76,60 +94,81 @@
             } catch (e) {}
         </script>
         <script>
-            // Load theme CSS based on saved preference
+            // Load theme CSS. A handi-pack link carries a signed `id` (hex
+            // signature). When a css/<id>.css palette file exists with exactly
+            // that name (the renamed prebuilt palettes), it is the pack's
+            // dedicated palette and wins over the colour-generated theme.
+            //
+            // Otherwise we apply the colour-generated theme (`colors` param,
+            // turned into handiCustomTheme by handi-pack.js), and finally the
+            // senior/elderly default. A signed id whose css/<id>.css is missing
+            // (e.g. a user-built colour pack) falls back to those rather than
+            // leaving the page on the bare blue default.
             (function () {
                 try {
-                    var theme = window.handiNs.get("handiTheme") || "senior";
                     var customCss = window.handiNs.get("handiCustomTheme");
-                    var themeExplicit = window.handiNs.get("handiThemeExplicit") === "1";
+                    var packId = null;
+                    try {
+                        packId = new URLSearchParams(window.location.search).get("id");
+                        // Only a bare filename token (no path traversal).
+                        if (packId && !/^[a-f0-9]+$/i.test(packId)) packId = null;
+                    } catch (e) {}
 
-                    // Built-in theme stylesheets (selected via ?theme= or the
-                    // header switcher).
-                    var themes = {
-                        senior: "/css/elderly.css",
-                        techie: "/css/techie.css",
-                        woman: "/css/woman.css",
-                        student: "/css/student.css",
-                        crypto: "/css/crypto.css",
-                        f1: "/css/f1.css",
-                    };
-
-                    var cssUrl;
-                    if (themes[theme] && (themeExplicit || !customCss)) {
-                        // An explicitly requested built-in theme wins over the
-                        // colour-generated pack theme (e.g. theme=crypto plus
-                        // colors=...). Without colours, the default/saved theme
-                        // is used as before.
-                        cssUrl = themes[theme];
-                    } else if (customCss) {
-                        // Colour-generated packs use site-pack.css, which honours
-                        // the CSS variables injected below.
-                        cssUrl = "/css/site-pack.css?v=2";
-                    } else {
-                        cssUrl = themes.senior;
-                    }
-
-                    var link = document.createElement("link");
-                    link.id = "theme-link";
-                    link.rel = "stylesheet";
-                    link.href = cssUrl;
-                    document.head.appendChild(link);
+                    // Base structural theme — always loaded first. It drives
+                    // every component off CSS variables (--primary, --surface,
+                    // --border, etc.). The palette files below only set those
+                    // variables; they must not redeclare selectors.
+                    var baseLink = document.createElement("link");
+                    baseLink.id = "theme-base";
+                    baseLink.rel = "stylesheet";
+                    baseLink.href = "/custom/prebuilts/css/site-pack.css?v=2";
+                    document.head.appendChild(baseLink);
 
                     // Apply background image data URL from pack upload
                     var bgUrl = window.handiNs.get("handiBgDataUrl");
 
-                    // Inject custom :root variable overrides
-                    if (customCss) {
-                        // If a data-URL background is available, strip --bg-image from the
-                        // custom CSS to avoid 404s from relative URLs (they resolve against
-                        // site-pack.css's location, e.g. img/foo.png → /css/img/foo.png).
-                        var cleanedCss = bgUrl
+                    // Colour-generated pack override, applied inline only when
+                    // no dedicated id-palette wins (see below). Stripping the
+                    // data-URL background avoids 404s from relative URLs (they
+                    // resolve against site-pack.css, e.g. img/foo.png →
+                    // /css/img/foo.png).
+                    function applyCustomCss() {
+                        if (!customCss) return false;
+                        var cleaned = bgUrl
                             ? customCss.replace(/--bg-image\s*:\s*[^;]+;?\s*/g, "")
                             : customCss;
                         var style = document.createElement("style");
                         style.id = "custom-theme";
-                        style.textContent = cleanedCss;
+                        style.textContent = cleaned;
                         document.head.appendChild(style);
+                        return true;
+                    }
+
+                    function applyFallback() {
+                        var fallback = document.createElement("link");
+                        fallback.id = "theme-link";
+                        fallback.rel = "stylesheet";
+                        fallback.href = "/custom/prebuilts/css/elderly.css";
+                        document.head.appendChild(fallback);
+                    }
+
+                    if (packId) {
+                        // A dedicated prebuilt palette, matched by id. If the
+                        // file actually exists it wins; otherwise fall through
+                        // to the colours theme, then the senior default.
+                        var link = document.createElement("link");
+                        link.id = "theme-link";
+                        link.rel = "stylesheet";
+                        link.href = "/custom/prebuilts/css/" + packId + ".css";
+                        link.onerror = function () {
+                            applyCustomCss() || applyFallback();
+                        };
+                        document.head.appendChild(link);
+                    } else if (customCss) {
+                        applyCustomCss();
+                    } else {
+                        // Default fallback palette (senior/elderly).
+                        applyFallback();
                     }
 
                     if (bgUrl) {
@@ -140,6 +179,80 @@
                     }
                 } catch (e) {
                     /* localStorage unavailable */
+                }
+            })();
+        </script>
+
+        <script>
+            // Load pack-specific rotating messages. Mirrors the theme CSS
+            // loader above: a handi-pack link's signed `id` selects a
+            // messages/<id>.json file. When it exists, its `messages` array
+            // feeds the rotating message box (module-buttons.js) instead of
+            // the built-in d_msg_* defaults. Missing/unreadable files fall
+            // through to those defaults.
+            (function () {
+                try {
+                    var packId = new URLSearchParams(window.location.search).get("id");
+                    if (packId && /^[a-f0-9]+$/i.test(packId)) {
+                        fetch("/custom/prebuilts/messages/" + packId + ".json", {
+                            cache: "no-store",
+                        })
+                            .then(function (resp) {
+                                if (!resp || !resp.ok) return null;
+                                return resp.json();
+                            })
+                            .then(function (data) {
+                                if (!data || !Array.isArray(data.messages)) return;
+                                window.handiPackMessages = data.messages;
+                                try {
+                                    window.dispatchEvent(
+                                        new CustomEvent("handiPackMessagesLoaded"),
+                                    );
+                                } catch (e) {}
+                            })
+                            .catch(function () {
+                                /* ignore — fall back to default messages */
+                            });
+                    }
+                } catch (e) {
+                    /* ignore */
+                }
+            })();
+        </script>
+
+        <script>
+            // Load pack-specific widgets. Mirrors the theme CSS / messages
+            // loaders: a handi-pack link's signed `id` selects a
+            // widgets/<id>.js module. When it loads, its exports are exposed
+            // on window.handiPackWidgets so module code (e.g. support) can mount
+            // it. A missing/unloadable file is silently ignored.
+            (function () {
+                try {
+                    var packId = new URLSearchParams(window.location.search).get("id");
+                    if (packId && /^[a-f0-9]+$/i.test(packId)) {
+                        import("/custom/prebuilts/widgets/" + packId + ".js")
+                            .then(function (mod) {
+                                if (!mod) return;
+                                window.handiPackWidgets = window.handiPackWidgets || {};
+                                // Expose every exported function (e.g.
+                                // initCryptoTracker) under its own name.
+                                Object.keys(mod).forEach(function (key) {
+                                    if (typeof mod[key] === "function") {
+                                        window.handiPackWidgets[key] = mod[key];
+                                    }
+                                });
+                                try {
+                                    window.dispatchEvent(
+                                        new CustomEvent("handiPackWidgetLoaded"),
+                                    );
+                                } catch (e) {}
+                            })
+                            .catch(function () {
+                                /* no widget for this id — ignore */
+                            });
+                    }
+                } catch (e) {
+                    /* ignore */
                 }
             })();
         </script>
@@ -540,22 +653,21 @@
                 </div>
             </div>
             <div class="nav-links">
-                <div class="search-wrapper">
+                <form class="search-wrapper" role="search">
                     <input
                         type="text"
                         id="searchInput"
                         placeholder="Private search query here..."
                     />
+                    <!--
                     <select id="searchEngine">
                         <option value="qwant">Qwant</option>
                         <option value="startpage">Startpage</option>
                         <option value="ecosia">Ecosia</option>
                         <option value="mojeek">Mojeek</option>
                     </select>
-                    <button id="searchButton" class="search-button">
-                        <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
+                    -->
+                </form>
                 <button
                     id="themeSwitcher"
                     class="theme-switcher-btn"
@@ -605,7 +717,7 @@
                         if (txt) txt.textContent = name;
                     }
                     if (name) {
-                        document.title = name + " – Handi Homepage";
+                        document.title = name + " - Handi Homepage";
                     }
 
                     // Banner image: rendered as a background layer behind the
@@ -642,10 +754,16 @@
                 <div id="flip" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
+                <div id="lemmy" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
                 <div id="newsletter" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
                 <div id="news" class="dashboard-item module">
+                    <div class="module-content"></div>
+                </div>
+                <div id="email" class="dashboard-item module">
                     <div class="module-content"></div>
                 </div>
                 <div id="cast" class="dashboard-item module">
@@ -932,43 +1050,10 @@
             }
 
             navigator.serviceWorker?.addEventListener("message", (e) => {
-                if (e.data?.type === "update") {
-                    // Auto-reload so open tabs never keep running old code,
-                    // while preserving the user's scroll position across the
-                    // reload (a reload otherwise resets to the top).
-                    try {
-                        sessionStorage.setItem(
-                            "handiReloadScroll",
-                            String(window.scrollY || 0),
-                        );
-                    } catch (err) {}
-                    window.location.reload();
-                }
                 if (e.data?.type === "queue-count") {
                     showQueueCount(e.data.count);
                 }
             });
-
-            // Restore the scroll position saved before a service-worker-triggered
-            // reload, then clear it so a later manual load starts at the top.
-            // Ran on a rAF so layout is ready; falls back to a microtask for
-            // very early render.
-            (function restoreScroll() {
-                var saved = null;
-                try {
-                    saved = sessionStorage.getItem("handiReloadScroll");
-                    if (saved !== null) sessionStorage.removeItem("handiReloadScroll");
-                } catch (err) {}
-                if (saved === null) return;
-                var y = parseInt(saved, 10);
-                if (!isFinite(y)) return;
-                var apply = function () { window.scrollTo(0, y); };
-                if (typeof requestAnimationFrame === "function") {
-                    requestAnimationFrame(apply);
-                } else {
-                    setTimeout(apply, 0);
-                }
-            })();
 
             // Tell the service worker which icon/badge the current page brand
             // uses (server picks it per pack: Gaeilge gets its cyan icons,
@@ -1389,12 +1474,12 @@
 
                 var order = ["senior", "techie", "woman", "student", "crypto", "f1"];
                 var urls = {
-                    senior: "/css/elderly.css",
-                    techie: "/css/techie.css",
-                    woman: "/css/woman.css",
-                    student: "/css/student.css",
-                    crypto: "/css/crypto.css",
-                    f1: "/css/f1.css",
+                    senior: "/custom/prebuilts/css/elderly.css",
+                    techie: "/custom/prebuilts/css/techie.css",
+                    woman: "/custom/prebuilts/css/woman.css",
+                    student: "/custom/prebuilts/css/student.css",
+                    crypto: "/custom/prebuilts/css/crypto.css",
+                    f1: "/custom/prebuilts/css/f1.css",
                 };
 
                 btn.addEventListener("click", function () {

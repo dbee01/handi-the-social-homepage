@@ -9,7 +9,6 @@
 // support image/title/description/link from Settings. With nothing
 // configured the element stays empty.
 import { loadSettings } from "../../js/core/settings.js";
-import { initCryptoTracker } from "./crypto.module.js";
 import { initF1Countdown } from "./f1-countdown.module.js";
 
 const PREMIUM_URL = "https://buy.stripe.com/14AbJ05WbgWM73pbIfdUY00";
@@ -197,8 +196,27 @@ export default async function initSupport(container) {
     initFn(host);
   }
 
-  if (widget === "crypto") mountWidget(initCryptoTracker);
-  else if (widget === "f1") mountWidget(initF1Countdown);
+  if (widget === "crypto") {
+    // Crypto is a per-pack widget loaded dynamically by id (index.html
+    // imports /custom/prebuilts/widgets/<id>.js and exposes its exports on
+    // window.handiPackWidgets). Mount it when already available, otherwise
+    // wait for the loader to signal it has arrived.
+    function resolveCryptoInit() {
+      return (
+        window.handiPackWidgets && window.handiPackWidgets.initCryptoTracker
+      );
+    }
+    if (resolveCryptoInit()) {
+      mountWidget(resolveCryptoInit());
+    } else {
+      window.addEventListener("handiPackWidgetLoaded", function onLoad() {
+        if (resolveCryptoInit()) {
+          window.removeEventListener("handiPackWidgetLoaded", onLoad);
+          mountWidget(resolveCryptoInit());
+        }
+      });
+    }
+  } else if (widget === "f1") mountWidget(initF1Countdown);
 
   const customHtml = (cfg.html || "").trim();
 

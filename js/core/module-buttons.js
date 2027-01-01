@@ -120,43 +120,60 @@
 
   // =========================================================
   // ROTATING MESSAGE BOX (translated dashboard tips)
-  // Content comes from the d_msg_* language keys; the English
-  // fallbacks below match lang/en.js and keep the box working
-  // even if a translation key is missing.
+  // Content comes from messages/<id>.json (selected by the signed `id` and
+  // loaded in index.html into window.handiPackMessages) when present; the
+  // d_msg_* language keys below are the universal fallback otherwise.
   // =========================================================
-  const messageTexts = [
-    tr(
-      "d_msg_1",
-      '💰 Do you have money issues? Contact the government agency <a href="https://mabs.ie/">MABS</a> for assistance.',
-    ),
-    tr(
-      "d_msg_2",
-      '👬 We all could do with a friend sometime; talk to <a href="https://www.alone.ie/">ALONE</a> if you feel like reaching out.',
-    ),
-    tr(
-      "d_msg_3",
-      "🔒 Surf the Web securely with the reputable <a href='https://www.tkqlhce.com/click-101722909-13792632'> Proton VPN & Email</a> service. <sup>(affiliate)</sup>",
-    ),
-    tr(
-      "d_msg_4",
-      '🆘 Add your medical information to your mobile phone now: Click Settings -> search: "Emergency" -> update with your details',
-    ),
-    tr(
-      "d_msg_5",
-      "🚑 Need help quick? Configure your <a href='https://support.google.com/android/answer/9319337?hl=en-GB'>Android phone</a> or <a href='https://support.apple.com/en-gb/guide/personal-safety/ips4f0cd709b/web'>Apple phone and watch</a> to send an alert to the emergency services with your location when you press the power button on your device 5 or more times!",
-    ),
-    tr(
-      "d_msg_6",
-      "📻 Turn off all audio channels on this dashboard by pressing the speaker icon (left of page footer at bottom of your screen).",
-    ),
-  ];
+  function defaultMessageTexts() {
+    return [
+      tr(
+        "d_msg_1",
+        '💰 Do you have money issues? Contact the government agency <a href="https://mabs.ie/">MABS</a> for assistance.',
+      ),
+      tr(
+        "d_msg_2",
+        '👬 We all could do with a friend sometime; talk to <a href="https://www.alone.ie/">ALONE</a> if you feel like reaching out.',
+      ),
+      tr(
+        "d_msg_3",
+        "🔒 Surf the Web securely with the reputable <a href='https://www.tkqlhce.com/click-101722909-13792632'> Proton VPN & Email</a> service. <sup>(affiliate)</sup>",
+      ),
+      tr(
+        "d_msg_4",
+        '🆘 Add your medical information to your mobile phone now: Click Settings -> search: "Emergency" -> update with your details',
+      ),
+      tr(
+        "d_msg_5",
+        "🚑 Need help quick? Configure your <a href='https://support.google.com/android/answer/9319337?hl=en-GB'>Android phone</a> or <a href='https://support.apple.com/en-gb/guide/personal-safety/ips4f0cd709b/web'>Apple phone and watch</a> to send an alert to the emergency services with your location when you press the power button on your device 5 or more times!",
+      ),
+      tr(
+        "d_msg_6",
+        "📻 Turn off all audio channels on this dashboard by pressing the speaker icon (left of page footer at bottom of your screen).",
+      ),
+    ];
+  }
+
+  // Resolve the active message list: pack-specific JSON first, else defaults.
+  function currentMessages() {
+    const pack = window.handiPackMessages;
+    if (Array.isArray(pack) && pack.length) {
+      return pack.map(function (m) {
+        return typeof m === "string" && m ? m : "";
+      }).filter(Boolean);
+    }
+    return defaultMessageTexts();
+  }
 
   let msgIndex = 0;
   let msgRotationInterval = null;
+  let messageTexts = [];
 
   function createMessageBox() {
     // Styling comes from the .notice-box classes (css/layout.css +
     // each theme's --notice-* variables) so it matches the active theme.
+    messageTexts = currentMessages();
+    if (!messageTexts.length) return;
+
     const msgDiv = document.createElement("div");
     msgDiv.className = "notice-box";
 
@@ -224,6 +241,17 @@
   })();
   if (seniorsMode) {
     initMessageBox();
+    // If pack-specific messages (messages/<id>.json) resolve after the box was
+    // already rendered with defaults, rebuild it so it shows the pack content.
+    window.addEventListener("handiPackMessagesLoaded", function () {
+      // Only re-init when there wasn't a box yet, or replace the current one.
+      const existing = document.querySelector(".notice-box");
+      msgIndex = 0;
+      if (msgRotationInterval) clearInterval(msgRotationInterval);
+      msgRotationInterval = null;
+      if (existing) existing.remove();
+      createMessageBox();
+    });
   }
 
   // ----- Pin logic (replaces pins.js) -----
