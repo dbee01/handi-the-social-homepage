@@ -1440,35 +1440,6 @@
                     var el = document.querySelector('link[rel="' + rel + '"]');
                     if (el) el.setAttribute("href", href);
                 }
-
-                function isGaeilge() {
-                    try {
-                        var pid = window.handiNs.get("handiPackId");
-                        var name = window.handiNs.get("handiPackName") || "";
-                        var logo = window.handiNs.get("handiPackLogo") || "";
-                        return (
-                            pid === GAEILGE_PACK_ID ||
-                            /^handi-homepage as gaeilge/i.test(name) ||
-                            /gaeilge[-.]/i.test(logo)
-                        );
-                    } catch (e) {
-                        return false;
-                    }
-                }
-                function isCork() {
-                    try {
-                        var pid = window.handiNs.get("handiPackId");
-                        var name = window.handiNs.get("handiPackName") || "";
-                        var logo = window.handiNs.get("handiPackLogo") || "";
-                        return (
-                            pid === CORK_PACK_ID ||
-                            /^cork homepage/i.test(name) ||
-                            /cork[-.]/i.test(logo)
-                        );
-                    } catch (e) {
-                        return false;
-                    }
-                }
                 function hasPack() {
                     try {
                         return !!(
@@ -1495,50 +1466,11 @@
                 }
 
                 function adjust() {
-                    var link = document.querySelector('link[rel="manifest"]');
-                    if (!link) return;
-
-                    if (isGaeilge()) {
-                        link.setAttribute(
-                            "href",
-                            "/manifests/gaeilge.manifest.json",
-                        );
-                        setMeta("theme-color", "#00c1f2");
-                        setMeta("apple-mobile-web-app-title", "Gaeilge");
-                        setLinkHref(
-                            "apple-touch-icon",
-                            "/images/icons/gaeilge/gaeilge-180x180.png",
-                        );
-                        setLinkHref(
-                            "icon",
-                            "/images/icons/gaeilge/gaeilge-32x32.png",
-                        );
-                    } else if (isCork()) {
-                        link.setAttribute(
-                            "href",
-                            "/manifests/cork.manifest.json",
-                        );
-                        setMeta("theme-color", "#D30000");
-                        setMeta("apple-mobile-web-app-title", "Cork");
-                        setLinkHref(
-                            "apple-touch-icon",
-                            "/images/icons/cork/cork-180x180.png",
-                        );
-                        setLinkHref(
-                            "icon",
-                            "/images/icons/cork/cork-32x32.png",
-                        );
-                    } else if (hasPack()) {
-                        // A senior-mode pack stays installable: the server has
-                        // already pointed the manifest at the dynamic senior
-                        // manifest, so keep the link intact. Other handi-packs
-                        // get no installable app.
-                        if (!isSeniors()) {
-                            link.parentNode.removeChild(link);
-                        }
-                    }
+                    // Server now sets the manifest link per signed pack
+                    // (server.js "/" handler → /manifest-pack.json).
+                    // No client-side override or removal — leave the link
+                    // the server rendered alone.
                 }
-
                 adjust();
                 window.addEventListener("load", function () {
                     adjust();

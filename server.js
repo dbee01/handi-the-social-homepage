@@ -306,20 +306,24 @@ app.use("/custom/prebuilts", (req, res) => {
 // A "senior mode" pack (builder-admin.html with the senior checkbox ticked,
 // i.e. ?seniors=1) is allowed to be installed as a PWA. This endpoint builds a
 // manifest whose start_url boots straight into that pack's full URL, so the
-// installed app opens the dashboard directly. The manifest is keyed off the
-// pack's signed id when present, otherwise off the handi-pack title.
-app.get("/manifest-senior.json", (req, res) => {
+// installed app opens the dashboard directly.
+//
+// `id` is PER-PACK (hash of title + logo, both stable across signing salt
+// rotations). The previous `id: "/"` was shared by every senior pack, so
+// Chromium/Vivaldi collapsed them all to the same `--app-id`. Reinstalling a
+// pack then silently reused the first install's `.desktop` — the launch URL
+// inside it stayed frozen at whichever pack was installed first.
+app.get("/manifest-pack.json", (req, res) => {
   const q = req.query;
-  const seniors = String(q.seniors || "") === "1";
   const hasPack =
     (q["handi-pack"] && String(q["handi-pack"]).trim()) ||
     (q.description && String(q.description).trim()) ||
     (q.logo && /^https?:\/\//i.test(String(q.logo)));
 
-  if (!seniors || !hasPack) {
+  if (!hasPack) {
     // Return the error with a manifest content-type (not application/json): if
     // the manifest link ever loses its query params, a 404 as application/json
-    // makes Firefox download/manifest-senior.json instead of ignoring it.
+    // makes Firefox download/manifest-pack.json instead of ignoring it.
     res
       .status(404)
       .type("application/manifest+json")
@@ -331,18 +335,34 @@ app.get("/manifest-senior.json", (req, res) => {
   const short = titleRaw.slice(0, 12) || "Handi";
   const origin = requestOrigin(req);
 
-// start_url must be the actual dashboard page ("" + the pack's own query),
-// NOT this manifest endpoint. Pointing start_url at manifest-senior.json
-// makes Firefox treat the "app" as a JSON file and download it instead of
-// installing.
-//
-// Use the RAW original query string rather than re-serialising req.query.
-// re-serialising decodes + re-encodes every value, which can drift from the
-// exact bytes the link was signed over and then fail signature verification
-// when the installed app navigates back to start_url ("Sorry, page not
-// available"). req.originalUrl is byte-for-byte what the browser sent and what
-// handiPackIsAllowed already verified, so reusing it is safe.
-const startUrl = origin + "/" + rawPackQuery(req);
+  // Per-pack manifest id. Hash title + logo (NOT the signed query): the signed
+  // `id=` query param rotates whenever SHA_ID_SALT changes, which would make
+  // every rotation look like a brand-new app and leave the previous .desktop
+  // behind. Title and logo are the pack's stable identity.
+  //
+  // Path-based (no query string, no percent-encoding) so the freedesktop
+  // `.desktop` Exec= escaping has nothing to escape and Android's WebAPK
+  // installer accepts it (the old comment's concern was about query strings
+  // and non-same-origin ids, not same-origin paths).
+  const packKey = crypto
+    .createHash("sha256")
+    .update(titleRaw.toLowerCase() + "|" + String(q.logo || "").trim())
+    .digest("hex")
+    .slice(0, 16);
+  const manifestId = origin + "/pack/" + packKey + "/";
+
+  // start_url must be the actual dashboard page ("" + the pack's own query),
+  // NOT this manifest endpoint. Pointing start_url at manifest-pack.json
+  // makes Firefox treat the "app" as a JSON file and download it instead of
+  // installing.
+  //
+  // Use the RAW original query string rather than re-serialising req.query.
+  // re-serialising decodes + re-encodes every value, which can drift from the
+  // exact bytes the link was signed over and then fail signature verification
+  // when the installed app navigates back to start_url ("Sorry, page not
+  // available"). req.originalUrl is byte-for-byte what the browser sent and what
+  // handiPackIsAllowed already verified, so reusing it is safe.
+  const startUrl = origin + "/" + rawPackQuery(req);
 
   const packLogo = q.logo && /^https?:\/\//i.test(String(q.logo))
     ? String(q.logo)
@@ -354,11 +374,7 @@ const startUrl = origin + "/" + rawPackQuery(req);
       name: titleRaw || "Handi Homepage",
       short_name: short,
       description: q.description ? String(q.description).trim() : "",
-      // `id` identifies the app; it must be a stable same-origin URL, not the
-      // signed start_url whose query (and thus signature) changes per pack.
-      // Android's WebAPK has historically rejected a non-root `id` (or one that
-      // carries a query string), causing installs to fail where desktop works.
-      id: origin + "/",
+      id: manifestId,
       scope: origin + "/",
       start_url: startUrl,
       display: "standalone",
@@ -368,7 +384,9 @@ const startUrl = origin + "/" + rawPackQuery(req);
       orientation: "portrait-primary",
       icons: [
         {
-          src: packLogo.startsWith("http") ? packLogo : "/images/icons/handi/handi-192x192.png",
+          src: packLogo.startsWith("http")
+            ? packLogo
+            : "/images/icons/handi/handi-192x192.png",
           sizes: "192x192",
           type: "image/png",
           purpose: "any maskable",
@@ -766,101 +784,18 @@ app.get("/", (req, res) => {
     }
   }
 
-  // PWA manifest + install branding. The Gaeilge pack gets its own manifest
-  // so its installable app boots straight into the Gaeilge homepage. Every
-  // other handi-pack must NOT get an installable app, and the plain page
-  // keeps the default Handi manifest.
-  const GAEILGE_PACK_ID =
-    "399d4da865fb4bdb40133def9fc830af460764597854c9c5ede61b4d3a371a30";
-  // Recognise the Gaeilge pack by its signed id, its pack name, or its logo
-  // (unsigned/non-admin shares may only carry name + logo params).
-  const gaeilgeTitle = packTitleStr
-    ? /^handi-homepage as gaeilge/i.test(packTitleStr)
-    : false;
-  const gaeilgeLogo =
-    packLogo && /gaeilge[-.]/i.test(String(packLogo));
-  const isGaeilge =
-    (req.query.id &&
-      String(req.query.id).trim() === GAEILGE_PACK_ID) ||
-    gaeilgeTitle ||
-    !!gaeilgeLogo;
-
-  // The Cork pack gets its own manifest too.
-  const CORK_PACK_ID =
-    "dc3ff1ad0f8f0d7717262d1497ddc2d76ce78f8d53a0e0c00c9367b1de17a2fe";
-  const corkTitle = packTitleStr
-    ? /^cork homepage/i.test(packTitleStr)
-    : false;
-  const corkLogo = packLogo && /cork[-.]/i.test(String(packLogo));
-  const isCork =
-    (req.query.id && String(req.query.id).trim() === CORK_PACK_ID) ||
-    corkTitle ||
-    !!corkLogo;
-  if (isGaeilge) {
-    html = setLinkHref(html, "manifest", "/manifests/gaeilge.manifest.json");
-    html = setMetaContent(html, "name", "theme-color", "#00c1f2");
-    html = setMetaContent(
-      html,
-      "name",
-      "apple-mobile-web-app-title",
-      "Gaeilge",
-    );
-    html = setLinkHref(
-      html,
-      "apple-touch-icon",
-      "/images/icons/gaeilge/gaeilge-180x180.png",
-    );
-    html = setLinkHref(
-      html,
-      "icon-x",
-      "/images/icons/gaeilge/gaeilge-72x72.png",
-    );
-    html = setLinkHref(
-      html,
-      "icon-png32",
-      "/images/icons/gaeilge/gaeilge-32x32.png",
-    );
-  } else if (isCork) {
-    html = setLinkHref(html, "manifest", "/manifests/cork.manifest.json");
-    html = setMetaContent(html, "name", "theme-color", "#D30000");
-    html = setMetaContent(
-      html,
-      "name",
-      "apple-mobile-web-app-title",
-      "Cork",
-    );
-    html = setLinkHref(
-      html,
-      "apple-touch-icon",
-      "/images/icons/cork/cork-180x180.png",
-    );
-    html = setLinkHref(
-      html,
-      "icon-x",
-      "/images/icons/cork/cork-72x72.png",
-    );
-    html = setLinkHref(
-      html,
-      "icon-png32",
-      "/images/icons/cork/cork-32x32.png",
-    );
-  } else if (hasPack) {
-    // A senior-mode pack can still be installed as a PWA: point its manifest
-    // at the dynamic senior manifest (start_url = this exact pack URL). Every
-    // other handi-pack keeps no installable app.
-    if (req.query.seniors === "1") {
-      // Use the RAW query for the manifest link too, so that when the manifest
-      // endpoint reads req.originalUrl to build start_url, it sees the exact
-      // signed bytes (not a re-serialised copy) and the installed app's
-      // start_url still verifies.
-      const manifestQuery = "manifest-senior.json" + rawPackQuery(req);
-      html = setLinkHref(html, "manifest", "/" + manifestQuery);
-    } else {
-      html = html.replace(
-        /<link\s+rel="manifest"\s+href="[^"]*"\s*\/?>/,
-        "",
-      );
-    }
+  // PWA manifest for installable senior packs. A senior-mode pack (?seniors=1)
+  // points its manifest at /manifest-senior.json, which serves a per-pack
+  // manifest (its own id + start_url booting straight into this pack's URL).
+  // Non-senior handi-packs get no manifest link, so they aren't installable.
+  // The plain page (no pack) keeps the default static manifest.json link.
+  // Any signed handi-pack gets its own manifest pointing at
+  // /manifest-senior.json with the exact signed query, so the installed app's
+  // start_url opens straight into this pack's dashboard. The plain page (no
+  // pack) keeps the default static manifest.json link from index.html.
+  if (hasPack) {
+    const manifestQuery = "manifest-pack.json" + rawPackQuery(req);
+    html = setLinkHref(html, "manifest", "/" + manifestQuery);
   }
 
   res.type("html").send(html);

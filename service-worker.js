@@ -1,9 +1,18 @@
-const CACHE = "ple-v47";
+const CACHE = "ple-v50";
 
 // Manual bump per deploy (you deploy from your working copy, not git). Always
 // raise CACHE before deploying so browsers pick up a changed service worker.
 // No update throttle: a fresh deploy should reach every browser immediately,
 // not up to a day later. `scheduleUpdateCheck` therefore always calls update().
+//
+// v50 fix: Chrome issues some re-fetches (manifest reload, session/bfcache
+// restore) with cache mode "only-if-cached". That mode is inherited by
+// `fetch(e.request)` inside the SW, which makes the fetch fail with
+// `net::ERR_CACHE_MISS` because the URL is not in the *HTTP* cache (Cache
+// Storage is a different store). Every SW-initiated fetch below now passes
+// `{ cache: "default" }` to override the inherited mode. The manifest branch
+// also fetches by URL string and caches under the URL string, so a
+// request-object mismatch can't cause a cache miss on lookup.
 
 // NOTE: cache.addAll() is all-or-nothing — every path below MUST exist on the
 // server or the whole precache silently fails (only a warning is logged).
@@ -188,7 +197,7 @@ async function flushApiQueue() {
   if (!list.length) return;
   const remaining = [];
   for (const entry of list) {
-    const init = { method: entry.method };
+    const init = { method: entry.method, cache: "default" };
     if (entry.headers && Object.keys(entry.headers).length) {
       init.headers = entry.headers;
     }
@@ -273,7 +282,7 @@ self.addEventListener("fetch", (e) => {
   // Background Sync can replay it when connectivity returns.
   if (e.request.url.includes("/api/")) {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: "default" })
         .then((response) => {
           // Success — opportunistically try to flush anything queued earlier.
           if (response && response.ok) flushApiQueue();
@@ -309,13 +318,21 @@ self.addEventListener("fetch", (e) => {
   if (isPage) {
     // Look for a newer service worker at most once per UPDATE_INTERVAL.
     scheduleUpdateCheck();
+    // NOTE: navigate-mode requests cannot be passed to fetch() together with
+    // an init object (the Request constructor rejects mode:"navigate"), so
+    // fetch by URL string. The cache mode override is what fixes the
+    // inherited only-if-cached (ERR_CACHE_MISS) case.
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request.url, {
+        cache: "default",
+        credentials: "same-origin",
+        redirect: "follow",
+      })
         .then((response) => {
           if (!response || response.status !== 200) return response;
           const clone = response.clone();
           caches.open(CACHE).then((cache) => {
-            cache.put(e.request, clone);
+            cache.put(e.request.url, clone);
           });
           return response;
         })
@@ -335,18 +352,18 @@ self.addEventListener("fetch", (e) => {
 
   if (isCode) {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: "default" })
         .then((response) => {
           if (!response || response.status !== 200) return response;
           const clone = response.clone();
           caches.open(CACHE).then((cache) => {
-            cache.put(e.request, clone);
+            cache.put(e.request.url, clone);
           });
           return response;
         })
         .catch(() =>
           caches
-            .match(e.request)
+            .match(e.request.url)
             .then((cached) => cached || new Response("", { status: 408 })),
         ),
     );
@@ -357,38 +374,48 @@ self.addEventListener("fetch", (e) => {
   // (application/manifest+json) is what lets the browser install a PWA instead
   // of downloading the file. Serve them network-first with a cache fallback,
   // and only cache a successful manifest response.
+  //
+  // v50: fetch by URL string and cache under the URL string. Manifest reloads
+  // arrive with cache:"only-if-cached", which the SW used to inherit; fetching
+  // by URL with cache:"default" avoids that and the string-keyed cache is
+  // immune to request-object mismatches on lookup.
   if (
     e.request.destination === "manifest" ||
     /\.manifest(\.json)?(\?|$)/.test(e.request.url)
   ) {
     e.respondWith(
-      fetch(e.request)
-        .then((response) => {
+      (async () => {
+        try {
+          const response = await fetch(e.request.url, {
+            method: "GET",
+            cache: "default",
+            credentials: "same-origin",
+            redirect: "follow",
+          });
           if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(e.request, clone));
+            const cache = await caches.open(CACHE);
+            cache.put(e.request.url, response.clone()).catch(() => {});
           }
           return response;
-        })
-        .catch(() =>
-          caches.match(e.request).then((cached) =>
-            cached || new Response("", { status: 408 }),
-          ),
-        ),
+        } catch (_) {
+          const cached = await caches.match(e.request.url);
+          return cached || new Response("", { status: 408 });
+        }
+      })(),
     );
     return;
   }
 
   // Images, fonts, etc. — cache-first, then network
   e.respondWith(
-    caches.match(e.request).then((cached) => {
+    caches.match(e.request.url).then((cached) => {
       if (cached) return cached;
-      return fetch(e.request)
+      return fetch(e.request, { cache: "default" })
         .then((response) => {
           if (!response || response.status !== 200) return response;
           const clone = response.clone();
           caches.open(CACHE).then((cache) => {
-            cache.put(e.request, clone);
+            cache.put(e.request.url, clone);
           });
           return response;
         })
@@ -400,7 +427,7 @@ self.addEventListener("fetch", (e) => {
 // Offline page strategy: exact URL first (keeps per-pack pages correct), then
 // the last cached copy of the app itself (default "/" or "/index.html").
 async function offlinePage(request) {
-  const exact = await caches.match(request);
+  const exact = await caches.match(request.url);
   if (exact) return exact;
   const home = (await caches.match("/")) || (await caches.match("/index.html"));
   return home || null;
