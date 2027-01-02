@@ -248,7 +248,12 @@
       delete support.html;
       if (supportImage) {
         support.imageUrl = supportImage;
-        support.mediaType = "image";
+        // Detect the media type from the URL extension so a video URL renders
+        // as a <video> (with controls) instead of a broken <img>. Defaults to
+        // image for anything unrecognised.
+        support.mediaType = /\.(mp4|webm|ogg|ogv|mov|m4v|avi|mkv)(\?.*)?$/i.test(String(supportImage))
+          ? "video"
+          : "image";
       }
       if (supportTitle) support.imageTitle = supportTitle;
       if (supportDesc) support.description = supportDesc;
