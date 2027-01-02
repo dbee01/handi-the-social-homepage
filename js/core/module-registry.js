@@ -252,8 +252,8 @@ window.HANDI_MODULES = [
   },
   {
     id: "llm",
-    name: "LLM",
-    icon: '<i class="fa-solid fa-brain"></i>',
+    name: "AI Tech Support",
+    icon: '<i class="fa-solid fa-headset"></i>',
     desc: "Private AI chat",
     tier: "premium",
     defaultEnabled: 0,

@@ -31,7 +31,7 @@
 
         <!-- Social graph (Open Graph / Twitter card) — the preview image is the
              uploaded handi-pack logo when present, otherwise the Handi homepage
-             logo. The script before   <script type="module" crossorigin src="/assets/index-DC9QrfWl.js"></script>
+             logo. The script before   <script type="module" crossorigin src="/assets/index-DJw0HZ-I.js"></script>
    <link rel="stylesheet" crossorigin href="/assets/index-vKpdT2ad.css">
  </head> fills in pack-specific values. -->
         <meta property="og:type" content="website" />
@@ -1345,6 +1345,24 @@
                             const premiumIds = window
                                 .HANDI_PREMIUM_MODULES()
                                 .map((m) => m.id);
+                            // Read the admin grant list freshly from storage.
+                            // handi-pack.js writes it asynchronously (after its
+                            // signature handshake), so the value captured on
+                            // window.HANDI_PACK_MODULES at body-parse time can
+                            // be empty on a first load. runCleanup retries, so a
+                            // fresh read here lets premium elements appear once
+                            // the grant has landed.
+                            let packModules = window.HANDI_PACK_MODULES || [];
+                            try {
+                                const stored = JSON.parse(
+                                    localStorage.getItem("handiPackModules") || "[]",
+                                );
+                                if (Array.isArray(stored)) packModules = stored;
+                            } catch (e) {}
+                            const packAdmin =
+                                window.HANDI_PACK_ADMIN === true ||
+                                window.HANDI_PACK_ADMIN === 1 ||
+                                localStorage.getItem("handiPackAdmin") === "1";
                             for (const id of premiumIds) {
                                 // Registry-hidden modules (defaultEnabled 3)
                                 // stay hidden — never surfaced or forced.
@@ -1354,9 +1372,7 @@
                                 // it actually included — everything else stays
                                 // blocked for free users.
                                 const granted =
-                                    window.HANDI_PACK_ADMIN &&
-                                    window.HANDI_PACK_MODULES.indexOf(id) !==
-                                        -1;
+                                    packAdmin && packModules.indexOf(id) !== -1;
                                 // Support is pinned on for free users: it always
                                 // shows (position 1) and its settings toggle is
                                 // greyed out — only premium can turn it off.

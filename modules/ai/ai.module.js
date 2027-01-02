@@ -27,13 +27,9 @@ export default async function initAi(container) {
 
   const title = document.createElement("div");
   title.className = "panel-title";
-  title.innerHTML =
-    '<i class="fa-solid fa-brain"></i> ' +
-    (window.LANG &&
-    window.LANG.modules &&
-    window.LANG.modules.llm
-      ? window.LANG.modules.llm.name
-      : t("d_llm", "AI"));
+  // The AI element is always labelled "AI Tech Support" regardless of the
+  // active language pack (the module is branded as the tech-support assistant).
+  title.innerHTML = '<i class="fa-solid fa-headset"></i> AI Tech Support';
   const helpBtn = document.createElement("button");
   helpBtn.className = "llm-help-btn";
   helpBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
