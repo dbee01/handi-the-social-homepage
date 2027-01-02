@@ -285,6 +285,21 @@ app.get("/feeds/inbox.xml", (req, res) => {
 // pack-specific social-graph tags; static middleware must not serve index.html.
 app.use(express.static(staticPath, { index: false }));
 
+// Missing prebuilt assets (css/widgets/messages for a signed pack id) must
+// 404 with the asset's own content-type, NOT the Express default text/html
+// body. A text/html 404 served under X-Content-Type-Options: nosniff is what
+// makes the browser emit "Refused to apply style … MIME type text/html" when a
+// <link rel=stylesheet> points at a palette that doesn't exist. Returning an
+// empty body with the right type lets any stray request fail cleanly.
+app.use("/custom/prebuilts", (req, res) => {
+  const p = String(req.path || "");
+  let type = "text/plain";
+  if (/\.css$/i.test(p)) type = "text/css";
+  else if (/\.js$/i.test(p)) type = "text/javascript";
+  else if (/\.json$/i.test(p)) type = "application/json";
+  res.status(404).type(type).send("");
+});
+
 // -----------------------------------------------------------------------------
 // DYNAMIC PWA MANIFEST FOR SENIOR PACKS
 // -----------------------------------------------------------------------------
@@ -441,6 +456,19 @@ function setCanonicalHref(html, url) {
     re,
     '<link rel="canonical" href="' + escapeHtmlAttr(url) + '" />',
   );
+}
+
+// Insert a snippet immediately before the closing </head> tag. This targets
+// the LAST </head> occurrence because the string "</head>" can legitimately
+// appear earlier inside HTML comments or inline scripts (index.html has an
+// Open-Graph comment mentioning the script before "</head>"), and a naive
+// String.replace only rewrites the FIRST match — which would bury the injected
+// <script> inside a comment where it never executes. Browsers only honour the
+// final </head>, so anchoring to the last one is always correct.
+function injectBeforeHeadClose(html, snippet) {
+  const idx = html.lastIndexOf("</head>");
+  if (idx === -1) return html;
+  return html.slice(0, idx) + snippet + html.slice(idx);
 }
 
 // Rewrite the href= of specific <link> tags (used for per-pack PWA branding).
@@ -676,10 +704,7 @@ app.get("/", (req, res) => {
       ua,
     );
   if (isCrawler) {
-    html = html.replace(
-      "</head>",
-      "<script>window.HANDI_BOT=1;</script></head>",
-    );
+    html = injectBeforeHeadClose(html, "<script>window.HANDI_BOT=1;</script>");
   }
 
   // Server has already verified the signed id (handiPackIsAllowed above). If the
@@ -688,10 +713,7 @@ app.get("/", (req, res) => {
   // canonical string, so it can't be set without a valid signature. Only do this
   // when an actual pack is present (a bare /?admin=1 must grant nothing).
   if (isPackRequest(req) && String(req.query.admin || "") === "1") {
-    html = html.replace(
-      "</head>",
-      "<script>window.HANDI_PACK_ADMIN=1;</script></head>",
-    );
+    html = injectBeforeHeadClose(html, "<script>window.HANDI_PACK_ADMIN=1;</script>");
   }
 
   // PWA manifest + install branding. The Gaeilge pack gets its own manifest

@@ -163,14 +163,33 @@
                         // A dedicated prebuilt palette, matched by id. If the
                         // file actually exists it wins; otherwise fall through
                         // to the colours theme, then the senior default.
-                        var link = document.createElement("link");
-                        link.id = "theme-link";
-                        link.rel = "stylesheet";
-                        link.href = "/custom/prebuilts/css/" + packId + ".css";
-                        link.onerror = function () {
-                            applyCustomCss() || applyFallback();
-                        };
-                        document.head.appendChild(link);
+                        //
+                        // Probe for the palette first instead of blindly
+                        // appending a <link>: a missing file would otherwise
+                        // 404 as text/html (X-Content-Type-Options: nosniff),
+                        // which the browser logs as a MIME-refusal error and
+                        // which never reliably fires onerror — leaving the
+                        // page on the bare default. Fetching once first means
+                        // no 404 and a deterministic fallback.
+                        var cssUrl = "/custom/prebuilts/css/" + packId + ".css";
+                        fetch(cssUrl, { cache: "no-store" })
+                            .then(function (resp) {
+                                if (!resp || !resp.ok) return null;
+                                return resp.text();
+                            })
+                            .then(function (text) {
+                                if (typeof text !== "string" || !text) {
+                                    applyCustomCss() || applyFallback();
+                                    return;
+                                }
+                                var style = document.createElement("style");
+                                style.id = "theme-link";
+                                style.textContent = text;
+                                document.head.appendChild(style);
+                            })
+                            .catch(function () {
+                                applyCustomCss() || applyFallback();
+                            });
                     } else if (customCss) {
                         applyCustomCss();
                     } else {
@@ -237,7 +256,20 @@
                 try {
                     var packId = new URLSearchParams(window.location.search).get("id");
                     if (packId && /^[a-f0-9]+$/i.test(packId)) {
-                        import("/custom/prebuilts/widgets/" + packId + ".js")
+                        // Probe existence first so a missing widget file doesn't
+                        // emit a 404 (the server returns text/html for absent
+                        // static assets, and a bare import() would both log the
+                        // 404 and be noise in the console).
+                        var widgetUrl = "/custom/prebuilts/widgets/" + packId + ".js";
+                        fetch(widgetUrl, { cache: "no-store", method: "HEAD" })
+                            .then(function (resp) {
+                                return resp && resp.ok;
+                            })
+                            .catch(function () { return false; })
+                            .then(function (exists) {
+                                if (!exists) return;
+                                return import(widgetUrl + "?v=" + Date.now());
+                            })
                             .then(function (mod) {
                                 if (!mod) return;
                                 window.handiPackWidgets = window.handiPackWidgets || {};
