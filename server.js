@@ -331,11 +331,18 @@ app.get("/manifest-senior.json", (req, res) => {
   const short = titleRaw.slice(0, 12) || "Handi";
   const origin = requestOrigin(req);
 
-  // start_url must be the actual dashboard page ("" + the pack's own query),
-  // NOT this manifest endpoint. Pointing start_url at manifest-senior.json
-  // makes Firefox treat the "app" as a JSON file and download it instead of
-  // installing. Build the page URL from the pack query alone.
-  const startUrl = origin + "/" + buildManifestQuery(req);
+// start_url must be the actual dashboard page ("" + the pack's own query),
+// NOT this manifest endpoint. Pointing start_url at manifest-senior.json
+// makes Firefox treat the "app" as a JSON file and download it instead of
+// installing.
+//
+// Use the RAW original query string rather than re-serialising req.query.
+// re-serialising decodes + re-encodes every value, which can drift from the
+// exact bytes the link was signed over and then fail signature verification
+// when the installed app navigates back to start_url ("Sorry, page not
+// available"). req.originalUrl is byte-for-byte what the browser sent and what
+// handiPackIsAllowed already verified, so reusing it is safe.
+const startUrl = origin + "/" + rawPackQuery(req);
 
   const packLogo = q.logo && /^https?:\/\//i.test(String(q.logo))
     ? String(q.logo)
@@ -347,7 +354,11 @@ app.get("/manifest-senior.json", (req, res) => {
       name: titleRaw || "Handi Homepage",
       short_name: short,
       description: q.description ? String(q.description).trim() : "",
-      id: startUrl,
+      // `id` identifies the app; it must be a stable same-origin URL, not the
+      // signed start_url whose query (and thus signature) changes per pack.
+      // Android's WebAPK has historically rejected a non-root `id` (or one that
+      // carries a query string), causing installs to fail where desktop works.
+      id: origin + "/",
       scope: origin + "/",
       start_url: startUrl,
       display: "standalone",
@@ -431,17 +442,21 @@ function requestOrigin(req) {
 // arrays and decodes values, so this round-trips the query back to a URL-safe
 // string (used to point the manifest link at this exact pack URL).
 function buildManifestQuery(req) {
-  const params = new URLSearchParams();
-  for (const key of Object.keys(req.query)) {
-    const val = req.query[key];
-    if (Array.isArray(val)) {
-      for (const v of val) params.append(key, String(v));
-    } else {
-      params.append(key, String(val));
-    }
-  }
-  const qs = params.toString();
-  return qs ? "?" + qs : "";
+  const url = req.originalUrl || req.url || "";
+  const i = url.indexOf("?");
+  return i === -1 ? "" : url.slice(i);
+}
+
+// The RAW query string of the incoming request (including the leading "?").
+// This preserves the exact bytes the client sent — including the signed `id`
+// signature and any original percent-encoding — so a URL reconstructed from it
+// still verifies against the signature. Falls back to buildManifestQuery when
+// originalUrl carries no query. Used for the PWA start_url.
+function rawPackQuery(req) {
+  const raw = String(req.originalUrl || "");
+  const qIdx = raw.indexOf("?");
+  if (qIdx === -1) return buildManifestQuery(req);
+  return raw.slice(qIdx); // includes the "?"
 }
 
 const OG_DEFAULT_DESC =
@@ -834,7 +849,11 @@ app.get("/", (req, res) => {
     // at the dynamic senior manifest (start_url = this exact pack URL). Every
     // other handi-pack keeps no installable app.
     if (req.query.seniors === "1") {
-      const manifestQuery = "manifest-senior.json" + buildManifestQuery(req);
+      // Use the RAW query for the manifest link too, so that when the manifest
+      // endpoint reads req.originalUrl to build start_url, it sees the exact
+      // signed bytes (not a re-serialised copy) and the installed app's
+      // start_url still verifies.
+      const manifestQuery = "manifest-senior.json" + rawPackQuery(req);
       html = setLinkHref(html, "manifest", "/" + manifestQuery);
     } else {
       html = html.replace(
