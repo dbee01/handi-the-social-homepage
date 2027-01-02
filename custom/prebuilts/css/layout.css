@@ -342,7 +342,7 @@ header > *:not(.header-banner-bg) {
 }
 
 /* Collapse indicator: '+' when the panel is closed (collapsed), '-' when
-   open (expanded). Rendered via ::after so it applies to every module title. */
+   open (expanded). Rendered via ::after so it applies to every module title.
 .panel-title::after {
     content: "+";
     margin-right: auto;
@@ -352,6 +352,8 @@ header > *:not(.header-banner-bg) {
     opacity: 0.7;
     vertical-align: super;
 }
+*/
+
 .dashboard-item:not(.collapsed) .panel-title::after {
     content: "\2212";
 }

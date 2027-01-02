@@ -32,7 +32,7 @@ export default async function initAi(container) {
   title.innerHTML = '<i class="fa-solid fa-headset"></i> AI Tech Support';
   const helpBtn = document.createElement("button");
   helpBtn.className = "llm-help-btn";
-  helpBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+  // helpBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
   helpBtn.title = t("d_help", "Help");
   title.appendChild(helpBtn);
   container.appendChild(title);

@@ -745,7 +745,21 @@
       try { localStorage.removeItem("handiPackModules"); } catch (e) {}
       try { localStorage.removeItem("handiPackAdmin"); } catch (e) {}
       try { localStorage.removeItem("handiPackVerified"); } catch (e) {}
+      try { localStorage.removeItem("handiPackGrantResolved"); } catch (e) {}
     }
+    // Signal the dashboard (index.html runCleanup) that the admin-grant
+    // decision has landed in localStorage. It reads the grant asynchronously
+    // (this script awaited signature stamping), so the cleanup of premium
+    // elements must re-run AFTER this point rather than racing ahead of it.
+    //
+    // The event alone is unreliable: this script runs in <head>, before the
+    // runCleanup listener in <body> is registered, so the event can fire while
+    // nobody is listening and be lost. Persist a flag too, so runCleanup can
+    // detect an already-resolved grant on its own first run.
+    try {
+      localStorage.setItem("handiPackGrantResolved", "1");
+      window.dispatchEvent(new Event("handiPackGrantResolved"));
+    } catch (e) {}
 
     // NOTE: no reload / clean-URL redirect here. All pack state is written to
     // localStorage synchronously above, and the theme + module bootstrap reads

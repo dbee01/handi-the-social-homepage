@@ -1842,6 +1842,45 @@
         <!-- ========== CLEANUP - shows/hides modules based on Master Module Record ========== -->
         <script>
             (function () {
+                // Track whether handi-pack.js has finished resolving the
+                // admin-built pack grant. Until it has (it awaits signature
+                // stamping), we must NOT flip premium modules to disabled —
+                // doing so would persist a wrong state-2 before the grant that
+                // unlocks them has landed in localStorage.
+                //
+                // handi-pack.js runs in <head>, ahead of this <body> script, so
+                // its "handiPackGrantResolved" event can fire before the
+                // listener below is registered and be lost. It therefore also
+                // persists a "handiPackGrantResolved" localStorage flag, which
+                // we read here so an already-resolved grant is honoured on the
+                // very first runCleanup(), with no reliance on event ordering.
+                //
+                // When there is no pack query (a bare root visit), handi-pack.js
+                // never runs its grant logic, so we treat the grant as already
+                // resolved up front. A short safety timeout also flips it true
+                // in case an admin pack's signature handshake never completes.
+                function grantCurrentlyResolved() {
+                    try {
+                        return localStorage.getItem("handiPackGrantResolved") === "1";
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                let grantResolved =
+                    !/(\?|&)(handi-pack|elements|colors)=/.test(
+                        window.location.search,
+                    ) || grantCurrentlyResolved();
+                window.addEventListener("handiPackGrantResolved", function () {
+                    grantResolved = true;
+                    runCleanup();
+                });
+                setTimeout(function () {
+                    if (!grantResolved) {
+                        grantResolved = true;
+                        runCleanup();
+                    }
+                }, 1500);
+
                 function runCleanup() {
                     try {
                         if (!window.HANDI_MODULES) {
@@ -1850,6 +1889,26 @@
                         }
 
                         let mmr = window.getMMR();
+
+                        // Resolve the admin-pack grant signal. The server
+                        // injects window.HANDI_PACK_ADMIN=1 when the signed URL
+                        // carries admin=1 (verified against SHA_ID_SALT), and
+                        // handi-pack.js persists the same as handiPackAdmin.
+                        // handi-pack.js writes the grant list asynchronously
+                        // (after its signature handshake), so read it freshly.
+                        const packAdmin =
+                            window.HANDI_PACK_ADMIN === true ||
+                            window.HANDI_PACK_ADMIN === 1 ||
+                            localStorage.getItem("handiPackAdmin") === "1";
+                        let packModules = window.HANDI_PACK_MODULES || [];
+                        if (packAdmin) {
+                            try {
+                                const stored = JSON.parse(
+                                    localStorage.getItem("handiPackModules") || "[]",
+                                );
+                                if (Array.isArray(stored)) packModules = stored;
+                            } catch (e) {}
+                        }
 
                         // Premium users: lift the free-tier locks that pushed
                         // premium modules into state 2 (disabled) — otherwise
@@ -1867,24 +1926,11 @@
                             const premiumIds = window
                                 .HANDI_PREMIUM_MODULES()
                                 .map((m) => m.id);
-                            // Read the admin grant list freshly from storage.
-                            // handi-pack.js writes it asynchronously (after its
-                            // signature handshake), so the value captured on
-                            // window.HANDI_PACK_MODULES at body-parse time can
-                            // be empty on a first load. runCleanup retries, so a
-                            // fresh read here lets premium elements appear once
-                            // the grant has landed.
-                            let packModules = window.HANDI_PACK_MODULES || [];
-                            try {
-                                const stored = JSON.parse(
-                                    localStorage.getItem("handiPackModules") || "[]",
-                                );
-                                if (Array.isArray(stored)) packModules = stored;
-                            } catch (e) {}
-                            const packAdmin =
-                                window.HANDI_PACK_ADMIN === true ||
-                                window.HANDI_PACK_ADMIN === 1 ||
-                                localStorage.getItem("handiPackAdmin") === "1";
+                            // Only mutate (disable) premium modules once the
+                            // admin grant has resolved. Before that, a grant
+                            // may still be in-flight and flipping mmr[id] to 2
+                            // would persist a wrong "disabled" state.
+                            const grantReady = grantResolved;
                             for (const id of premiumIds) {
                                 // Registry-hidden modules (defaultEnabled 3)
                                 // stay hidden — never surfaced or forced.
@@ -1907,7 +1953,21 @@
                                     }
                                     continue;
                                 }
-                                if (granted) continue;
+                                // An admin-signed pack that includes a premium
+                                // module must actually render it: force it on
+                                // (state 1), regardless of any earlier state it
+                                // may have been seeded/locked into.
+                                if (granted) {
+                                    if (mmr[id] !== 1) {
+                                        mmr[id] = 1;
+                                        changed = true;
+                                    }
+                                    continue;
+                                }
+                                // Do not persist a disable while the grant is
+                                // still unresolved — a premium element could be
+                                // about to be unlocked by the admin pack.
+                                if (!grantReady) continue;
                                 if (mmr[id] !== 2) {
                                     mmr[id] = 2;
                                     changed = true;
@@ -1940,6 +2000,11 @@
                     setTimeout(runCleanup, 500);
                 });
                 window.addEventListener("premiumChecked", runCleanup);
+                // handi-pack.js resolves the admin-built pack grant
+                // asynchronously (after signature stamping). Re-run the
+                // cleanup once that decision has landed so premium elements
+                // the pack actually included are not left disabled.
+                window.addEventListener("handiPackGrantResolved", runCleanup);
                 // Re-run when MMR changes in another tab
                 window.addEventListener("storage", function (e) {
                     if (e.key === "handiMasterModules") {
