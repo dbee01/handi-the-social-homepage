@@ -729,6 +729,28 @@ app.get("/", (req, res) => {
     html = injectAfterHeadOpen(html, "<script>window.HANDI_PACK_ADMIN=1;</script>");
   }
 
+  // Tell the client which per-id prebuilt assets actually exist (css / messages
+  // / widgets), so its loaders only request files that are present — a pack
+  // built from scratch has a fresh `id` with no matching prebuilt files, and
+  // blindly fetching them would emit a 404 ("Failed to load resource: 404")
+  // for every missing asset. The map is keyed by the signed id so it can't be
+  // spoofed by a bare query param.
+  {
+    const pid = req.query.id;
+    if (pid && /^[a-f0-9]+$/i.test(String(pid))) {
+      const id = String(pid);
+      const prebuilt = {
+        css: fs.existsSync(path.join(staticPath, "custom", "prebuilts", "css", id + ".css")),
+        messages: fs.existsSync(path.join(staticPath, "custom", "prebuilts", "messages", id + ".json")),
+        widgets: fs.existsSync(path.join(staticPath, "custom", "prebuilts", "widgets", id + ".js")),
+      };
+      html = injectAfterHeadOpen(
+        html,
+        "<script>window.HANDI_PACK_PREBUILT=" + JSON.stringify(prebuilt) + ";</script>",
+      );
+    }
+  }
+
   // PWA manifest + install branding. The Gaeilge pack gets its own manifest
   // so its installable app boots straight into the Gaeilge homepage. Every
   // other handi-pack must NOT get an installable app, and the plain page

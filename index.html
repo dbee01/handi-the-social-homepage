@@ -160,10 +160,20 @@
                     }
 
                     if (packId) {
-                        // A dedicated prebuilt palette, matched by id. If the
-                        // file actually exists it wins; otherwise fall through
-                        // to the colours theme, then the senior default.
-                        //
+                        // A dedicated prebuilt palette, matched by id. When the
+                        // server flagged this id as having no dedicated palette
+                        // (window.HANDI_PACK_PREBUILT.css is false), skip the
+                        // request entirely and fall straight through to the
+                        // colour theme / senior default — no 404, no noise.
+                        var hasPalette = true;
+                        try {
+                            var pb = window.HANDI_PACK_PREBUILT;
+                            if (pb && pb.css === false) hasPalette = false;
+                        } catch (e) {}
+                        if (!hasPalette) {
+                            applyCustomCss() || applyFallback();
+                            return;
+                        }
                         // Probe for the palette first instead of blindly
                         // appending a <link>: a missing file would otherwise
                         // 404 as text/html (X-Content-Type-Options: nosniff),
@@ -220,6 +230,12 @@
                 try {
                     var packId = new URLSearchParams(window.location.search).get("id");
                     if (packId && /^[a-f0-9]+$/i.test(packId)) {
+                        // Skip when the server flagged no messages file for this
+                        // id (avoids a 404 "Failed to load resource" entry).
+                        try {
+                            var mPb = window.HANDI_PACK_PREBUILT;
+                            if (mPb && mPb.messages === false) return;
+                        } catch (e) {}
                         fetch("/custom/prebuilts/messages/" + packId + ".json", {
                             cache: "no-store",
                         })
@@ -256,20 +272,15 @@
                 try {
                     var packId = new URLSearchParams(window.location.search).get("id");
                     if (packId && /^[a-f0-9]+$/i.test(packId)) {
-                        // Probe existence first so a missing widget file doesn't
-                        // emit a 404 (the server returns text/html for absent
-                        // static assets, and a bare import() would both log the
-                        // 404 and be noise in the console).
+                        // Skip when the server flagged no widget file for this
+                        // id, so we never issue a request (and thus no 404) for
+                        // a pack that has no matching widget module.
+                        try {
+                            var wPb = window.HANDI_PACK_PREBUILT;
+                            if (wPb && wPb.widgets === false) return;
+                        } catch (e) {}
                         var widgetUrl = "/custom/prebuilts/widgets/" + packId + ".js";
-                        fetch(widgetUrl, { cache: "no-store", method: "HEAD" })
-                            .then(function (resp) {
-                                return resp && resp.ok;
-                            })
-                            .catch(function () { return false; })
-                            .then(function (exists) {
-                                if (!exists) return;
-                                return import(widgetUrl + "?v=" + Date.now());
-                            })
+                        import(widgetUrl + "?v=" + Date.now())
                             .then(function (mod) {
                                 if (!mod) return;
                                 window.handiPackWidgets = window.handiPackWidgets || {};
