@@ -471,6 +471,19 @@ function injectBeforeHeadClose(html, snippet) {
   return html.slice(0, idx) + snippet + html.slice(idx);
 }
 
+// Insert a snippet immediately AFTER the opening <head> tag. Used for flags
+// that must be in scope BEFORE handi-pack.js runs: handi-pack.js is the very
+// next <script> after <head>, and it reads window.HANDI_PACK_ADMIN to decide
+// whether to persist the admin grant list. Injecting at </head> (the previous
+// approach) runs too late — handi-pack.js has already executed by then, so the
+// flag is undefined and the premium grant is never written.
+function injectAfterHeadOpen(html, snippet) {
+  const m = html.match(/<head\b[^>]*>/i);
+  if (!m) return html;
+  const idx = m.index + m[0].length;
+  return html.slice(0, idx) + snippet + html.slice(idx);
+}
+
 // Rewrite the href= of specific <link> tags (used for per-pack PWA branding).
 // The tag must exist in the static HTML (any whitespace layout).
 const LINK_HREF_KINDS = {
@@ -704,7 +717,7 @@ app.get("/", (req, res) => {
       ua,
     );
   if (isCrawler) {
-    html = injectBeforeHeadClose(html, "<script>window.HANDI_BOT=1;</script>");
+    html = injectAfterHeadOpen(html, "<script>window.HANDI_BOT=1;</script>");
   }
 
   // Server has already verified the signed id (handiPackIsAllowed above). If the
@@ -713,7 +726,7 @@ app.get("/", (req, res) => {
   // canonical string, so it can't be set without a valid signature. Only do this
   // when an actual pack is present (a bare /?admin=1 must grant nothing).
   if (isPackRequest(req) && String(req.query.admin || "") === "1") {
-    html = injectBeforeHeadClose(html, "<script>window.HANDI_PACK_ADMIN=1;</script>");
+    html = injectAfterHeadOpen(html, "<script>window.HANDI_PACK_ADMIN=1;</script>");
   }
 
   // PWA manifest + install branding. The Gaeilge pack gets its own manifest
