@@ -379,13 +379,6 @@ header > *:not(.header-banner-bg) {
     object-fit: contain;
 }
 
-/* Hide the support logo image (pack fallback logo / configured support image)
-   across all themes. Videos (support-media <video>) are unaffected. */
-.support-content img.support-media,
-.support-content a.support-media-link {
-    display: none !important;
-}
-
 /* When the support image links to the configured Link URL */
 .support-content .support-media-link {
     display: inline-block;
